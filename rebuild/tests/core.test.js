@@ -161,3 +161,21 @@ test("personagens desbloqueados possuem paletas e acessórios visuais próprios"
   assert.match(prototype3dSource,/gear:'antenna'/);
   assert.match(prototype3dSource,/gear:'flame'/);
 });
+
+test("lobby 3D contém entrada, carteira, chamada para corrida e tela de personagens",()=>{
+  for(const id of ["lobby-home","lobby-coins","start","open-heroes","hero-screen","hero-grid","close-heroes","equip-hero","lobby-result"])assert.match(prototype3dSource,new RegExp('id="'+id+'"'));
+});
+test("lobby permite selecionar e equipar personagens desbloqueados",()=>{
+  assert.match(prototype3dSource,/function updateLobbyUI\(/);
+  assert.match(prototype3dSource,/function showHeroScreen\(/);
+  assert.match(prototype3dSource,/applyHeroVisual\(selectedHeroId\)/);
+  assert.match(prototype3dSource,/heroProgress\.active=selectedHeroId/);
+  assert.match(prototype3dSource,/disabled/);
+});
+test("lobby mantém controles de corrida e apresenta layout responsivo",()=>{
+  assert.match(prototype3dSource,/@media\(max-width:720px\)/);
+  assert.match(prototype3dSource,/INICIAR CORRIDA/);
+  assert.match(prototype3dSource,/CONTROLES/);
+  assert.match(prototype3dSource,/startBtn\.addEventListener/);
+  assert.match(prototype3dSource,/function endRun\(/);
+});
