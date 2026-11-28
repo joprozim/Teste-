@@ -1134,3 +1134,29 @@ Revisão após a troca:
 - Conferido via API do GitHub que rebuild/prototype-3d agora contém somente README.md e index.html.
 - Conferido que o workflow neon-runner-webgl.yml foi removido e os workflows restantes foram preservados.
 - O JavaScript do módulo foi extraído e passou por verificação sintática com parser V8 após remover a linha de import externa; isso não executa Three.js nem substitui teste no navegador.
+
+
+============================================================
+29. AJUSTE DA COLISÃO DO PERSONAGEM — 2026-11-28
+============================================================
+
+Relato do usuário:
+- Ao correr em direção a um trem, o personagem às vezes morria antes de parecer encostar nele.
+- O usuário suspeitou que a área de dano/hitbox do personagem estivesse larga demais; relatou também que ficar bem no canto da faixa podia evitar a morte.
+
+Inspeção:
+- A colisão anterior era decidida por uma condição de faixa lógica (o.lane === lane) e uma janela fixa de profundidade.
+- Isso não verificava a posição horizontal real do personagem durante a transição entre faixas e não representava explicitamente os limites físicos dos objetos.
+
+Correção aplicada em rebuild/prototype-3d/index.html:
+- Substituída a comparação de faixa por uma verificação AABB simplificada usando a posição horizontal real runner.position.x.
+- Hitbox horizontal do personagem definida em 0.30 de meia largura.
+- Larguras dos obstáculos consideradas individualmente: trem 0.825 de meia largura; barreira 0.75.
+- Profundidade também passa a considerar o comprimento real aproximado: trem 2.7 de meia profundidade; barreira 0.275; personagem 0.28.
+- A lógica de segurança de pulo sobre trem e deslize sob barreira foi mantida.
+- A colisão agora depende de sobreposição horizontal e de profundidade, não apenas do índice da faixa.
+
+Validação:
+- JavaScript do módulo extraído e passou por verificação de sintaxe com Function constructor.
+- Não houve execução visual em navegador/Safari; ainda é necessário o usuário testar.
+- Não declarar que a sensação de colisão está definitivamente corrigida até o teste real.
