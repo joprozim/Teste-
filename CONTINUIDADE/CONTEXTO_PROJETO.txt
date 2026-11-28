@@ -1065,3 +1065,33 @@ Ajuste adicional da primeira revisão:
 - Adicionados testes de regressão em rebuild/tests/core.test.js para confirmar por inspeção do código as três faixas, pulo, deslize, obstáculos, moedas, toque, arranque da física do pulo e configuração da cena Unity.
 - Os testes são verificações estáticas do código-fonte. Não substituem a compilação nem o teste dentro do Unity Editor.
 - A etapa continua sem build WebGL, pois não há Unity Editor/WebGL Build Support disponível nesta execução.
+
+
+============================================================
+27. AUTOMAÇÃO DA COMPILAÇÃO WEBGL — 2026-11-28
+============================================================
+
+O usuário perguntou por que a compilação Unity não estava sendo feita diretamente. Foi explicado que o ambiente de edição GitHub não possui Unity Editor disponível. Para reduzir trabalho manual, foi criada uma rota de compilação em runner hospedado do GitHub Actions.
+
+Arquivos adicionados:
+- rebuild/prototype-3d/UnityProject/Assets/Editor/NeonRunnerBuild.cs
+  - Método NeonRunnerBuild.BuildWebGL chama BuildPipeline.BuildPlayer para WebGL.
+  - Define nome do produto NeonRunner, compressão WebGL desativada para simplificar hospedagem e cena NeonRunner.
+- .github/workflows/neon-runner-webgl.yml
+  - Workflow manual (workflow_dispatch) e acionado por alterações na pasta UnityProject.
+  - Usa game-ci/unity-builder@v4 com Unity 2022.3.62f1, alvo WebGL e método customizado.
+  - Usa secret UNITY_LICENSE para ativar Unity no runner.
+  - Publica artefato neon-runner-webgl por 14 dias para download.
+- README atualizado com passos para configurar UNITY_LICENSE e baixar o artefato.
+
+Commits:
+- Script de build: 835e0fdf4a1e8df8de85e40929b46ffc00d09228
+- Workflow: 0e765f4d011d299b829999b90f897f0f536a85ee
+- README: 8c5903f4005247f1d5bd11581ba5bbd9be94236f
+
+Limites e estado:
+- A automação está preparada, mas não foi executada com sucesso nesta etapa.
+- Depende de o dono do repositório adicionar um secret válido UNITY_LICENSE em Settings > Secrets and variables > Actions.
+- Não afirmar que WebGL já foi compilado nem publicado.
+- O workflow gera artefato para download; ainda não publica automaticamente os arquivos na página de jogo.
+- Próximo passo: configurar secret Unity license, disparar workflow e tratar logs/erros de compilação reais. Depois, validar o conteúdo do artefato e configurar publicação no destino correto.
