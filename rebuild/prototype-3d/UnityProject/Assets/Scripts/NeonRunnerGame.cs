@@ -170,7 +170,7 @@ public sealed class NeonRunnerGame : MonoBehaviour
     }
 
     private void ChangeLane(int direction) { lane = Mathf.Clamp(lane + direction, 0, 2); }
-    private void Jump() { if (jumpHeight <= 0.02f && slideTimer <= 0f) verticalVelocity = 8.2f; }
+    private void Jump() { if (jumpHeight <= 0.02f && slideTimer <= 0f) verticalVelocity = 9.5f; }
     private void Slide() { if (jumpHeight <= 0.05f) slideTimer = 0.72f; }
 
     private void UpdateRunnerAnimation(float dt)
