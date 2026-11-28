@@ -4,6 +4,7 @@
 </style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS</small><strong id="coins">0</strong></div></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay"><section class="panel"><div class="logo">NEON <span>RUNNER</span></div><div class="eyebrow">MEGA EDITION · 3D WEB</div><h1 id="panel-title">A cidade é sua pista!</h1><p id="panel-copy">Desvie dos trens, pule as barreiras e colete moedas. A corrida começa com espaço para você reagir.</p><button id="start">▶ JOGAR</button><div class="hint">Toque nos controles ou deslize na tela · Teclado: ← → ↑ ↓</div></section></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc7d8);scene.fog=new THREE.Fog(0x8bc7d8,34,155);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);
@@ -11,38 +12,24 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0xc8f5ff,0x25364c,2));const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
 const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
-const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],powerups=[];
+const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],powerups=[],tunnelSegments=[];
+const TUNNEL_LENGTH=8.7,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_LENGTH*TUNNEL_COUNT;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
 for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
 const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280)];
 for(const side of [-1,1])for(let i=0;i<22;i++){const w=2.5+Math.random()*2.5,h=5+Math.random()*15,z=-i*6-8,x=side*(7+Math.random()*3);scenery.push(box(w,h,2.8,cityMats[i%4],x,h/2-.1,z));for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.1)scenery.push(box(.28,.42,.04,mat(i%2?0x7feaff:0xffd98a,.3),x+xx,yy,z+1.43))}
-// Túnel urbano largo e largo de verdade: pórticos repetidos, paredes, teto e iluminação.
-const tunnelMat=mat(0x18354b,.3,.62),tunnelWall=mat(0x102b40,.42,.45),tunnelGlow=new THREE.MeshStandardMaterial({color:0x42eaff,emissive:0x08a9d2,emissiveIntensity:2.5}),tunnelGold=new THREE.MeshStandardMaterial({color:0xffca64,emissive:0x9b590b,emissiveIntensity:1.1});
-for(let i=0;i<4;i++){
- const tunnel=new THREE.Group(),z=-i*48-38;
- // Laterais afastadas da pista e cobertura alta: o trem e o jogador passam livremente.
- box(.42,6.4,48,tunnelWall,-8.2,3.2,-24,tunnel);box(.42,6.4,48,tunnelWall,8.2,3.2,-24,tunnel);
- box(16.8,.5,48,tunnelMat,0,6.55,-24,tunnel);
- for(let k=0;k<5;k++){
-  const zz=-k*12;
-  box(.32,6.5,.55,tunnelMat,-7.85,3.25,zz,tunnel);box(.32,6.5,.55,tunnelMat,7.85,3.25,zz,tunnel);
-  box(16,.34,.62,tunnelMat,0,6.25,zz,tunnel);
-  box(.16,.13,.72,tunnelGlow,-7.58,5.95,zz,tunnel);box(.16,.13,.72,tunnelGlow,7.58,5.95,zz,tunnel);
-  box(1.35,.09,.42,tunnelGlow,-3.8,6.12,zz,tunnel);box(1.35,.09,.42,tunnelGlow,3.8,6.12,zz,tunnel);
-  box(.7,.12,.35,tunnelGold,0,6.12,zz,tunnel);
+// Túnel real em GLB, baixado de vinish.dev (CC BY 4.0).
+// O modelo é repetido em segmentos para formar uma passagem contínua.
+const tunnelLoader=new GLTFLoader();
+tunnelLoader.load('./subway-tunnel-curve.glb',gltf=>{
+ const tunnelTemplate=gltf.scene;
+ tunnelTemplate.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false}});
+ for(let i=0;i<TUNNEL_COUNT;i++){
+  const segment=tunnelTemplate.clone(true);
+  segment.position.set(0,0,4.35-i*TUNNEL_LENGTH);
+  scene.add(segment);tunnelSegments.push(segment);
  }
- // Painéis luminosos nas paredes para dar profundidade e ritmo visual.
- for(let k=0;k<8;k++){const zz=-k*6-3;box(.08,.72,2.2,k%2?tunnelGlow:tunnelGold,-7.96,3.5,zz,tunnel);box(.08,.72,2.2,k%2?tunnelGold:tunnelGlow,7.96,3.5,zz,tunnel)}
- tunnel.position.z=z;tunnel.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});scene.add(tunnel);scenery.push(tunnel);
-}
-// Pórticos e placas de estação fora do túnel para enriquecer a paisagem urbana.
-for(let i=0;i<5;i++){
- const sign=new THREE.Group(),z=-i*34-24;
- box(.22,4.5,.22,railMat,-6.2,2.25,0,sign);box(.22,4.5,.22,railMat,6.2,2.25,0,sign);
- box(12.8,.32,.5,tunnelMat,0,4.45,0,sign);box(3.8,.72,.16,cyanMat,0,4.92,.05,sign);
- box(2.8,.12,.2,goldMat,0,4.92,.16,sign);
- sign.position.z=z;sign.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});scene.add(sign);scenery.push(sign);
-}
+},undefined,error=>{console.error('Falha ao carregar subway-tunnel-curve.glb',error);toast('Não foi possível carregar o túnel 3D')});
 // Elementos de cenário: postes luminosos e placas laterais para dar mais identidade à pista.
 for(const side of [-1,1])for(let i=0;i<6;i++){
  const prop=new THREE.Group(),z=-i*22-18,x=side*6.55;
@@ -77,7 +64,7 @@ function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30
 jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
 runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
-for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=speed*dt;if(b.position.z>14)b.position.z-=144}
+for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=speed*dt;if(b.position.z>14)b.position.z-=144}for(const t of tunnelSegments){t.position.z+=speed*dt;if(t.position.z>14)t.position.z-=TUNNEL_LOOP}
 for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
 // Hitboxes seguem as dimensões reais dos modelos (BoxGeometry).
 // Personagem: largura visual máxima ~1.16 e profundidade ~0.56.
