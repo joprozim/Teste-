@@ -15,6 +15,11 @@ function project(lane,depth,w,h){
   const roadHalf=w*.49,center=w*.5;
   return {x:center+lane*roadHalf*(.12+.88*p),y:h*.245+(h*.755)*p,scale:.16+.84*p,p};
 }
+// Gameplay lanes are discrete: 0=left, 1=center, 2=right.
+// Keep each lane at its own center, one third of the road apart.
+export function projectLane(lane,depth,w,h){
+  return project((clamp(lane,0,2)-1)*(2/3),depth,w,h);
+}
 function polygon(c,pts,fill,stroke){
   c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
   c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}
@@ -118,7 +123,7 @@ function drawCoin(c,x,y,r,spin){
   c.restore();
 }
 function drawObstacle(c,o,w,h){
-  const p=project(o.lane-1,o.z,w,h),s=18+p.scale*62,x=p.x,y=p.y;
+  const p=projectLane(o.lane,o.z,w,h),s=18+p.scale*62,x=p.x,y=p.y;
   c.save();c.translate(x,y);c.shadowColor="#ff542e";c.shadowBlur=12*p.scale;
   if(o.type==="slide"){
     roundRect(c,-s*.7,-s*.52,s*1.4,s*.45,5*p.scale,"#e9a52e","#fff0a1");
@@ -176,7 +181,7 @@ export function drawScene(canvas,ctx,state,time){
     ...state.obstacles.map(v=>({...v,kind:"obstacle"}))
   ].sort((a,b)=>a.z-b.z);
   for(const item of items){
-    const p=project(item.lane-1,item.z,w,h);
+    const p=projectLane(item.lane,item.z,w,h);
     if(item.kind==="coin")drawCoin(ctx,p.x,p.y-13*p.scale,8+p.scale*11,time*.009+item.z);
     else if(item.kind==="power"){
       ctx.save();ctx.shadowColor="#45f5ff";ctx.shadowBlur=20*p.scale;
@@ -184,7 +189,7 @@ export function drawScene(canvas,ctx,state,time){
       ctx.fillStyle="#073b51";ctx.font="bold "+(12+p.scale*8)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("S",p.x,p.y-22*p.scale);ctx.restore();
     }else drawObstacle(ctx,item,w,h);
   }
-  const playerX=project(state.player.lane-1,720,w,h).x;
+  const playerX=projectLane(state.player.lane,720,w,h).x;
   const jumpY=state.player.jump*.22;
   const size=Math.min(w*.92,h*1.1)/390;
   drawRunner(ctx,playerX,h*.91-jumpY,size,state.player,state.shield,time);
