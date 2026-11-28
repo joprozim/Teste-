@@ -1,3 +1,4 @@
+import{drawHeroSprite}from"./hero.js";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 function roundRect(c,x,y,w,h,r,fill,stroke){
@@ -142,33 +143,7 @@ function drawObstacle(c,o,w,h){
   }
   c.restore();
 }
-function drawRunner(c,x,y,scale,player,shield,time){
-  c.save();c.translate(x,y);c.scale(scale,scale);
-  const bob=Math.sin(time*.012)*2,lean=player.jump>0?-.12:0;c.rotate(lean);
-  c.fillStyle="#0006";c.beginPath();c.ellipse(0,4,28,9,0,0,Math.PI*2);c.fill();
-  if(shield){c.strokeStyle="#55f4ff";c.lineWidth=3;c.shadowColor="#55eaff";c.shadowBlur=18;c.beginPath();c.ellipse(0,-38,31,48,0,0,Math.PI*2);c.stroke();c.shadowBlur=0;}
-  // legs and shoes
-  c.strokeStyle="#273044";c.lineWidth=10;c.lineCap="round";
-  c.beginPath();c.moveTo(-9,-25+bob);c.lineTo(-13,-5);c.moveTo(9,-25-bob);c.lineTo(14,-5);c.stroke();
-  roundRect(c,-23,-9,17,8,4,"#f5f0df");roundRect(c,7,-9,18,8,4,"#f5f0df");
-  // backpack
-  roundRect(c,-23,-72,46,45,11,"#527d35","#b4d37a");
-  roundRect(c,-18,-65,36,30,8,"#355d2c","#91bb5c");
-  // torso / jacket
-  roundRect(c,-19,-78+bob,38,49,10,"#e5e8d6","#fff3d4");
-  roundRect(c,-17,-74+bob,34,30,7,"#6da64c");
-  c.fillStyle="#f1c84b";c.fillRect(-3,-71+bob,6,24);
-  // arms
-  c.strokeStyle="#d7ad83";c.lineWidth=8;c.beginPath();c.moveTo(-18,-70+bob);c.lineTo(-27,-43);c.moveTo(18,-70+bob);c.lineTo(27,-43);c.stroke();
-  // neck/head
-  c.fillStyle="#dca77e";c.beginPath();c.arc(0,-88+bob,12,0,Math.PI*2);c.fill();
-  c.fillStyle="#4a2e27";c.beginPath();c.arc(0,-94+bob,12,Math.PI,Math.PI*2);c.fill();
-  // red cap
-  roundRect(c,-14,-105+bob,28,12,5,"#e63e37","#ffb1a0");
-  c.fillStyle="#bd292b";c.fillRect(3,-99+bob,17,4);
-  c.restore();
-}
-export function drawScene(canvas,ctx,state,time){
+export function drawScene(canvas,ctx,state,time,hero={id:"rex"}){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ctx.clearRect(0,0,w,h);
   drawSky(ctx,w,h,time);
@@ -199,7 +174,7 @@ export function drawScene(canvas,ctx,state,time){
   const playerX=projectLane(state.player.lane,720,w,h).x;
   const jumpY=state.player.jump*.22;
   const size=Math.min(w*.92,h*1.1)/390;
-  drawRunner(ctx,playerX,h*.91-jumpY,size,state.player,state.shield,time);
+  drawHeroSprite(ctx,playerX,h*.91-jumpY,size*1.02,hero,time,state.player,state.shield,"run");
   // cinematic edge shade and speed streaks
   const vignette=ctx.createRadialGradient(w*.5,h*.55,h*.12,w*.5,h*.55,h*.8);
   vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,"#07111b55");
