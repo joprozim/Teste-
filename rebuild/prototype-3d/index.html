@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07111f"><title>Neon Runner Mega</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:0;pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:space-between;align-items:flex-start}.stat{background:#071827c9;border:1px solid #58dcff55;border-radius:14px;padding:9px 13px;backdrop-filter:blur(10px)}.stat small{display:block;color:#8eb6c9;font-size:10px;font-weight:800;letter-spacing:.12em}.stat strong{font-size:20px;font-variant-numeric:tabular-nums}#brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-weight:1000;letter-spacing:-.06em;font-size:clamp(18px,4vw,28px);text-shadow:0 0 20px #28dfff88;white-space:nowrap}#brand span,.logo span{color:#4ce4ff}#overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#06132155,#061321b8)}.panel{width:min(460px,100%);padding:clamp(22px,5vw,34px);border:1px solid #63e6ff66;border-radius:24px;background:linear-gradient(145deg,#102c43ee,#071725f2);box-shadow:0 24px 90px #0009;text-align:center}.logo{font-size:clamp(36px,10vw,62px);font-weight:1000;letter-spacing:-.075em;line-height:.95}.eyebrow{color:#8bbbd0;font-size:10px;font-weight:900;letter-spacing:.25em;margin:12px 0 22px}h1{font-size:22px;margin:0 0 8px}p{color:#b6d0df;line-height:1.5;font-size:14px;margin:0 auto 22px;max-width:340px}button{border:0;cursor:pointer;color:#071827;font-weight:1000;border-radius:14px;background:linear-gradient(180deg,#a5f7ff,#31c8f1);padding:15px 34px;font-size:16px;box-shadow:0 5px 0 #087da4;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 2px 0 #087da4}.hint{font-size:11px;color:#7298ad;margin-top:18px}#controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.pad{display:flex;gap:9px;pointer-events:auto}.pad button{width:58px;height:54px;padding:0;border-radius:15px;font-size:20px;background:#09243bd9;color:#d9f8ff;border:1px solid #60dfff88;box-shadow:0 4px 0 #03101d}#power-status{position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:7px;white-space:nowrap;pointer-events:none}.power{display:none;padding:6px 10px;border-radius:20px;background:#071827dc;border:1px solid #58dcff88;color:#d9f8ff;font-size:11px;font-weight:900;text-shadow:0 0 10px #42dcff}.power.active{display:block}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:#071827d9;border:1px solid #56dfff66;padding:8px 14px;border-radius:20px;font-size:12px;color:#c9f6ff;opacity:0;transition:opacity .2s;pointer-events:none}
-</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS</small><strong id="coins">0</strong></div></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay"><section class="panel"><div class="logo">NEON <span>RUNNER</span></div><div class="eyebrow">MEGA EDITION · 3D WEB</div><h1 id="panel-title">A cidade é sua pista!</h1><p id="panel-copy">Desvie dos trens, pule as barreiras e colete moedas. A corrida começa com espaço para você reagir.</p><button id="start">▶ JOGAR</button><div class="hint">Toque nos controles ou deslize na tela · Teclado: ← → ↑ ↓</div></section></div>
+</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay"><section class="panel"><div class="logo">NEON <span>RUNNER</span></div><div class="eyebrow">MEGA EDITION · 3D WEB</div><h1 id="panel-title">A cidade é sua pista!</h1><p id="panel-copy">Desvie dos trens, pule as barreiras e colete moedas. A corrida começa com espaço para você reagir.</p><button id="start">▶ JOGAR</button><div class="hint">Toque nos controles ou deslize na tela · Teclado: ← → ↑ ↓</div></section></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -160,6 +160,50 @@ makeStation(-1,0);makeStation(1,1);
 const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
 box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
 const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
+const heroGear=new THREE.Group();runner.add(heroGear);
+const HERO_CATALOG=[
+ {id:'rex',name:'Rex',unlock:0,suit:0x172b42,accent:0x4be5ff,dark:0x101b29,hair:0x26344a,gear:'cap'},
+ {id:'luna',name:'Luna',unlock:35,suit:0x4b2947,accent:0xff5fa2,dark:0x24172e,hair:0x552c50,gear:'ponytail'},
+ {id:'kai',name:'Kai',unlock:90,suit:0x174638,accent:0x3ddc84,dark:0x102c27,hair:0x242b35,gear:'headband'},
+ {id:'mec',name:'Mecânico',unlock:160,suit:0x6b4927,accent:0xe8a33d,dark:0x28394a,hair:0x4a3528,gear:'goggles'},
+ {id:'pixel',name:'Pixel',unlock:250,suit:0x172c4b,accent:0x00e5ff,dark:0x101c36,hair:0x243d58,gear:'visor'},
+ {id:'zed',name:'Zed',unlock:360,suit:0x39314f,accent:0xb36bff,dark:0x171426,hair:0x171426,gear:'hood'},
+ {id:'ninja',name:'Ninja',unlock:500,suit:0x252b3b,accent:0xa7b0c7,dark:0x111724,hair:0x111724,gear:'mask'},
+ {id:'atl',name:'Atleta',unlock:680,suit:0x174b50,accent:0x2fd0c0,dark:0x12383d,hair:0x54372b,gear:'headband'},
+ {id:'blaze',name:'Blaze',unlock:880,suit:0x4b2630,accent:0xff5722,dark:0x291b2b,hair:0x3a2022,gear:'flame'},
+ {id:'nova',name:'Nova',unlock:1120,suit:0x304d76,accent:0xffb020,dark:0x1c3457,hair:0xd9e5f4,gear:'antenna'},
+ {id:'echo',name:'Echo',unlock:1400,suit:0x28536a,accent:0x9ef0ff,dark:0x16394b,hair:0xd6ffff,gear:'visor'}
+];
+const HERO_SAVE_KEY='neon-runner-3d-heroes-v1';
+function loadHeroProgress(){
+ try{const data=JSON.parse(localStorage.getItem(HERO_SAVE_KEY)||'{}');return{totalCoins:Math.max(0,Math.floor(Number(data.totalCoins)||0)),unlocked:Array.isArray(data.unlocked)?[...new Set(['rex',...data.unlocked.filter(id=>HERO_CATALOG.some(h=>h.id===id))])]:['rex'],active:typeof data.active==='string'&&HERO_CATALOG.some(h=>h.id===data.active)?data.active:'rex'};}
+ catch{return{totalCoins:0,unlocked:['rex'],active:'rex'}}
+}
+let heroProgress=loadHeroProgress(),activeHeroId='rex';
+function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringify(heroProgress))}catch{}}
+function applyHeroVisual(id){
+ const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;
+ suit.color.setHex(h.suit);accent.color.setHex(h.accent);accent.emissive.setHex(h.accent);dark.color.setHex(h.dark);hair.material=mat(h.hair,.65);
+ while(heroGear.children.length){const child=heroGear.children.pop();heroGear.remove(child)}
+ const gearMat=new THREE.MeshStandardMaterial({color:h.accent,emissive:h.accent,emissiveIntensity:.65,metalness:.25,roughness:.35});
+ const addGear=(geometry,x,y,z,scaleX=1,scaleY=1,scaleZ=1)=>{const mesh=new THREE.Mesh(geometry,gearMat);mesh.position.set(x,y,z);mesh.scale.set(scaleX,scaleY,scaleZ);heroGear.add(mesh)};
+ if(h.gear==='cap'||h.gear==='headband')addGear(new THREE.BoxGeometry(.62,.12,.42),0,2.22,0);
+ if(h.gear==='visor')addGear(new THREE.BoxGeometry(.58,.16,.22),0,2.02,.22);
+ if(h.gear==='goggles')addGear(new THREE.TorusGeometry(.22,.055,7,16),0,1.98,.25,1.35,.55,.7);
+ if(h.gear==='hood')addGear(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI*.55),0,2.02,0,1.1,1,1);
+ if(h.gear==='mask')addGear(new THREE.BoxGeometry(.48,.16,.12),0,1.86,.23);
+ if(h.gear==='ponytail')addGear(new THREE.ConeGeometry(.12,.55,8),.28,1.88,-.08,1,1,1);
+ if(h.gear==='flame'){for(let i=-1;i<=1;i++)addGear(new THREE.ConeGeometry(.1,.42,7),i*.16,2.28,0,1,1,1)}
+ if(h.gear==='antenna'){addGear(new THREE.CylinderGeometry(.025,.035,.38,8),.12,2.28,0);addGear(new THREE.SphereGeometry(.1,8,8),.12,2.5,0)}
+}
+function awardHeroCoin(){
+ heroProgress.totalCoins++;
+ let unlockedNow=null;
+ for(const hero of HERO_CATALOG){if(heroProgress.totalCoins>=hero.unlock&&!heroProgress.unlocked.includes(hero.id)){heroProgress.unlocked.push(hero.id);unlockedNow=hero}}
+ if(unlockedNow){heroProgress.active=unlockedNow.id;applyHeroVisual(unlockedNow.id);toast('🎉 '+unlockedNow.name+' desbloqueado!')}
+ saveHeroProgress();
+}
+applyHeroVisual(heroProgress.unlocked.includes(heroProgress.active)?heroProgress.active:'rex');
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x06101b,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;scene.add(shadow);
 let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,powerClock=5,jumpV=0,jumpY=0,slideT=0,elapsed=0,magnetT=0,doubleT=0,shieldActive=false,powerIndex=0;
 function makeTrain(l,z){const g=new THREE.Group(),x=lanes[l];box(1.65,2.9,5.4,mat(0x23445b,.3,.5),x,1.55,0,g);box(1.48,.72,.08,mat(0x071522,.2,.6),x,2.1,2.73,g);box(1.7,.14,5.35,accent,x,2.98,0,g);for(let k=-1;k<=1;k++)box(.12,.42,.08,mat(0x9befff,.2),x+k*.48,2.1,2.79,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'train',hit:false})}
@@ -208,7 +252,7 @@ const safe=(o.type==='train'||o.type==='hurdle')?jumpY>1.25:slideT>0;
 if(!safe){o.hit=true;if(shieldActive){shieldActive=false;document.querySelector('#shield-status').classList.remove('active');toast('🛡️ Escudo bloqueou a colisão!')}else endRun()}
 }}
 for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>13){scene.remove(obstacles[i].group);obstacles.splice(i,1)}
-for(const c of pickups){c.z+=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*3.5;const magnetPull=magnetT>0&&c.z>-12&&c.z<1.2;if(!c.taken&&((c.z>-.8&&c.z<1.2&&c.lane===lane&&jumpY<2.2)||magnetPull)){c.taken=true;coinCount+=doubleT>0?2:1;scene.remove(c.mesh)}}
+for(const c of pickups){c.z+=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*3.5;const magnetPull=magnetT>0&&c.z>-12&&c.z<1.2;if(!c.taken&&((c.z>-.8&&c.z<1.2&&c.lane===lane&&jumpY<2.2)||magnetPull)){c.taken=true;const earned=doubleT>0?2:1;coinCount+=earned;for(let n=0;n<earned;n++)awardHeroCoin();scene.remove(c.mesh)}}
 for(const p of powerups){p.z+=speed*dt;p.group.position.z=p.z;p.group.rotation.y+=dt*1.8;p.group.position.y=1.45+Math.sin(elapsed*3+p.phase)*.16;if(!p.taken&&p.z>-.9&&p.z<1.1&&p.lane===lane){p.taken=true;scene.remove(p.group);if(p.type==='magnet'){magnetT=10;toast('🧲 Ímã ativado!')}else if(p.type==='double'){doubleT=10;toast('🪙 Moedas em dobro!')}else{shieldActive=true;document.querySelector('#shield-status').classList.add('active');toast('🛡️ Escudo ativado!')}}}
 for(let i=powerups.length-1;i>=0;i--)if(powerups[i].taken||powerups[i].z>13){scene.remove(powerups[i].group);powerups.splice(i,1)}
 for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
