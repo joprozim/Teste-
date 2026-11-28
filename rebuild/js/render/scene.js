@@ -10,15 +10,21 @@ function gradient(c,x1,y1,x2,y2,stops){
   for(const [p,col] of stops)g.addColorStop(p,col);
   return g;
 }
-function project(lane,depth,w,h){
+const ROAD_HALF_WIDTH=.44;
+const LANE_CENTER_OFFSET=2/3;
+function project(laneOffset,depth,w,h){
   const t=clamp(depth/720,0,1),p=Math.pow(t,1.48);
-  const roadHalf=w*.49,center=w*.5;
-  return {x:center+lane*roadHalf*(.12+.88*p),y:h*.245+(h*.755)*p,scale:.16+.84*p,p};
+  const roadHalf=w*ROAD_HALF_WIDTH,center=w*.5;
+  return {x:center+laneOffset*roadHalf*(.12+.88*p),y:h*.245+(h*.755)*p,scale:.16+.84*p,p};
 }
-// Gameplay lanes are discrete: 0=left, 1=center, 2=right.
-// Keep each lane at its own center, one third of the road apart.
+// One coordinate system is shared by the runner, pickups, obstacles and rails.
+// lane 0/1/2 maps to the exact center of the left/center/right track.
 export function projectLane(lane,depth,w,h){
-  return project((clamp(lane,0,2)-1)*(2/3),depth,w,h);
+  return project((clamp(lane,0,2)-1)*LANE_CENTER_OFFSET,depth,w,h);
+}
+export function projectRail(lane,side,depth,w,h){
+  const laneOffset=(clamp(lane,0,2)-1)*LANE_CENTER_OFFSET;
+  return project(laneOffset+side*.14,depth,w,h);
 }
 function polygon(c,pts,fill,stroke){
   c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
@@ -97,17 +103,18 @@ function drawTrack(c,w,h,offset){
     c.fillStyle="#4b382e";c.fillRect(w*.5-half,p.y-2-p.scale*5,half*2,4+p.scale*10);
     c.fillStyle="#b28b61";c.fillRect(w*.5-half,p.y-2-p.scale*5,half*2,Math.max(1,p.scale*2));
   }
-  // three pairs of rails, perspective converging
-  for(const lane of [-1,0,1]){
-    const top=project(lane*.62,0,w,h),bottom=project(lane*.62,720,w,h);
-    const inner=project(lane*.62+.09,720,w,h);
-    c.strokeStyle="#3a4146";c.lineWidth=7;c.beginPath();c.moveTo(top.x,top.y);c.lineTo(bottom.x,bottom.y);c.stroke();
-    c.strokeStyle="#c6c8c4";c.lineWidth=3;c.beginPath();c.moveTo(top.x,top.y);c.lineTo(bottom.x,bottom.y);c.stroke();
-    c.strokeStyle="#f1e6c9";c.lineWidth=1;c.beginPath();c.moveTo(top.x-1,top.y);c.lineTo(bottom.x-1,bottom.y);c.stroke();
+  // Three complete railway tracks: two rails per lane, converging to the horizon.
+  for(let lane=0;lane<3;lane++){
+    for(const side of [-1,1]){
+      const top=projectRail(lane,side,0,w,h),bottom=projectRail(lane,side,720,w,h);
+      c.strokeStyle="#3a4146";c.lineWidth=7;c.beginPath();c.moveTo(top.x,top.y);c.lineTo(bottom.x,bottom.y);c.stroke();
+      c.strokeStyle="#c6c8c4";c.lineWidth=3;c.beginPath();c.moveTo(top.x,top.y);c.lineTo(bottom.x,bottom.y);c.stroke();
+      c.strokeStyle="#f1e6c9";c.lineWidth=1;c.beginPath();c.moveTo(top.x-1,top.y);c.lineTo(bottom.x-1,bottom.y);c.stroke();
+    }
   }
-  // lane separators subtle
+  // Separators run exactly between the three track centers.
   c.strokeStyle="#f5dfb477";c.lineWidth=1.5;c.setLineDash([7,12]);
-  for(const lane of [-.33,.33]){
+  for(const lane of [-1/3,1/3]){
     const a=project(lane,0,w,h),b=project(lane,720,w,h);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
   }
   c.setLineDash([]);
