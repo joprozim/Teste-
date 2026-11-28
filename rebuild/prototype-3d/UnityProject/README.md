@@ -28,3 +28,17 @@ This is the first source project for the Unity WebGL version.
 ## Honest status
 
 This repository contains Unity source and an Editor setup script, not a compiled WebGL build. Unity Editor must import the project and produce the WebGL files before the browser launcher can start the game. The first pass uses procedural primitive meshes; it is intentionally a functional foundation, not the finished art pass.
+
+
+## Automated WebGL build through GitHub Actions
+
+The repository now includes a build entry point at `Assets/Editor/NeonRunnerBuild.cs` and a workflow at `.github/workflows/neon-runner-webgl.yml`.
+
+To allow GitHub's hosted runner to activate Unity:
+1. In Unity Hub on a computer with Unity installed, activate a Unity Personal license and obtain the license file according to Unity's current license activation instructions.
+2. In the GitHub repository, open **Settings > Secrets and variables > Actions > New repository secret**.
+3. Create a secret named `UNITY_LICENSE` and paste the complete license file contents.
+4. Run **Actions > Neon Runner WebGL build > Run workflow**, or push a change to the UnityProject folder on branch `v7-mega-update`.
+5. When successful, download the `neon-runner-webgl` artifact from the workflow run. It contains the generated browser build.
+
+The workflow has been added but has not yet been run successfully. It will not be able to build until the repository has a valid `UNITY_LICENSE` secret and Unity accepts the license in the hosted runner. The build artifact is not automatically published to the game page yet.
