@@ -1390,3 +1390,36 @@ Limites:
 
 Próxima direção sugerida:
 - Depois de validar os power-ups, adicionar variedade de obstáculos e trechos especiais de pista, mantendo leitura clara e desempenho adequado em celular.
+
+
+============================================================
+38. NOVOS OBSTÁCULOS E TRECHOS DE TÚNEL NEON — 2026-11-28
+============================================================
+
+Pedido:
+- O usuário autorizou implementar a próxima atualização: novos obstáculos, túneis e trechos especiais de pista, mantendo a identidade de endless runner 3D inspirado no gênero de Subway Surfers.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Adicionados quatro arcos/túneis neon decorativos distribuídos ao longo do percurso, com laterais estruturais, teto e linhas luminosas ciano.
+- Túneis são elementos de cenário móvel, sem hitbox, para criar variedade visual sem introduzir colisões invisíveis.
+- Novo obstáculo makeGate:
+  - Portão com duas colunas e barra superior.
+  - Exige deslizar para passar por baixo.
+- Novo obstáculo makeHurdle:
+  - Barreira baixa.
+  - Exige pular para superar.
+- Gerador de obstáculos agora alterna trem, barreira existente, portão e hurdle, com distribuição probabilística.
+- Regras de colisão ajustadas: trem e hurdle são superados com pulo; portão e barreira existente exigem deslize.
+- Preservados os poderes de ímã e escudo, controles por toque/teclado e a lógica Box3.
+
+Testes:
+- Atualizado rebuild/tests/core.test.js com verificações estáticas para túneis, portão, hurdle e regras de tipo.
+- Commit do jogo: 756b3fa137d5dbc72c28c5f9096c36319110d8df
+- Commit dos testes: 7acb5376f25089672ccab4084e67976da2542193
+
+Validação e cuidados:
+- Alterações inspecionadas estaticamente; não foi executado navegador/Safari nesta sessão.
+- Testes foram atualizados, mas não foram executados nesta sessão.
+- Usuário deve validar visualmente os túneis e testar portão (deslizar) e hurdle (pular).
+- Confirmar se a distribuição dos obstáculos está justa; se houver sequência impossível ou colisão inesperada, ajustar antes de adicionar mais sistemas.
+- Não declarar o jogo completo nem afirmar validação visual/automatizada ainda.
