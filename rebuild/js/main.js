@@ -1,27 +1,39 @@
 import{createInitialState,startRun}from"./core/state.js";
 import{updateGame,frameDelta}from"./core/loop.js";
 import{attachInput}from"./systems/input.js";
-import{loadProgress,saveRun}from"./systems/progress.js";
+import{loadProgress,saveRun,saveProgress}from"./systems/progress.js";
+import{HEROES,buyHero,equipHero}from"./systems/heroes.js";
 import{drawScene}from"./render/scene.js";
 import{drawLobbyScene}from"./render/lobby.js";
 const canvas=document.querySelector("#game-canvas"),ctx=canvas.getContext("2d"),state=createInitialState();
 const lobby=document.querySelector("#lobby"),gameplay=document.querySelector("#gameplay"),over=document.querySelector("#game-over"),hud=document.querySelector("#hud"),count=document.querySelector("#countdown");
 const distance=document.querySelector("#distance"),coins=document.querySelector("#coins"),level=document.querySelector("#level"),shieldLabel=document.querySelector("#shield-status");
 const progress=loadProgress();let savedThisRun=false,toastTimer=0;
-function showProgress(){document.querySelector("#menu-best").textContent=progress.bestScore;document.querySelector("#menu-wallet").textContent=progress.totalCoins;document.querySelector("#panel-best").textContent=progress.bestScore;document.querySelector("#panel-runs").textContent=progress.totalRuns;document.querySelector("#panel-distance").textContent=progress.totalDistance+" m";}
+function showProgress(){document.querySelector("#menu-best").textContent=progress.bestScore;document.querySelector("#menu-wallet").textContent=progress.totalCoins;document.querySelector("#menu-keys").textContent=progress.keys;document.querySelector("#panel-best").textContent=progress.bestScore;document.querySelector("#panel-runs").textContent=progress.totalRuns;document.querySelector("#panel-distance").textContent=progress.totalDistance+" m";document.querySelector("#hero-name").textContent=(HEROES.find(h=>h.id===progress.equippedHero)||HEROES[0]).name.toUpperCase();}
 showProgress();
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(canvas.clientWidth*dpr);canvas.height=Math.floor(canvas.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
-window.addEventListener("resize",resize);resize();
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(canvas.clientWidth*dpr);canvas.height=Math.floor(canvas.clientHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}window.addEventListener("resize",resize);resize();
 function notify(message){const el=document.querySelector("#toast");el.textContent=message;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",2200);}
-function openPanel(title,copy){document.querySelector("#modal-title").textContent=title;document.querySelector("#modal-copy").textContent=copy;document.querySelector("#panel-modal").hidden=false;}
+function openPanel(title,copy){document.querySelector("#modal-title").textContent=title;document.querySelector("#modal-copy").textContent=copy;document.querySelector("#heroes-content").hidden=true;document.querySelector("#panel-modal").hidden=false;}
 function closePanel(){document.querySelector("#panel-modal").hidden=true;}
 function start(){closePanel();startRun(state);savedThisRun=false;lobby.hidden=true;over.hidden=true;gameplay.hidden=false;hud.style.display="flex";}
 function backToLobby(){over.hidden=true;gameplay.hidden=true;lobby.hidden=false;showProgress();}
-document.querySelector("#start-button").addEventListener("click",start);
-document.querySelector("#restart-button").addEventListener("click",start);
-document.querySelector("#menu-button").addEventListener("click",backToLobby);
-document.querySelector("#close-modal").addEventListener("click",closePanel);
-document.querySelector("#heroes-button").addEventListener("click",()=>openPanel("HERÓIS","A seleção de personagens será conectada à coleção original na próxima etapa. Seu progresso atual está preservado."));
+function renderHeroes(){
+ const host=document.querySelector("#heroes-content");host.replaceChildren();host.hidden=false;
+ const wallet=document.createElement("div");wallet.className="heroes-wallet";wallet.textContent="🪙 "+progress.totalCoins.toLocaleString("pt-BR")+"   🔑 "+progress.keys;host.append(wallet);
+ const grid=document.createElement("div");grid.className="heroes-grid";
+ for(const hero of HEROES){const owned=progress.ownedHeroes.includes(hero.id),equipped=progress.equippedHero===hero.id,card=document.createElement("article");card.className="hero-card"+(equipped?" is-equipped":"");
+ const head=document.createElement("div");head.className="hero-card-head";const avatar=document.createElement("span");avatar.className="hero-avatar";avatar.style.setProperty("--hero-color",hero.color);avatar.textContent=hero.name.slice(0,1);
+ const details=document.createElement("div");details.className="hero-details";const name=document.createElement("div");name.className="hero-name";name.textContent=hero.name;const rarity=document.createElement("small");rarity.textContent=hero.rarity;details.append(name,rarity);head.append(avatar,details);card.append(head);
+ const ability=document.createElement("p");ability.className="hero-ability";ability.textContent=hero.ability;card.append(ability);
+ const action=document.createElement("button");action.className="hero-action";
+ if(equipped){action.textContent="✓ EQUIPADO";action.disabled=true;}
+ else if(owned){action.textContent="EQUIPAR";action.addEventListener("click",()=>{const r=equipHero(progress,hero.id);if(!r.ok)return;Object.assign(progress,r.data);saveProgress(progress);showProgress();renderHeroes();notify(hero.name+" equipado!");});}
+ else{action.textContent=(hero.currency==="keys"?"🔑 ":"🪙 ")+hero.price.toLocaleString("pt-BR");action.addEventListener("click",()=>{const r=buyHero(progress,hero.id);if(!r.ok){notify(r.reason==="funds"?"Você ainda não tem recursos suficientes.":"Não foi possível comprar este herói.");return;}Object.assign(progress,r.data);saveProgress(progress);showProgress();renderHeroes();notify(hero.name+" desbloqueado e equipado!");});}
+ card.append(action);grid.append(card);}
+ host.append(grid);
+}
+document.querySelector("#start-button").addEventListener("click",start);document.querySelector("#restart-button").addEventListener("click",start);document.querySelector("#menu-button").addEventListener("click",backToLobby);document.querySelector("#close-modal").addEventListener("click",closePanel);
+document.querySelector("#heroes-button").addEventListener("click",()=>{openPanel("SELEÇÃO DE HERÓIS","Escolha seu corredor. Heróis desbloqueados podem ser equipados; novos heróis são comprados com moedas ou chaves.");renderHeroes();});
 document.querySelector("#missions-button").addEventListener("click",()=>openPanel("MISSÕES","O painel de missões está sendo preparado para receber as missões diárias e semanais do Neon Runner original."));
 document.querySelector("#modes-button").addEventListener("click",()=>openPanel("MODOS DE JOGO","Os modos Clássico, Treino, Fever e Revezamento serão conectados durante a migração dos sistemas originais."));
 document.querySelector("#ranking-button").addEventListener("click",()=>openPanel("RANKING","Seu recorde local está salvo. O ranking será integrado quando o sistema de classificação for migrado."));
@@ -29,8 +41,5 @@ document.querySelector("#shop-button").addEventListener("click",()=>openPanel("L
 document.querySelector("#settings-button").addEventListener("click",()=>openPanel("CONFIGURAÇÕES","As opções de áudio, idioma e acessibilidade serão conectadas na etapa de migração das configurações."));
 document.querySelector("#profile-button").addEventListener("click",()=>openPanel("PERFIL","Estatísticas locais da sua carreira aparecem no painel de progresso. O perfil original será integrado depois."));
 attachInput(canvas,state);
-function tick(now){const dt=frameDelta(now,state.lastFrame||now);state.lastFrame=now;
- if(!lobby.hidden){drawLobbyScene(canvas,ctx,now);}
- else{updateGame(state,dt);count.textContent=state.phase==="countdown"?String(Math.ceil(state.countdown)):"";if(state.phase==="over"){if(!savedThisRun){Object.assign(progress,saveRun(progress,state));savedThisRun=true;document.querySelector("#final-distance").textContent=Math.floor(state.distance);document.querySelector("#final-score").textContent=state.score;document.querySelector("#final-coins").textContent=state.runCoins;document.querySelector("#final-best").textContent=progress.bestScore;showProgress();}over.hidden=false;gameplay.hidden=true;}drawScene(canvas,ctx,state,now);distance.textContent=Math.floor(state.distance);coins.textContent=state.coins;level.textContent=state.level;shieldLabel.textContent=state.shield?"ESCUDO ATIVO":"SEM ESCUDO";}
- requestAnimationFrame(tick);}
+function tick(now){const dt=frameDelta(now,state.lastFrame||now);state.lastFrame=now;if(!lobby.hidden){const hero=HEROES.find(h=>h.id===progress.equippedHero)||HEROES[0];drawLobbyScene(canvas,ctx,now,hero);}else{updateGame(state,dt);count.textContent=state.phase==="countdown"?String(Math.ceil(state.countdown)):"";if(state.phase==="over"){if(!savedThisRun){Object.assign(progress,saveRun(progress,state));savedThisRun=true;document.querySelector("#final-distance").textContent=Math.floor(state.distance);document.querySelector("#final-score").textContent=state.score;document.querySelector("#final-coins").textContent=state.runCoins;document.querySelector("#final-best").textContent=progress.bestScore;showProgress();}over.hidden=false;gameplay.hidden=true;}drawScene(canvas,ctx,state,now);distance.textContent=Math.floor(state.distance);coins.textContent=state.coins;level.textContent=state.level;shieldLabel.textContent=state.shield?"ESCUDO ATIVO":"SEM ESCUDO";}requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
