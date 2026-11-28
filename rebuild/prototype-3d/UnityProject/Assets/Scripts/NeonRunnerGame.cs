@@ -210,7 +210,10 @@ public sealed class NeonRunnerGame : MonoBehaviour
             if (item.position.z < -18f)
             {
                 if (item.name == "Track Sleeper") item.position += Vector3.forward * 180f;
-                else if (item.name == "Neon Lane Rail" && item.position.z < -60f) item.position += Vector3.forward * 200f;
+                else if (item.name == "Neon Lane Rail")
+                {
+                    if (item.position.z < -60f) item.position += Vector3.forward * 200f;
+                }
                 else { Destroy(item.gameObject); movingObjects.RemoveAt(i); }
             }
         }
