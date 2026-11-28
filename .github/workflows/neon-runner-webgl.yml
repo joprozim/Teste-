@@ -2,12 +2,6 @@ name: Neon Runner WebGL build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v7-mega-update
-    paths:
-      - "rebuild/prototype-3d/UnityProject/**"
-      - ".github/workflows/neon-runner-webgl.yml"
 
 jobs:
   build-webgl:
