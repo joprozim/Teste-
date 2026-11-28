@@ -111,3 +111,9 @@ button:focus-visible{outline:3px solid #fff1a6;outline-offset:3px}
 .store-card p{align-self:start;margin:0;color:#c5d8f0;font-size:10px}
 .store-card .hero-action{grid-column:1/-1}
 @media(max-width:520px){.store-grid{grid-template-columns:1fr}.modal-card{padding:19px}}
+
+
+.board-btn{pointer-events:auto;min-height:42px;padding:7px 12px;border:1px solid #ff72d2;border-radius:12px;background:linear-gradient(180deg,#753d8f,#38245f);color:#fff;font-size:10px;font-weight:1000;box-shadow:0 0 14px #c05dff55}
+.board-btn:disabled{opacity:.9;border-color:#ffe18b;background:linear-gradient(180deg,#82672c,#51401e);color:#fff0bd}
+#hud .board-btn{pointer-events:auto}
+@media(max-width:760px){.board-btn{min-height:44px;padding:7px 9px;font-size:9px}}
