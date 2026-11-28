@@ -778,3 +778,17 @@ ATUALIZAÇÃO 16 — LOJA DE COSMÉTICOS FUNCIONAL (2026-11-28)
 - Testes adicionados para catálogo, compra, saldo insuficiente, duplicidade, equipamento bloqueado e integração dos renderizadores.
 - Tudo feito exclusivamente em v7-mega-update. V6/main preservada.
 - Pendente: confirmar CI final e teste visual real no Safari/iPhone. Não declarar validação visual concluída.
+
+
+ATUALIZAÇÃO 17 — HOVERBOARDS COMPRÁVEIS E ATIVÁVEIS (2026-11-28)
+- Pesquisa de referência: hoverboard em endless runner funciona como proteção temporária de colisão; o efeito expira por tempo e deve ter feedback visual/HUD. Referências consultadas: tutorial Infinite Runner power-ups (https://nimritagames.com/infinite-runner/chapters/16-collectibles.html), Phaser runner core (https://phaser.io/packs/runner-core) e design overview de endless runner (https://www.gdgym.org/games/8/view).
+- Canva foi usado para gerar conceito visual original com quatro pranchas (Pulse Rider ciano, Aurora Glide rosa, Solar Drift dourada, Void Phantom violeta); arte gerada serve como referência estética. Os sprites finais foram desenhados em Canvas para manter compatibilidade com o renderizador atual.
+- Catálogo da loja agora inclui quatro hoverboards. Pulse Rider grátis; Aurora Glide 650 moedas; Solar Drift 1.200 moedas; Void Phantom 1.800 moedas.
+- Criadas funções buyHoverboard/equipHoverboard com validação de IDs, saldo, duplicidade e propriedade; inventário/equipamento persistidos via normalizeStore em ownedBoards/equippedBoard.
+- Loja mostra seção PRANCHAS VOADORAS, permite comprar e equipar; compras usam moedas do jogo.
+- Prancha equipada aparece no lobby. Durante corrida, botão de toque no HUD ou tecla B ativa por 10 segundos. A prancha absorve uma colisão e termina imediatamente ao impacto; se não colidir, expira ao fim do tempo.
+- Temporizador só diminui durante fase run (pausa congela); nova corrida limpa boardTime.
+- HUD mostra tempo restante/estado; sprite Canvas possui silhueta e cores diferentes por modelo com brilho/propulsão animada.
+- Alterações somente em v7-mega-update. V6/main preservada.
+- Testes novos adicionados para catálogo, compra, saldo insuficiente, duplicatas, equipagem, timer/pausa, colisão absorvida, reset e integração.
+- Pendente: confirmar CI após todos os commits, executar teste visual real no Safari/iPhone. Não declarar validação visual concluída.
