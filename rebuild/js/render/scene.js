@@ -11,8 +11,8 @@ function gradient(c,x1,y1,x2,y2,stops){
   for(const [p,col] of stops)g.addColorStop(p,col);
   return g;
 }
-const ROAD_HALF_WIDTH=.44;
-const LANE_CENTER_OFFSET=2/3;
+const ROAD_HALF_WIDTH=.48;
+const LANE_CENTER_OFFSET=.72;
 function project(laneOffset,depth,w,h){
   const t=clamp(depth/720,0,1),p=Math.pow(t,1.48);
   const roadHalf=w*ROAD_HALF_WIDTH,center=w*.5;
@@ -56,24 +56,54 @@ function drawSky(c,w,h,time){
   }
 }
 function drawSideScenery(c,w,h,time,offset){
-  // green embankments
-  polygon(c,[{x:0,y:h*.34},{x:w*.25,y:h*.34},{x:w*.12,y:h},{x:0,y:h}],"#388b48");
-  polygon(c,[{x:w,y:h*.34},{x:w*.75,y:h*.34},{x:w*.9,y:h},{x:w,y:h}],"#347f46");
-  // repeating trees scaled into distance
-  for(let side of [-1,1])for(let i=0;i<13;i++){
-    const d=((i*66+offset*.55)%720),p=project(side*1.48,d,w,h),s=7+p.scale*30;
-    const x=p.x,y=p.y;
-    c.fillStyle="#60452d";c.fillRect(x-s*.12,y-s*.85,s*.24,s*.9);
-    c.fillStyle=i%2?"#147c4c":"#229b55";
-    c.beginPath();c.arc(x,y-s*.95,s*.48,0,Math.PI*2);c.fill();
-    c.fillStyle="#62c96c";c.beginPath();c.arc(x-s*.18,y-s*1.08,s*.22,0,Math.PI*2);c.fill();
+  // Camadas de terreno e vegetação para dar largura e profundidade ao corredor.
+  polygon(c,[{x:0,y:h*.32},{x:w*.25,y:h*.32},{x:w*.12,y:h},{x:0,y:h}],"#397f49");
+  polygon(c,[{x:w,y:h*.32},{x:w*.75,y:h*.32},{x:w*.9,y:h},{x:w,y:h}],"#347747");
+  // Prédios em blocos alternados, com fachadas, telhados e janelas.
+  for(const side of [-1,1])for(let i=0;i<9;i++){
+    const d=(i*92+offset*.42)%720,p=project(side*1.52,d,w,h),scale=p.scale;
+    const bw=(15+(i%3)*7)*scale,bh=(48+(i*13%5)*12)*scale,x=p.x-bw/2,y=p.y-bh;
+    const wall=i%3===0?"#d98e62":i%3===1?"#6b91a8":"#c6b27d";
+    c.fillStyle="#253b45";c.fillRect(x-2*scale,y-3*scale,bw+4*scale,bh+5*scale);
+    c.fillStyle=wall;c.fillRect(x,y,bw,bh);
+    c.fillStyle=i%2?"#425d70":"#314b60";
+    for(let wy=y+7*scale;wy<y+bh-4*scale;wy+=12*scale)
+      for(let wx=x+4*scale;wx<x+bw-2*scale;wx+=9*scale){
+        c.fillRect(wx,wy,4*scale,5*scale);
+        c.fillStyle="#ffe6a0";c.fillRect(wx+1*scale,wy+1*scale,2*scale,2*scale);
+        c.fillStyle=i%2?"#425d70":"#314b60";
+      }
+    c.fillStyle="#e8c18a";c.fillRect(x-2*scale,y-4*scale,bw+4*scale,4*scale);
   }
-  // overhead cables and poles
+  // Árvores de formatos e alturas variados, em planos diferentes.
+  for(let side of [-1,1])for(let i=0;i<12;i++){
+    const d=((i*69+offset*.62)%720),p=project(side*(1.28+(i%3)*.13),d,w,h),s=5+p.scale*(22+(i%4)*5);
+    const x=p.x,y=p.y;
+    c.fillStyle="#62452f";c.fillRect(x-s*.11,y-s*.75,s*.22,s*.78);
+    c.fillStyle=i%2?"#176b43":"#218b50";
+    c.beginPath();c.arc(x,y-s*.88,s*.48,0,Math.PI*2);c.fill();
+    c.fillStyle="#62bd69";c.beginPath();c.arc(x-s*.2,y-s*1.02,s*.2,0,Math.PI*2);c.fill();
+  }
+  // Postes de iluminação e placas de estação nas laterais.
   for(let i=0;i<7;i++){
-    const d=((i*115+offset)%720),a=project(-1.55,d,w,h),b=project(1.55,d,w,h);
-    const top=a.y-70*a.scale-10,btop=b.y-70*b.scale-10;
-    c.strokeStyle="#43545a";c.lineWidth=Math.max(1,2*a.scale);
-    c.beginPath();c.moveTo(a.x,top);c.lineTo(b.x,btop);c.stroke();
+    const d=(i*118+offset)%720;
+    for(const side of [-1,1]){
+      const p=project(side*1.08,d,w,h),scale=p.scale,x=p.x,y=p.y;
+      c.strokeStyle="#34454b";c.lineWidth=Math.max(1,3*scale);
+      c.beginPath();c.moveTo(x,y);c.lineTo(x,y-76*scale);c.lineTo(x+side*17*scale,y-76*scale);c.stroke();
+      c.fillStyle="#fff0a4";c.shadowColor="#ffe58a";c.shadowBlur=10*scale;
+      c.beginPath();c.arc(x+side*17*scale,y-76*scale,3*scale,0,Math.PI*2);c.fill();c.shadowBlur=0;
+      if(i%3===0){
+        roundRect(c,x-13*scale,y-59*scale,26*scale,13*scale,3*scale,"#176b78","#b7f5ed");
+        c.fillStyle="#fff";c.font="bold "+Math.max(4,7*scale)+"px system-ui";c.textAlign="center";c.fillText("NEON",x,y-50*scale);
+      }
+    }
+  }
+  // Cabos aéreos convergindo no horizonte.
+  for(let i=0;i<6;i++){
+    const d=((i*132+offset)%720),a=project(-1.2,d,w,h),b=project(1.2,d,w,h);
+    c.strokeStyle="#43545a";c.lineWidth=Math.max(1,1.8*a.scale);
+    c.beginPath();c.moveTo(a.x,a.y-74*a.scale);c.quadraticCurveTo(w*.5,a.y-92*a.scale,b.x,b.y-74*b.scale);c.stroke();
   }
 }
 function drawTrain(c,w,h){
@@ -134,12 +164,19 @@ function drawObstacle(c,o,w,h){
   const p=projectLane(o.lane,o.z,w,h),s=18+p.scale*62,x=p.x,y=p.y;
   c.save();c.translate(x,y);c.shadowColor="#ff542e";c.shadowBlur=12*p.scale;
   if(o.type==="slide"){
-    roundRect(c,-s*.7,-s*.52,s*1.4,s*.45,5*p.scale,"#e9a52e","#fff0a1");
-    c.fillStyle="#3a3941";c.fillRect(-s*.54,-s*.52,s*.16,s*.45);c.fillRect(s*.38,-s*.52,s*.16,s*.45);
+    // Barreira baixa de estação: estrutura metálica com faixas refletivas.
+    roundRect(c,-s*.72,-s*.48,s*1.44,s*.43,5*p.scale,"#e9a52e","#fff0a1");
+    c.fillStyle="#34434a";c.fillRect(-s*.62,-s*.48,s*.13,s*.43);c.fillRect(s*.49,-s*.48,s*.13,s*.43);
+    c.strokeStyle="#fff0a1";c.lineWidth=Math.max(1,2*p.scale);
+    c.beginPath();c.moveTo(-s*.42,-s*.39);c.lineTo(-s*.2,-s*.14);c.moveTo(s*.05,-s*.39);c.lineTo(s*.27,-s*.14);c.stroke();
   }else{
-    roundRect(c,-s*.52,-s*1.15,s*1.04,s*1.15,5*p.scale,"#e94d35","#ffcf9a");
-    c.fillStyle="#ffd15a";c.fillRect(-s*.42,-s*.88,s*.84,s*.18);
-    c.fillStyle="#9d302a";c.fillRect(-s*.35,-s*.55,s*.7,s*.12);
+    // Frente de trem: para-brisa, faixa de identificação, faróis e para-choque.
+    polygon(c,[{x:-s*.55,y:-s*.12},{x:-s*.49,y:-s*.91},{x:-s*.3,y:-s*1.13},{x:s*.3,y:-s*1.13},{x:s*.49,y:-s*.91},{x:s*.55,y:-s*.12}],"#17647a","#b8f4ed");
+    roundRect(c,-s*.39,-s*.88,s*.78,s*.39,5*p.scale,"#142f45","#83d9df");
+    c.fillStyle="#a8eaf0";c.fillRect(-s*.31,-s*.8,s*.19,s*.23);c.fillRect(s*.12,-s*.8,s*.19,s*.23);
+    c.fillStyle="#ffcc55";c.fillRect(-s*.45,-s*.39,s*.9,s*.12);
+    c.fillStyle="#f7f1cf";c.beginPath();c.arc(-s*.34,-s*.2,s*.065,0,Math.PI*2);c.arc(s*.34,-s*.2,s*.065,0,Math.PI*2);c.fill();
+    roundRect(c,-s*.51,-s*.12,s*1.02,s*.16,3*p.scale,"#263943","#9ac7c8");
   }
   c.restore();
 }
