@@ -1,5 +1,6 @@
 import test from"node:test";
 import assert from"node:assert/strict";
+import{readFileSync}from"node:fs";
 import{createInitialState,startRun,finishRun}from"../js/core/state.js";
 import{updateGame}from"../js/core/loop.js";
 import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
@@ -33,3 +34,5 @@ test("normalização remove IDs inválidos e corrige herói equipado",()=>{const
 
 import{HERO_VISUALS}from"../js/render/hero.js";
 test("os 11 heróis possuem variantes visuais próprias",()=>{assert.equal(HERO_VISUALS.length,11);assert.equal(new Set(HERO_VISUALS).size,11);for(const id of ["rex","luna","kai","mec","pixel","zed","ninja","atl","blaze","nova","echo"])assert.ok(HERO_VISUALS.includes(id));});
+
+test("elementos com atributo hidden não podem ser reexibidos pelo CSS do lobby",()=>{const css=readFileSync(new URL("../css/game.css",import.meta.url),"utf8");assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important\s*\}/);});
