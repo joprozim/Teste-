@@ -1557,3 +1557,28 @@ PRIMEIRA ETAPA — CIDADE VIVA:
 - Esta é uma primeira evolução visual; ainda é necessário o usuário conferir no Safari/iPhone se o visual ficou bom e se a performance continua aceitável.
 - Não foi realizado teste visual real de navegador nesta etapa. Não afirmar que foi testado.
 - Próxima etapa: receber o feedback do usuário sobre a cidade e, após aprovação, evoluir para estações e trens, sem mexer na main/V6.
+
+
+============================================================
+44. PERCURSO EM AMBIENTES SEQUENCIAIS — 2026-11-28
+============================================================
+
+O usuário esclareceu que a cidade viva não deve ficar misturada com o túnel GLB desde o começo. O percurso deve apresentar ambientes em sequência:
+- Começar na cidade viva.
+- Avançar até a entrada do túnel curvo GLB que o usuário baixou e colocou em rebuild/prototype-3d/subway-tunnel-curve.glb.
+- Correr pelo trecho do túnel.
+- Depois sair e voltar a uma região de cidade, preparando futuras áreas diferentes.
+
+Implementação inicial realizada em rebuild/prototype-3d/index.html:
+- Criados grupos separados para cidade e túnel, permitindo alternar os ambientes sem remover seus elementos.
+- A cidade aparece no início da corrida.
+- O túnel começa posicionado à frente, em vez de cobrir a pista desde o primeiro segundo.
+- A troca de ambiente é controlada pela distância: cidade antes de 180 m; túnel de 180 m até 720 m; cidade novamente a partir de 720 m.
+- A névoa da cena ajuda a disfarçar a aproximação/saída do túnel.
+- Mantidos os sistemas existentes de pista, controles, obstáculos, moedas, poderes e importação GLTF.
+- Esta é uma primeira implementação de transição por distância. O usuário precisa conferir se o túnel aparece no momento certo e se o modelo está orientado/posicionado corretamente no Safari.
+- Não foi realizado teste visual real em navegador nesta sessão.
+
+Commits:
+- Implementação da cidade viva e roteiro (seções 43): 550f96e7a3e06479e649691a321245f5f79b9356 e 19d25a64f24990a56c4e25aa7e974812a9522d9f.
+- Ambientes sequenciais: registrar o commit retornado pela atualização desta seção no histórico do GitHub.
