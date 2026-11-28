@@ -124,9 +124,16 @@ public sealed class NeonRunnerGame : MonoBehaviour
         GameObject line = GameObject.CreatePrimitive(PrimitiveType.Cube);
         line.name = "Neon Lane Rail";
         line.transform.position = new Vector3(x, 0.04f, 32f);
-        line.transform.localScale = new Vector3(0.055f, 0.07f, 100f);
+        line.transform.localScale = new Vector3(0.055f, 0.07f, 110f);
         SetColor(line, new Color(0.05f, 0.65f, 0.85f));
         movingObjects.Add(line.transform);
+
+        GameObject nextLine = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        nextLine.name = "Neon Lane Rail";
+        nextLine.transform.position = new Vector3(x, 0.04f, 132f);
+        nextLine.transform.localScale = new Vector3(0.055f, 0.07f, 110f);
+        SetColor(nextLine, new Color(0.05f, 0.65f, 0.85f));
+        movingObjects.Add(nextLine.transform);
     }
 
     private void CreateSkyline()
@@ -203,6 +210,7 @@ public sealed class NeonRunnerGame : MonoBehaviour
             if (item.position.z < -18f)
             {
                 if (item.name == "Track Sleeper") item.position += Vector3.forward * 180f;
+                else if (item.name == "Neon Lane Rail" && item.position.z < -60f) item.position += Vector3.forward * 200f;
                 else { Destroy(item.gameObject); movingObjects.RemoveAt(i); }
             }
         }
