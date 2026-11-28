@@ -171,7 +171,7 @@ export function drawScene(canvas,ctx,state,time,hero={id:"rex"}){
       ctx.fillStyle="#073b51";ctx.font="bold "+(12+p.scale*8)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("S",p.x,p.y-22*p.scale);ctx.restore();
     }else drawObstacle(ctx,item,w,h);
   }
-  const playerX=projectLane(state.player.lane,720,w,h).x;
+  const playerX=projectLane(Number.isFinite(state.player.lanePosition)?state.player.lanePosition:state.player.lane,720,w,h).x;
   const jumpY=state.player.jump*.22;
   const size=Math.min(w*.92,h*1.1)/390;
   drawHeroSprite(ctx,playerX,h*.91-jumpY,size*1.02,hero,time,state.player,state.shield,"run");
