@@ -1609,3 +1609,47 @@ Commits:
 - Corrigido no bloco das estações usando `cyanMat`, que já existe antes da criação das estações.
 - Commit corretivo: `33c970f13b7de542bf48fbce8824d8d0fb0717f1`.
 - Conferir no navegador após esta correção. Não afirmar validação visual nem execução real; foi corrigida a causa estática identificada.
+
+
+============================================================
+45. ETAPA 3 — PERSONAGENS DESBLOQUEÁVEIS NO PROTÓTIPO 3D — 2026-11-28
+============================================================
+
+Pedido:
+- O usuário autorizou implementar os personagens desbloqueáveis antes da construção do lobby.
+- A tela de seleção/equipamento ficará para a etapa do lobby, solicitada depois pelo usuário.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Criado catálogo de 11 personagens: Rex, Luna, Kai, Mecânico, Pixel, Zed, Ninja, Atleta, Blaze, Nova e Echo.
+- Cada personagem possui paleta de cores própria e acessório 3D de cabeça/visual (boné, rabo de cavalo, faixa, óculos, visor, capuz, máscara, chamas ou antena, conforme o personagem).
+- Personagem inicial: Rex.
+- Desbloqueios progressivos por moedas acumuladas na conta:
+  - Rex: gratuito.
+  - Luna: 35 moedas.
+  - Kai: 90 moedas.
+  - Mecânico: 160 moedas.
+  - Pixel: 250 moedas.
+  - Zed: 360 moedas.
+  - Ninja: 500 moedas.
+  - Atleta: 680 moedas.
+  - Blaze: 880 moedas.
+  - Nova: 1.120 moedas.
+  - Echo: 1.400 moedas.
+- O progresso usa localStorage com a chave neon-runner-3d-heroes-v1.
+- As moedas coletadas, inclusive as moedas extras do efeito 2x, contam para o progresso permanente.
+- Ao atingir um marco, o personagem é desbloqueado automaticamente, equipado no protótipo e uma notificação aparece.
+- A lista de personagens desbloqueados e o total acumulado ficam salvos no aparelho para a futura tela do lobby.
+
+Arquivos/commits:
+- Jogo: 865adab08aee78989a009090ae3db7d5024bd471.
+- Ajuste na remoção/substituição de acessórios: 0fe81943e48607c971fc3e6f0e50f7320bb453db.
+- Testes estáticos: 066cb9272434633f83292973ea3aed25ddd346b6.
+- Arquivos alterados: rebuild/prototype-3d/index.html e rebuild/tests/core.test.js.
+
+Limites e validação:
+- Foram adicionadas verificações estáticas do catálogo, persistência, marcos de desbloqueio e acessórios.
+- Os testes automatizados ainda precisam ser executados.
+- Não foi feito teste visual em Safari/iPhone nesta sessão.
+- O lobby ainda não foi criado; portanto, ainda não há tela para escolher manualmente entre os personagens. O protótipo equipa automaticamente o personagem recém-desbloqueado.
+- Próxima etapa, quando o usuário pedir: construir o lobby profissional e nele exibir catálogo, personagens bloqueados/desbloqueados e seleção/equipamento manual.
+- Manter a branch v7-mega-update; não alterar main/V6.
