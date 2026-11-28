@@ -16,6 +16,8 @@ scene.add(new THREE.HemisphereLight(0xc8f5ff,0x25364c,2));const sun=new THREE.Di
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
 const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],powerups=[],tunnelSegments=[];
+const cityGroup=new THREE.Group(),tunnelGroup=new THREE.Group();
+scene.add(cityGroup,tunnelGroup);
 const TUNNEL_LENGTH=8.7,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_LENGTH*TUNNEL_COUNT;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
 for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
@@ -83,7 +85,7 @@ function makeCityBlock(side,index){
  }
  g.position.set(baseX,0,-index*12-12);
  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
- scene.add(g);scenery.push(g);
+ cityGroup.add(g);scenery.push(g);
 }
 const darkMat=mat(0x101b29);
 for(const side of [-1,1])for(let i=0;i<12;i++)makeCityBlock(side,i);
@@ -95,8 +97,8 @@ tunnelLoader.load('./subway-tunnel-curve.glb',gltf=>{
  tunnelTemplate.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false}});
  for(let i=0;i<TUNNEL_COUNT;i++){
   const segment=tunnelTemplate.clone(true);
-  segment.position.set(0,0,4.35-i*TUNNEL_LENGTH);
-  scene.add(segment);tunnelSegments.push(segment);
+  segment.position.set(0,0,-340-i*TUNNEL_LENGTH);
+  tunnelGroup.add(segment);tunnelSegments.push(segment);
  }
 },undefined,error=>{console.error('Falha ao carregar subway-tunnel-curve.glb',error);toast('Não foi possível carregar o túnel 3D')});
 // Elementos de cenário: postes luminosos e placas laterais para dar mais identidade à pista.
@@ -108,7 +110,7 @@ for(const side of [-1,1])for(let i=0;i<6;i++){
  box(1.15,1.05,.14,mat(i%2?0x153d59:0x382b59,.35,.35),side*.12,2.65,.08,prop);
  box(.88,.12,.17,cyanMat,side*.12,3.08,.17,prop);
  box(.62,.08,.17,goldMat,side*.12,2.27,.17,prop);
- prop.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});prop.position.set(x,0,z);scene.add(prop);scenery.push(prop);
+ prop.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});prop.position.set(x,0,z);cityGroup.add(prop);scenery.push(prop);
 }
 const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
 box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
@@ -129,7 +131,11 @@ document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointe
 addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
 let tx=0,ty=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
 startBtn.addEventListener('click',reset);const clock=new THREE.Clock();
-function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);doubleT=Math.max(0,doubleT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#double-time').textContent=Math.ceil(doubleT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);document.querySelector('#double-status').classList.toggle('active',doubleT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),types=['magnet','shield','double'],type=types[powerIndex%types.length];powerIndex++;makePowerup(l,-76,type);powerClock=8+Math.random()*3}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
+function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);
+// Percurso em etapas: cidade inicial, túnel curvo e retorno à cidade.
+// A névoa esconde a aproximação/saída para a troca de ambiente ficar suave.
+cityGroup.visible=distance<180||distance>=720;
+tunnelGroup.visible=distance>=180&&distance<720;spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);doubleT=Math.max(0,doubleT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#double-time').textContent=Math.ceil(doubleT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);document.querySelector('#double-status').classList.toggle('active',doubleT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),types=['magnet','shield','double'],type=types[powerIndex%types.length];powerIndex++;makePowerup(l,-76,type);powerClock=8+Math.random()*3}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
 jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
 runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
