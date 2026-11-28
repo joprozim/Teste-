@@ -24,6 +24,8 @@ public static class NeonRunnerProjectSetup
             scene.name = "NeonRunner";
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
+        PlayerSettings.companyName = "ZIM";
+        PlayerSettings.productName = "NeonRunner";
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         UnityEngine.Debug.Log("Neon Runner starter scene and Build Settings are ready. Press Play to run the procedural prototype.");
