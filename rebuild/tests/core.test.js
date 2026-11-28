@@ -141,3 +141,23 @@ test("Three.js e GLTFLoader usam import map compatível com módulos no navegado
   assert.match(prototype3dSource,/import \* as THREE from 'three'/);
   assert.match(prototype3dSource,/from 'three\/addons\/loaders\/GLTFLoader\.js'/);
 });
+
+test("protótipo 3D possui catálogo de 11 personagens com desbloqueios progressivos",()=>{
+  assert.match(prototype3dSource,/const HERO_CATALOG=\[/);
+  for(const id of ["rex","luna","kai","mec","pixel","zed","ninja","atl","blaze","nova","echo"])assert.match(prototype3dSource,new RegExp("id:'"+id+"'"));
+  assert.match(prototype3dSource,/unlock:35/);
+  assert.match(prototype3dSource,/unlock:1400/);
+});
+test("desbloqueios de personagens são salvos e moedas coletadas avançam o progresso",()=>{
+  assert.match(prototype3dSource,/neon-runner-3d-heroes-v1/);
+  assert.match(prototype3dSource,/localStorage\.setItem\(HERO_SAVE_KEY/);
+  assert.match(prototype3dSource,/function awardHeroCoin\(/);
+  assert.match(prototype3dSource,/awardHeroCoin\(\)/);
+  assert.match(prototype3dSource,/desbloqueado!/);
+});
+test("personagens desbloqueados possuem paletas e acessórios visuais próprios",()=>{
+  assert.match(prototype3dSource,/function applyHeroVisual\(/);
+  assert.match(prototype3dSource,/heroGear/);
+  assert.match(prototype3dSource,/gear:'antenna'/);
+  assert.match(prototype3dSource,/gear:'flame'/);
+});
