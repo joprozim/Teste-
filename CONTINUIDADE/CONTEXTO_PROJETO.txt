@@ -638,3 +638,5 @@ Próximo passo:
 2. Verificar deployment/preview da branch depois do CI.
 3. Só então pedir ao usuário para validar se o personagem fica no meio da faixa esquerda/central/direita e se aparecem os três pares de trilhos.
 4. Se persistir diferença, usar captura da tela para ajustar as coordenadas do renderer, sem mexer na lógica de movimento/colisão.
+
+Validação posterior: o workflow “Rebuild tests”, execução 46155010294, concluiu com sucesso (conclusion=success) no commit 8dcc3a1f3e75e068d0ca107338098356ac725768. Os testes automatizados da geometria nova passaram; permanece pendente a validação visual real em Safari/iPhone.
