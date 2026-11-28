@@ -717,3 +717,17 @@ CORREÇÃO DE BUG 11 — TRANSIÇÃO LOBBY → CORRIDA (2026-11-28)
 - Regressão coberta por teste automatizado que verifica a regra CSS.
 - O sistema de input já estava conectado ao canvas; com o lobby removido da camada visual, os gestos/toques e teclado podem alcançar a corrida após a contagem regressiva.
 - V6/main permanece intocada; alterações apenas em v7-mega-update.
+
+
+ATUALIZAÇÃO 12 — AUDITORIA E PAUSA DA CORRIDA (2026-11-28)
+- Auditoria da branch v7-mega-update antes de novas mecânicas: revisão do HTML, CSS, main loop, estado, input, pista, colisão, coleta, progresso, renderizadores e testes.
+- Pontos encontrados: painéis de missões/modos/loja/configurações ainda são placeholders e não devem ser tratados como sistemas ativos; obstáculos ainda usam geração aleatória simples; troca de pista é instantânea; falta teste visual real em navegador móvel.
+- Nova funcionalidade: pausa e retomada durante a corrida, com overlay dedicado e opções CONTINUAR, RECOMEÇAR e VOLTAR AO LOBBY.
+- Controles de pausa: botão na HUD, tecla Escape e tecla P. A pausa congela a simulação sem zerar distância, moedas ou objetos.
+- HUD oculta o botão de pausa fora do estado run; overlay de pausa tem camada de interação própria.
+- CSS recebeu estados de foco visível e ajustes mínimos de alvo de toque.
+- Testes adicionados para pausar, manter progresso congelado e retomar a corrida.
+- Pesquisa de referência: boas práticas de jogos mobile recomendam alvos de toque adequados, legibilidade, controles por teclado e indicação clara de pausa; adaptado sem copiar conteúdo/arte de terceiros.
+- V6/main oficial permanece intocada. Tudo está em v7-mega-update.
+- CI de commits anteriores desta atualização passou; execução do commit final deve ser consultada antes de declarar testes aprovados. Publicação Pages ainda não deve ser considerada concluída até confirmar a execução final.
+- Safari/iPhone real ainda não testado; pedir captura/relato do usuário antes de declarar o comportamento visual perfeito.
