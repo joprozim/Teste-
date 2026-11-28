@@ -8,3 +8,12 @@ export function createInitialState(){
 }
 export function startRun(state){Object.assign(state,createInitialState(),{phase:"countdown"});return state;}
 export function finishRun(state){state.phase="over";state.score=Math.floor(state.distance)+state.coins*10;return state;}
+
+export function pauseRun(state){
+  if(state.phase!=="run")return false;
+  state.phase="paused";return true;
+}
+export function resumeRun(state){
+  if(state.phase!=="paused")return false;
+  state.phase="run";return true;
+}
