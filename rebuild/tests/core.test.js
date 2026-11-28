@@ -30,3 +30,6 @@ test("saldo insuficiente não altera carteira",()=>{const r=buyHero({totalCoins:
 test("Echo usa chaves em vez de moedas",()=>{const r=buyHero({totalCoins:900,keys:6,ownedHeroes:["rex"],equippedHero:"rex"},"echo");assert.equal(r.ok,true);assert.equal(r.data.keys,0);assert.equal(r.data.totalCoins,900);});
 test("impede compra duplicada e equipar herói bloqueado",()=>{const a=buyHero({totalCoins:900,keys:2,ownedHeroes:["rex"],equippedHero:"rex"},"rex");assert.equal(a.reason,"owned");assert.equal(equipHero(a.data,"luna").ok,false);});
 test("normalização remove IDs inválidos e corrige herói equipado",()=>{const r=normalizeHeroes({ownedHeroes:["rex","luna","invalid"],equippedHero:"invalid",keys:-4});assert.deepEqual(r.ownedHeroes,["rex","luna"]);assert.equal(r.equippedHero,"rex");assert.equal(r.keys,0);});
+
+import{HERO_VISUALS}from"../js/render/hero.js";
+test("os 11 heróis possuem variantes visuais próprias",()=>{assert.equal(HERO_VISUALS.length,11);assert.equal(new Set(HERO_VISUALS).size,11);for(const id of ["rex","luna","kai","mec","pixel","zed","ninja","atl","blaze","nova","echo"])assert.ok(HERO_VISUALS.includes(id));});
