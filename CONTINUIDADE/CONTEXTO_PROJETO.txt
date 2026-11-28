@@ -1592,3 +1592,13 @@ Commits:
 - Há sobreposição de visibilidade dos grupos durante a passagem: túnel começa a aparecer antes do limite de entrada e cidade volta antes do túnel desaparecer, com a névoa cobrindo o fundo.
 - Segmentos do GLB usam espaçamento ligeiramente menor que o comprimento nominal (8,7) para evitar frestas finas entre peças repetidas; o loop usa o mesmo passo para manter o encaixe.
 - Importante: a alteração foi salva no GitHub, mas ainda não foi validada visualmente em Safari/dispositivo real. O usuário precisa testar para confirmar se o modelo GLB está orientado/alinhado corretamente e se a transição parece natural.
+
+
+## 2026-11-28 — Etapa 2: estações e trens
+- Implementadas estações urbanas cenográficas no `rebuild/prototype-3d/index.html`, branch `v7-mega-update`.
+- Commit do jogo: `1cd6960d868880d5e465fec4a3e9928e7db4088e`.
+- Cada estação inclui plataforma elevada paralela à pista, faixa luminosa, cobertura, pilares, placa de identificação, bancos e luminárias.
+- Foram adicionados trens estacionados em vias laterais cenográficas, fora das três faixas jogáveis, com janelas, detalhes de carroceria e rodas.
+- As estações são agrupadas no `cityGroup` e recicladas pelo sistema de cenário existente, aparecendo na cidade inicial e na cidade após o túnel.
+- Mantida a ordem oficial do roadmap: etapa 2 em andamento; depois personagens desbloqueáveis, lobby profissional e novos equipamentos.
+- Ainda não houve teste visual em navegador/dispositivo real. Validar especialmente escala, alinhamento da plataforma/trem e desempenho no Safari antes de considerar a etapa concluída.
