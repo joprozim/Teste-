@@ -1126,3 +1126,11 @@ Alterações:
 - É uma nova base web, não uma build Unity nem uma conversão automática dos scripts C#.
 - Não afirmar que foi testada no Safari/iPhone nesta etapa; precisa de teste real.
 - main/V6 e as outras pastas do projeto não foram alteradas.
+
+
+Revisão após a troca:
+- Commit da substituição e limpeza: e1a3a4d90e6d3b485c37f5573758f9d2683573dc
+- Commit de correção de sintaxe identificado na revisão estática: 2f541ee370dd6162a4ea05679a8ec3b1ec880066
+- Conferido via API do GitHub que rebuild/prototype-3d agora contém somente README.md e index.html.
+- Conferido que o workflow neon-runner-webgl.yml foi removido e os workflows restantes foram preservados.
+- O JavaScript do módulo foi extraído e passou por verificação sintática com parser V8 após remover a linha de import externa; isso não executa Three.js nem substitui teste no navegador.
