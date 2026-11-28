@@ -40,12 +40,10 @@ for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh
 for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
 // Hitboxes seguem as dimensões reais dos modelos (BoxGeometry).
 // Personagem: largura visual máxima ~1.16 e profundidade ~0.56.
-const playerHalfWidth=.58,playerHalfDepth=.28;
-const obstacleHalfWidth=o.type==='train'?.825:.75;
-const obstacleHalfDepth=o.type==='train'?2.7:.31;
-const horizontalOverlap=Math.abs(runner.position.x-lanes[o.lane])<(playerHalfWidth+obstacleHalfWidth);
-const depthOverlap=Math.abs(o.z)<(playerHalfDepth+obstacleHalfDepth);
-if(!o.hit&&horizontalOverlap&&depthOverlap){
+// Usa os limites reais dos meshes em coordenadas de mundo.
+const playerBounds=new THREE.Box3().setFromObject(runner);
+const obstacleBounds=new THREE.Box3().setFromObject(o.group);
+if(!o.hit&&playerBounds.intersectsBox(obstacleBounds)){
 const safe=o.type==='train'?jumpY>1.25:slideT>0;
 if(!safe){o.hit=true;endRun()}
 }}
