@@ -1261,3 +1261,29 @@ Validação:
 - A implementação usa caixas envolventes calculadas diretamente dos meshes; não há mais números de hitbox manual para o trem.
 - Não foi possível rodar o jogo em navegador real nesta sessão; precisa de teste do usuário no iPhone.
 - Commit do código: d3caeaec257f23db7b095c2f480f1aac092e3307
+
+
+============================================================
+34. CORREÇÃO DO SUMIÇO DOS TRENS — POSIÇÃO Z DUPLICADA — 2026-11-28
+============================================================
+
+Relato do usuário após adoção de THREE.Box3:
+- O personagem deixou de morrer inesperadamente, mas trens/obstáculos sumiam quando ainda estavam longe, antes de chegar ao jogador.
+
+Causa exata encontrada:
+- makeTrain(l,z) criava cada mesh filho com coordenada Z já igual a z (ex.: -88) e depois o update movia o grupo para o.z, também iniciado em -88.
+- Isso somava a distância duas vezes: posição mundial inicial dos meshes ficava em torno de -176.
+- O ciclo removia obstáculos quando o.z > 13, portanto o trem era removido quando ainda estava distante do jogador.
+- makeBarrier tinha o mesmo erro de dupla aplicação da posição Z.
+
+Correção:
+- Os meshes internos do trem agora usam coordenadas Z locais (0, 2.73, 2.79) e o grupo recebe g.position.z=z uma única vez.
+- Os meshes internos da barreira agora usam Z local 0 e o grupo recebe g.position.z=z uma única vez.
+- A atualização existente do grupo (o.group.position.z=o.z) agora move o obstáculo corretamente até passar pelo jogador.
+- A lógica THREE.Box3 de colisão foi mantida.
+
+Validação:
+- Alteração salva em rebuild/prototype-3d/index.html na branch v7-mega-update.
+- Inspeção estática confirma que o Z inicial é aplicado apenas ao grupo, não duplicado nos meshes filhos.
+- Ainda precisa de teste visual no Safari/iPhone; não declarar teste em navegador concluído.
+- Commit do código: aa70d87662ff62cfbebfd66b017e40002544d85a
