@@ -9,16 +9,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc7d8);scene.fog=new THREE.Fog(0x8bc7d8,34,155);
+const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc8f5ff,0x25364c,2));const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xc8f5ff,0x25364c,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
 const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],powerups=[],tunnelSegments=[];
 const cityGroup=new THREE.Group(),tunnelGroup=new THREE.Group();
 scene.add(cityGroup,tunnelGroup);
-const TUNNEL_LENGTH=8.7,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_LENGTH*TUNNEL_COUNT;
+const TUNNEL_LENGTH=8.7,TUNNEL_GAP=0.035,TUNNEL_STEP=TUNNEL_LENGTH-TUNNEL_GAP,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_STEP*TUNNEL_COUNT;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
 for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
 // Cidade viva: blocos variados agrupados para manter fachadas e detalhes juntos ao reciclar o cenário.
@@ -97,7 +97,7 @@ tunnelLoader.load('./subway-tunnel-curve.glb',gltf=>{
  tunnelTemplate.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false}});
  for(let i=0;i<TUNNEL_COUNT;i++){
   const segment=tunnelTemplate.clone(true);
-  segment.position.set(0,0,-340-i*TUNNEL_LENGTH);
+  segment.position.set(0,0,-340-i*TUNNEL_STEP);
   tunnelGroup.add(segment);tunnelSegments.push(segment);
  }
 },undefined,error=>{console.error('Falha ao carregar subway-tunnel-curve.glb',error);toast('Não foi possível carregar o túnel 3D')});
@@ -132,10 +132,22 @@ addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'
 let tx=0,ty=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
 startBtn.addEventListener('click',reset);const clock=new THREE.Clock();
 function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);
-// Percurso em etapas: cidade inicial, túnel curvo e retorno à cidade.
-// A névoa esconde a aproximação/saída para a troca de ambiente ficar suave.
-cityGroup.visible=distance<180||distance>=720;
-tunnelGroup.visible=distance>=180&&distance<720;spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);doubleT=Math.max(0,doubleT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#double-time').textContent=Math.ceil(doubleT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);document.querySelector('#double-status').classList.toggle('active',doubleT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),types=['magnet','shield','double'],type=types[powerIndex%types.length];powerIndex++;makePowerup(l,-76,type);powerClock=8+Math.random()*3}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
+// Transições graduais entre cidade e túnel.
+// A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
+const smoothstep=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const enteringTunnel=smoothstep(132,190,distance);
+const leavingTunnel=smoothstep(660,730,distance);
+const tunnelBlend=enteringTunnel*(1-leavingTunnel);
+const fogColor=cityFogColor.clone().lerp(tunnelFogColor,tunnelBlend);
+scene.fog.color.copy(fogColor);
+scene.background.copy(fogColor);
+scene.fog.near=THREE.MathUtils.lerp(34,7,tunnelBlend);
+scene.fog.far=THREE.MathUtils.lerp(155,43,tunnelBlend);
+hemi.intensity=THREE.MathUtils.lerp(2,1.15,tunnelBlend);
+sun.intensity=THREE.MathUtils.lerp(2.4,1.25,tunnelBlend);
+// Pequena sobreposição: as trocas acontecem escondidas pela névoa, nunca no campo limpo.
+cityGroup.visible=distance<180||distance>=700;
+tunnelGroup.visible=distance>=155&&distance<740;spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);doubleT=Math.max(0,doubleT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#double-time').textContent=Math.ceil(doubleT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);document.querySelector('#double-status').classList.toggle('active',doubleT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),types=['magnet','shield','double'],type=types[powerIndex%types.length];powerIndex++;makePowerup(l,-76,type);powerClock=8+Math.random()*3}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
 jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
 runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
