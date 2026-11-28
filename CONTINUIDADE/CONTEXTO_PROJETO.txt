@@ -1235,3 +1235,29 @@ Validação:
 - Código atualizado em rebuild/prototype-3d/index.html, branch v7-mega-update.
 - Não foi possível executar teste visual em Safari/iPhone neste ambiente. Confirmar no teste real se a percepção visual e colisão estão corretas.
 - Commit do código: 2761175ed100564830aba37597e8d6d47bb46b22
+
+
+============================================================
+33. COLISÃO POR LIMITES REAIS DOS MODELOS 3D — 2026-11-28
+============================================================
+
+Novo feedback:
+- Usuário relatou que ainda morre inesperadamente, inclusive ao alcançar cerca de 175 m de corrida, e compartilhou análise externa sugerindo investigar alinhamento das faixas, pivôs, altura e colisão por frame.
+
+Revisão:
+- Faixas estão definidas como [-2.15, 0, 2.15], em ordem esquerda, centro e direita.
+- Personagem usa runner.position.x interpolado em direção ao centro da faixa alvo; obstáculos guardam lane e têm seus meshes posicionados nos respectivos centros X.
+- A checagem manual anterior usava somas de meias-larguras/profundidades fixas, que podiam divergir dos meshes e não verificava a altura real.
+
+Correção aplicada:
+- Removida a checagem manual por valores fixos de largura e profundidade.
+- Agora cada frame calcula THREE.Box3().setFromObject(runner) e THREE.Box3().setFromObject(o.group), comparando os limites reais dos meshes em coordenadas de mundo via intersectsBox.
+- A checagem inclui X, Y e Z; acompanha a posição interpolada do jogador, a geometria do obstáculo, o pulo e a escala vertical do personagem durante o deslize.
+- Mantidas as regras de gameplay atuais: pulo pode evitar trem; deslize pode evitar barreira.
+- Não alterada a ordem das faixas [-2.15, 0, 2.15].
+
+Validação:
+- Código salvo em rebuild/prototype-3d/index.html na branch v7-mega-update.
+- A implementação usa caixas envolventes calculadas diretamente dos meshes; não há mais números de hitbox manual para o trem.
+- Não foi possível rodar o jogo em navegador real nesta sessão; precisa de teste do usuário no iPhone.
+- Commit do código: d3caeaec257f23db7b095c2f480f1aac092e3307
