@@ -102,7 +102,7 @@ export function drawHoverboard(ctx,x,y,scale,board={},time=0,active=false){
  ctx.fillStyle=style.body;ctx.strokeStyle=style.edge;ctx.lineWidth=2.4;
  ctx.beginPath();ctx.moveTo(-35,-2);ctx.lineTo(-25,-9);ctx.lineTo(22,-9);ctx.lineTo(36,-2);ctx.lineTo(27,5);ctx.lineTo(-27,5);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.shadowBlur=0;ctx.fillStyle=style.accent;ctx.beginPath();ctx.moveTo(-20,-5);ctx.lineTo(19,-5);ctx.lineTo(25,-2);ctx.lineTo(-24,-2);ctx.closePath();ctx.fill();
- ctx.fillStyle=style.edge;ctx.globalAlpha=active?.85:.45;
+ ctx.fillStyle=style.edge;ctx.globalAlpha=active ? .85 : .45;
  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(-18+i*18,7,5,2+Math.sin(time*.01+i)*.7,0,0,Math.PI*2);ctx.fill();}
  ctx.globalAlpha=1;
  if(active){ctx.strokeStyle=style.edge;ctx.lineWidth=1.4;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(-17,11);ctx.lineTo(-27,20+Math.sin(time*.01)*2);ctx.moveTo(0,11);ctx.lineTo(0,22);ctx.moveTo(17,11);ctx.lineTo(27,20-Math.sin(time*.01)*2);ctx.stroke();}
