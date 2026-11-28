@@ -33,6 +33,7 @@ function renderHeroes(){
  card.append(action);grid.append(card);}
  host.append(grid);
 }
+window.addEventListener("keydown",e=>{if(e.key==="Escape"||e.key.toLowerCase()==="p"){if(pauseRun(state)){e.preventDefault();syncPauseUI();}else if(resumeRun(state)){e.preventDefault();syncPauseUI();}}});
 pauseButton.addEventListener("click",()=>{if(pauseRun(state))syncPauseUI();});document.querySelector("#resume-button").addEventListener("click",()=>{if(resumeRun(state))syncPauseUI();});document.querySelector("#pause-restart-button").addEventListener("click",start);document.querySelector("#pause-menu-button").addEventListener("click",backToLobby);
 document.querySelector("#start-button").addEventListener("click",start);document.querySelector("#restart-button").addEventListener("click",start);document.querySelector("#menu-button").addEventListener("click",backToLobby);document.querySelector("#close-modal").addEventListener("click",closePanel);
 document.querySelector("#heroes-button").addEventListener("click",()=>{openPanel("SELEÇÃO DE HERÓIS","Escolha seu corredor. Heróis desbloqueados podem ser equipados; novos heróis são comprados com moedas ou chaves.");renderHeroes();});
