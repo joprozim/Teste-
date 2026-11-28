@@ -1207,3 +1207,31 @@ Validação:
 - Este ajuste é uma tolerância de gameplay: o trem visual pode se aproximar/ultrapassar um pouco mais antes de registrar colisão.
 - Ainda precisa de teste real no navegador/iPhone; não afirmar que foi validado visualmente.
 - Commit do código: 4ffb947ecf39d34926bb3ba1f9088474497d8360
+
+
+============================================================
+32. REVISÃO DAS DIMENSÕES REAIS E VISIBILIDADE DOS TRENS — 2026-11-28
+============================================================
+
+Pedido do usuário:
+- Não quer hitboxes arbitrariamente menores/maiores que o objeto visual.
+- Trem deve causar colisão conforme seu tamanho real, sem matar o jogador longe ou em outra faixa.
+- Relatou também que o trem parece sumir quando está em outra faixa/lado.
+
+Inspeção do código:
+- O trem é montado com BoxGeometry principal de 1.65 (largura) x 2.9 (altura) x 5.4 (comprimento), centrado no grupo.
+- A hitbox anterior tinha meia largura 0.62 e meia profundidade 1.35, que não correspondiam à geometria visual.
+- O personagem procedural tem largura visual máxima aproximada de 1.16 (braços incluídos) e profundidade aproximada de 0.56.
+- A névoa da cena começava em 34 e chegava ao máximo em 115; o trem nasce em z=-88, ficando muito apagado pela névoa antes de se aproximar.
+
+Correções:
+- Hitbox do trem agora corresponde à geometria principal: meia largura 0.825 (largura total 1.65) e meia profundidade 2.7 (comprimento total 5.4).
+- Hitbox do personagem foi ajustada para acompanhar sua largura/profundidade visíveis: meia largura 0.58 e meia profundidade 0.28.
+- Barreira mantida com limites aproximados à geometria: meia largura 0.75 e meia profundidade 0.31.
+- A colisão continua exigindo sobreposição horizontal e longitudinal. A distância entre centros das faixas é 2.15; com as medidas adotadas, um personagem centralizado na faixa vizinha não deve colidir com o trem.
+- Névoa distante ampliada de 115 para 155 para que trens em faixas laterais e no ponto de surgimento não desapareçam tão cedo na névoa.
+
+Validação:
+- Código atualizado em rebuild/prototype-3d/index.html, branch v7-mega-update.
+- Não foi possível executar teste visual em Safari/iPhone neste ambiente. Confirmar no teste real se a percepção visual e colisão estão corretas.
+- Commit do código: 2761175ed100564830aba37597e8d6d47bb46b22
