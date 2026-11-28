@@ -112,7 +112,7 @@ test("ímã coleta moedas próximas e escudo absorve uma colisão",()=>{
 });
 
 test("protótipo 3D adiciona túneis neon como trechos de cenário",()=>{
-  assert.match(prototype3dSource,/Túneis neon decorativos/);
+  assert.match(prototype3dSource,/Túnel urbano largo e largo de verdade/);
   assert.match(prototype3dSource,/tunnelGlow/);
   assert.match(prototype3dSource,/tunnel\.position\.z=z/);
 });
@@ -121,4 +121,16 @@ test("corrida possui portão baixo para deslizar e obstáculo baixo para pular",
   assert.match(prototype3dSource,/function makeHurdle\(/);
   assert.match(prototype3dSource,/o\.type==='train'\|\|o\.type==='hurdle'/);
   assert.match(prototype3dSource,/else if\(roll<\.84\)makeGate/);
+});
+
+test("túneis 3D agora cobrem a pista inteira e têm estruturas repetidas",()=>{
+  assert.match(prototype3dSource,/box\(16\.8,\.5,48,tunnelMat/);
+  assert.match(prototype3dSource,/for\(let k=0;k<5;k\+\+\)/);
+  assert.match(prototype3dSource,/tunnelWall/);
+});
+test("protótipo 3D oferece ímã, escudo e moedas em dobro em sequência",()=>{
+  assert.match(prototype3dSource,/types=\['magnet','shield','double'\]/);
+  assert.match(prototype3dSource,/double-status/);
+  assert.match(prototype3dSource,/doubleT>0\?2:1/);
+  assert.match(prototype3dSource,/powerClock=8\+Math\.random\(\)\*3/);
 });
