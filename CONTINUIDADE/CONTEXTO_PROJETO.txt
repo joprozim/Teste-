@@ -708,3 +708,12 @@ ATUALIZAÇÃO 10 — VISUAIS E ANIMAÇÕES PRÓPRIAS DOS HERÓIS (2026-11-28)
 - Adicionado fallback de CSS para cartões de heróis quando color-mix() não estiver disponível.
 - A V6/main continua intocada; alterações somente na branch v7-mega-update.
 - Validação visual manual em Safari/iPhone ainda precisa ser feita. Testes automatizados e deploy devem ser conferidos no Actions após esta atualização; não declarar ausência total de bugs.
+
+
+CORREÇÃO DE BUG 11 — TRANSIÇÃO LOBBY → CORRIDA (2026-11-28)
+- Bug reportado pelo usuário: ao clicar em JOGAR AGORA, a corrida começava no canvas ao fundo, mas o lobby continuava visível e bloqueava interação.
+- Causa identificada: #lobby define display:flex no CSS, o que sobrescreve o comportamento padrão do atributo HTML hidden. O JavaScript já definia lobby.hidden=true corretamente; a regra CSS impedia o desaparecimento visual.
+- Correção: regra global [hidden]{display:none!important} em rebuild/css/game.css, garantindo que telas e painéis ocultos permaneçam realmente ocultos.
+- Regressão coberta por teste automatizado que verifica a regra CSS.
+- O sistema de input já estava conectado ao canvas; com o lobby removido da camada visual, os gestos/toques e teclado podem alcançar a corrida após a contagem regressiva.
+- V6/main permanece intocada; alterações apenas em v7-mega-update.
