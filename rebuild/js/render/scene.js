@@ -11,8 +11,8 @@ function gradient(c,x1,y1,x2,y2,stops){
   for(const [p,col] of stops)g.addColorStop(p,col);
   return g;
 }
-const ROAD_HALF_WIDTH=.48;
-const LANE_CENTER_OFFSET=.72;
+const ROAD_HALF_WIDTH=.36;
+const LANE_CENTER_OFFSET=.66;
 function project(laneOffset,depth,w,h){
   const t=clamp(depth/720,0,1),p=Math.pow(t,1.48);
   const roadHalf=w*ROAD_HALF_WIDTH,center=w*.5;
@@ -61,7 +61,7 @@ function drawSideScenery(c,w,h,time,offset){
   polygon(c,[{x:w,y:h*.32},{x:w*.75,y:h*.32},{x:w*.9,y:h},{x:w,y:h}],"#347747");
   // Prédios em blocos alternados, com fachadas, telhados e janelas.
   for(const side of [-1,1])for(let i=0;i<9;i++){
-    const d=(i*92+offset*.42)%720,p=project(side*1.52,d,w,h),scale=p.scale;
+    const d=(i*92+offset*.42)%720,p=project(side*1.1,d,w,h),scale=p.scale;
     const bw=(15+(i%3)*7)*scale,bh=(48+(i*13%5)*12)*scale,x=p.x-bw/2,y=p.y-bh;
     const wall=i%3===0?"#d98e62":i%3===1?"#6b91a8":"#c6b27d";
     c.fillStyle="#253b45";c.fillRect(x-2*scale,y-3*scale,bw+4*scale,bh+5*scale);
@@ -77,7 +77,7 @@ function drawSideScenery(c,w,h,time,offset){
   }
   // Árvores de formatos e alturas variados, em planos diferentes.
   for(let side of [-1,1])for(let i=0;i<12;i++){
-    const d=((i*69+offset*.62)%720),p=project(side*(1.28+(i%3)*.13),d,w,h),s=5+p.scale*(22+(i%4)*5);
+    const d=((i*69+offset*.62)%720),p=project(side*(.84+(i%3)*.06),d,w,h),s=5+p.scale*(22+(i%4)*5);
     const x=p.x,y=p.y;
     c.fillStyle="#62452f";c.fillRect(x-s*.11,y-s*.75,s*.22,s*.78);
     c.fillStyle=i%2?"#176b43":"#218b50";
@@ -88,7 +88,7 @@ function drawSideScenery(c,w,h,time,offset){
   for(let i=0;i<7;i++){
     const d=(i*118+offset)%720;
     for(const side of [-1,1]){
-      const p=project(side*1.08,d,w,h),scale=p.scale,x=p.x,y=p.y;
+      const p=project(side*.92,d,w,h),scale=p.scale,x=p.x,y=p.y;
       c.strokeStyle="#34454b";c.lineWidth=Math.max(1,3*scale);
       c.beginPath();c.moveTo(x,y);c.lineTo(x,y-76*scale);c.lineTo(x+side*17*scale,y-76*scale);c.stroke();
       c.fillStyle="#fff0a4";c.shadowColor="#ffe58a";c.shadowBlur=10*scale;
@@ -130,7 +130,7 @@ function drawTrack(c,w,h,offset){
   }
   // sleepers recede into horizon
   for(let i=0;i<24;i++){
-    const d=(i*34+offset)%720,p=project(0,d,w,h),half=(w*.1)*(p.scale);
+    const d=(i*34+offset)%720,p=project(0,d,w,h),half=(w*ROAD_HALF_WIDTH)*(p.scale);
     c.fillStyle="#4b382e";c.fillRect(w*.5-half,p.y-2-p.scale*5,half*2,4+p.scale*10);
     c.fillStyle="#b28b61";c.fillRect(w*.5-half,p.y-2-p.scale*5,half*2,Math.max(1,p.scale*2));
   }
@@ -185,7 +185,6 @@ export function drawScene(canvas,ctx,state,time,hero={id:"rex"},trail=null,board
   ctx.clearRect(0,0,w,h);
   drawSky(ctx,w,h,time);
   drawSideScenery(ctx,w,h,time,state.trackOffset);
-  drawTrain(ctx,w,h);
   drawTrack(ctx,w,h,state.trackOffset);
   // far track lights and sparks
   for(let i=0;i<8;i++){
