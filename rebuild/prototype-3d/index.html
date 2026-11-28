@@ -184,7 +184,7 @@ function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringif
 function applyHeroVisual(id){
  const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;
  suit.color.setHex(h.suit);accent.color.setHex(h.accent);accent.emissive.setHex(h.accent);dark.color.setHex(h.dark);hair.material=mat(h.hair,.65);
- while(heroGear.children.length){const child=heroGear.children.pop();heroGear.remove(child)}
+ while(heroGear.children.length)heroGear.remove(heroGear.children[0])
  const gearMat=new THREE.MeshStandardMaterial({color:h.accent,emissive:h.accent,emissiveIntensity:.65,metalness:.25,roughness:.35});
  const addGear=(geometry,x,y,z,scaleX=1,scaleY=1,scaleZ=1)=>{const mesh=new THREE.Mesh(geometry,gearMat);mesh.position.set(x,y,z);mesh.scale.set(scaleX,scaleY,scaleZ);heroGear.add(mesh)};
  if(h.gear==='cap'||h.gear==='headband')addGear(new THREE.BoxGeometry(.62,.12,.42),0,2.22,0);
