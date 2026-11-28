@@ -1351,3 +1351,42 @@ Validação e pendências:
 - Os testes automatizados não foram executados nesta sessão.
 - Próximo passo: pedir ao usuário para abrir a versão de teste e observar se os postes/placas acompanham a pista sem queda perceptível de desempenho; corrigir qualquer problema relatado.
 - Depois de validar esta etapa visual, continuar refinando o personagem/cenário e avançar para o lobby original, sem iniciar ainda migração de loja/passe/missões.
+
+
+============================================================
+37. POWER-UPS CLÁSSICOS DE RUNNER — ÍMÃ E ESCUDO — 2026-11-28
+============================================================
+
+Objetivo:
+- Dar ao protótipo 3D mecânicas reconhecíveis de endless runner, inspirado no estilo de Subway Surfers, sem copiar identidade visual ou conteúdo protegido.
+- Adicionar poderes úteis e fáceis de entender, com feedback visível durante a corrida.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Criada a função makePowerup(l,z,type), que gera um coletável 3D flutuante com núcleo geométrico luminoso e aro giratório.
+- Ímã de moedas:
+  - Aparece como power-up ciano.
+  - Ao coletar na faixa correspondente, ativa por 9 segundos.
+  - Atrai/coleta moedas próximas em todas as faixas, dentro da janela de distância definida no código.
+  - HUD mostra ícone e contagem regressiva.
+- Escudo:
+  - Aparece como power-up verde.
+  - Ao coletar, ativa proteção para uma colisão.
+  - Ao bloquear o impacto, é consumido e o jogador continua correndo.
+  - HUD mostra o estado ativo.
+- Power-ups surgem periodicamente em faixas aleatórias.
+- Reset de corrida limpa os poderes e remove os coletáveis antigos.
+- Adicionado indicador visual de poderes no HUD.
+
+Testes:
+- Atualizado rebuild/tests/core.test.js com verificações estáticas da criação dos power-ups, indicadores do HUD, coleta pelo ímã e consumo do escudo.
+- Commit do jogo: 253bf37a6bf84490c67524fe55060390ef47356d
+- Commit dos testes: 85d52c780dc931dc3fd6de8a22d771dd8cc3d1f8
+
+Limites:
+- As verificações adicionadas são estáticas; não comprovam funcionamento visual nem equilíbrio da dificuldade.
+- Não foi executado navegador/Safari nesta sessão.
+- O usuário precisa testar se os coletáveis aparecem, se o ímã atrai moedas e se o escudo bloqueia exatamente uma colisão.
+- Manter a branch v7-mega-update; não alterar main/V6.
+
+Próxima direção sugerida:
+- Depois de validar os power-ups, adicionar variedade de obstáculos e trechos especiais de pista, mantendo leitura clara e desempenho adequado em celular.
