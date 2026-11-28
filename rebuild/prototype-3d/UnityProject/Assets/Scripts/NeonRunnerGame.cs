@@ -183,7 +183,7 @@ public sealed class NeonRunnerGame : MonoBehaviour
     private void UpdateRunnerAnimation(float dt)
     {
         float cycle = runTime * 13f;
-        if (jumpHeight > 0.05f)
+        if (jumpHeight > 0.01f || Mathf.Abs(verticalVelocity) > 0.01f)
         {
             verticalVelocity -= 21f * dt;
             jumpHeight += verticalVelocity * dt;
