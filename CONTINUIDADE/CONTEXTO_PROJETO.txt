@@ -792,3 +792,36 @@ ATUALIZAÇÃO 17 — HOVERBOARDS COMPRÁVEIS E ATIVÁVEIS (2026-11-28)
 - Alterações somente em v7-mega-update. V6/main preservada.
 - Testes novos adicionados para catálogo, compra, saldo insuficiente, duplicatas, equipagem, timer/pausa, colisão absorvida, reset e integração.
 - Pendente: confirmar CI após todos os commits, executar teste visual real no Safari/iPhone. Não declarar validação visual concluída.
+
+
+============================================================
+18. POLIMENTO VISUAL DA CORRIDA — 2026-11-28
+============================================================
+
+Pedido do usuário:
+- Deixar a gameplay/corrida menos simples e mais profissional.
+- Usar Subway Surfers como referência de leitura visual: três trilhos, trens, cenário urbano colorido e perspectiva pseudo-3D.
+- Não copiar personagens, assets ou identidade visual; adaptar a linguagem visual ao Neon Runner.
+
+Referências pesquisadas:
+- Trailer oficial de Subway Surfers: corrida em trilhos, desvio de trens e cenário colorido.
+- Estudos/imagens de gameplay: três pistas paralelas, dormentes, moedas e cenário urbano.
+- Material de environment design de Subway Surfers City: bairros diferentes, prédios, vegetação, placas e trens visualmente distintos.
+
+Alteração realizada:
+- Arquivo: rebuild/js/render/scene.js
+- Commit: ca79c871cd6afa670d5d9837a62502a443736cd3
+- Aumentada a largura visual geral da pista (ROAD_HALF_WIDTH de 0.44 para 0.48).
+- Aumentado o espaçamento dos centros das três pistas (LANE_CENTER_OFFSET de 2/3 para 0.72).
+- Substituído o cenário lateral repetitivo por prédios com fachadas/janelas, árvores variadas, postes, iluminação e placas NEON.
+- Obstáculo alto agora é desenhado visualmente como a frente de um trem, com para-brisa, faixa, faróis e para-choque.
+- Obstáculo baixo ganhou acabamento de barreira metálica com faixas refletivas.
+- A alteração é somente de renderização; não altera a lógica de colisão, spawn, distância, economia ou progressão.
+- Nenhuma alteração foi feita na main/V6.
+
+Validação:
+- O arquivo atualizado foi relido no GitHub e contém as mudanças.
+- A branch v7-mega-update aponta para o commit ca79c871cd6afa670d5d9837a62502a443736cd3.
+- A suíte rebuild/tests/core.test.js foi inspecionada; ela inclui verificações de alinhamento entre jogador, trilhos e três pistas.
+- Ainda não foi executado npm test nem teste visual em navegador/Safari nesta etapa. Não declarar validação de gameplay visual concluída.
+- Próximo passo: executar a suíte automatizada e pedir ao usuário para abrir a branch no celular/desktop e avaliar a nova leitura visual. Depois ajustar escala/proporções se necessário.
