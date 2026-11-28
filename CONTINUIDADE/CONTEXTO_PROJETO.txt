@@ -1515,3 +1515,23 @@ Validação:
 - Confirmado por inspeção que o import map está antes do módulo e que os dois imports apontam para a mesma versão 0.160.0 do jsDelivr.
 - Ainda não foi executado no Safari nem em navegador real nesta sessão. Pedir ao usuário para atualizar/recarregar a página publicada e testar JOGAR.
 - Se ainda não iniciar, coletar mensagem do console/erro visível antes de outra alteração.
+
+
+============================================================
+42. CONTINUIDADE CONFIRMADA PELO USUÁRIO — 2026-11-28
+============================================================
+
+O usuário confirmou que gostou da correção do botão JOGAR e pediu para salvar no arquivo de continuação.
+
+Estado a preservar:
+- Branch ativa: v7-mega-update.
+- Projeto ativo: Neon Runner Mega, versão web Three.js; não voltar para Unity.
+- Modelo real `rebuild/prototype-3d/subway-tunnel-curve.glb` integrado por GLTFLoader.
+- Import Map configurado para Three.js 0.160.0 e addon GLTFLoader na mesma CDN/versão.
+- Correção do bloqueio do botão JOGAR registrada na seção 41.
+- Commits relevantes: jogo `788c264c6722064d89e9adacc4ac7bea351a9df5`; teste `97d9c73bb633f3f087229a1ee6b53d0d37884990`; seção de correção anterior `c23401f6431c4be3cdb39c0457addc281ea98bbf`.
+- O usuário gostou da solução e pediu explicitamente para preservar essa continuidade.
+
+Cuidado:
+- Não afirmar que o Safari foi testado; ainda depende de confirmação do usuário no navegador.
+- Próximas alterações devem preservar o import map e a importação do GLTFLoader, pois remover essa configuração pode impedir o script inteiro de iniciar.
