@@ -48,8 +48,9 @@
   </footer>
  </section>
  <section id="gameplay" hidden>
-  <section id="hud" aria-live="polite"><span>Distância: <strong id="distance">0</strong> m</span><span>Moedas: <strong id="coins">0</strong></span><span>Nível: <strong id="level">1</strong></span><span id="shield-status">SEM ESCUDO</span></section>
+  <section id="hud" aria-live="polite"><span>Distância: <strong id="distance">0</strong> m</span><span>Moedas: <strong id="coins">0</strong></span><span>Nível: <strong id="level">1</strong></span><span id="shield-status">SEM ESCUDO</span><button id="pause-button" class="pause-btn" aria-label="Pausar corrida" hidden>Ⅱ</button></section>
   <div id="countdown" aria-live="assertive"></div>
+  <section id="pause-overlay" hidden aria-label="Jogo pausado"><div class="pause-card"><span class="eyebrow">NEON RUNNER MEGA</span><h2>PAUSADO</h2><p>Sua corrida está parada. Respire e continue quando quiser.</p><button id="resume-button" class="play-btn">CONTINUAR</button><button id="pause-restart-button" class="secondary-btn">RECOMEÇAR</button><button id="pause-menu-button" class="secondary-btn">VOLTAR AO LOBBY</button></div></section>
  </section>
  <section id="game-over" hidden>
   <div class="result-panel"><span class="eyebrow">CORRIDA FINALIZADA</span><h2>FIM DE JOGO</h2><p>Você percorreu <strong id="final-distance">0</strong> metros.</p><p>Pontuação: <strong id="final-score">0</strong> · Moedas: <strong id="final-coins">0</strong></p><p>Recorde: <strong id="final-best">0</strong></p><button id="restart-button" class="play-btn">JOGAR DE NOVO</button><button id="menu-button" class="secondary-btn">VOLTAR AO LOBBY</button></div>
