@@ -134,3 +134,10 @@ test("protótipo 3D oferece ímã, escudo e moedas em dobro em sequência",()=>{
   assert.match(prototype3dSource,/doubleT>0\?2:1/);
   assert.match(prototype3dSource,/powerClock=8\+Math\.random\(\)\*3/);
 });
+
+test("Three.js e GLTFLoader usam import map compatível com módulos no navegador",()=>{
+  assert.match(prototype3dSource,/<script type="importmap">/);
+  assert.match(prototype3dSource,/"three\/addons\/": "https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/examples\/jsm\//);
+  assert.match(prototype3dSource,/import \* as THREE from 'three'/);
+  assert.match(prototype3dSource,/from 'three\/addons\/loaders\/GLTFLoader\.js'/);
+});
