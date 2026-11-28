@@ -640,3 +640,45 @@ Próximo passo:
 4. Se persistir diferença, usar captura da tela para ajustar as coordenadas do renderer, sem mexer na lógica de movimento/colisão.
 
 Validação posterior: o workflow “Rebuild tests”, execução 46155010294, concluiu com sucesso (conclusion=success) no commit 8dcc3a1f3e75e068d0ca107338098356ac725768. Os testes automatizados da geometria nova passaram; permanece pendente a validação visual real em Safari/iPhone.
+
+
+============================================================
+ATUALIZAÇÃO 8 — RECONSTRUÇÃO VISUAL DO LOBBY (2026-11-28)
+============================================================
+
+Objetivo:
+- O usuário autorizou começar pelo lobby, com design visual mais caprichado.
+- Foi revisado o lobby original em NeonRunner_PLAY.html: barra superior de moedas/chaves/fragmentos/recorde, perfil, álbum e configurações; evento comunitário; missão; clima; herói/modo/mapa; botão principal JOGAR; atalhos para heróis, trilhas, modos, missões, passe, ranking, online, tokens e baús.
+- A cena original tinha cenário animado, trem passando, personagem central animado e elementos laterais.
+
+Implementação inicial no rebuild:
+- Criado rebuild/js/render/lobby.js com cenário animado próprio: céu de entardecer, sol, skyline, camadas de morros, trem em movimento, plataforma iluminada e herói central animado.
+- rebuild/index.html foi reorganizado em lobby responsivo: marca Neon Runner, carteira e recorde, cards de evento/missão/clima, título central, progresso da carreira, navegação inferior e botão JOGAR AGORA.
+- rebuild/css/game.css recebeu tema neon azul/ciano/dourado, painéis translúcidos, hierarquia visual, animações de cenário via Canvas, layout adaptável para celular e paisagem.
+- rebuild/js/main.js agora alterna entre lobby e gameplay, conecta botão principal, tela de resultado, retorno ao lobby e modais informativos para atalhos ainda não migrados.
+- O progresso real salvo na versão reconstruída (recorde, corridas, distância e moedas) é exibido no lobby.
+- Os botões de heróis/missões/modos/ranking/loja/configurações/perfil abrem painéis que explicam o estado da migração; não simulam compras ou funcionalidades ainda não implementadas.
+
+Commits:
+- 74012bc863f4db42f87204c935718cddd356770d — estrutura HTML do lobby.
+- 517504eb34acd617082c218b93ae2cf12f9f6680 — tema e layout responsivo.
+- e30161ed161489daee81d917db095ec622191f19 — integração do lobby e navegação.
+- d8f303ce3f2f2ba32442e3842764432adc767a28 — renderer animado do cenário do lobby.
+
+Decisões:
+- O lobby usa assets Canvas originais desenhados por código nesta etapa; Canva foi conectado, mas não foi usado para criar uma imagem achatada que substituiria elementos interativos do jogo.
+- Canva pode ser usado depois para criar assets individuais (logo, ícones, placas, cards ou fundos), que serão integrados sem transformar o lobby em uma imagem única.
+- A V6/main oficial permanece intocada. Tudo está na branch v7-mega-update.
+
+Validação:
+- Execução Rebuild tests 46155998074 estava in_progress quando este registro foi escrito.
+- A execução Pages 46156000697 estava queued no último status consultado.
+- Não houve teste visual real em Safari/iPhone nesta etapa.
+- Confirmar CI e deploy antes de pedir validação visual ao usuário.
+- Verificar em especial o lobby em retrato no iPhone e em paisagem; confirmar que o botão JOGAR fica visível e que o cenário não cobre os painéis.
+
+Próximos passos:
+1. Confirmar Rebuild tests 46155998074.
+2. Confirmar Pages deployment 46156000697.
+3. Testar o lobby no celular; ajustar responsividade se houver sobreposição.
+4. Depois migrar a função real de seleção de heróis e conectar o preview do personagem selecionado.
