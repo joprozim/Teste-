@@ -1,7 +1,7 @@
 import test from"node:test";
 import assert from"node:assert/strict";
 import{readFileSync}from"node:fs";
-import{createInitialState,startRun,finishRun}from"../js/core/state.js";
+import{createInitialState,startRun,finishRun,pauseRun,resumeRun}from"../js/core/state.js";
 import{updateGame}from"../js/core/loop.js";
 import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
 import{movePlayer,jumpPlayer,slidePlayer,updatePlayer}from"../js/entities/player.js";
@@ -36,3 +36,6 @@ import{HERO_VISUALS}from"../js/render/hero.js";
 test("os 11 heróis possuem variantes visuais próprias",()=>{assert.equal(HERO_VISUALS.length,11);assert.equal(new Set(HERO_VISUALS).size,11);for(const id of ["rex","luna","kai","mec","pixel","zed","ninja","atl","blaze","nova","echo"])assert.ok(HERO_VISUALS.includes(id));});
 
 test("elementos com atributo hidden não podem ser reexibidos pelo CSS do lobby",()=>{const css=readFileSync(new URL("../css/game.css",import.meta.url),"utf8");assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important\s*\}/);});
+
+test("pausar congela a corrida e continuar retoma sem perder progresso",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);updateGame(s,.5);const before=s.distance;assert.equal(pauseRun(s),true);assert.equal(s.phase,"paused");updateGame(s,2);assert.equal(s.distance,before);assert.equal(resumeRun(s),true);updateGame(s,.5);assert.ok(s.distance>before);});
+test("não permite pausar antes da corrida nem retomar quando não está pausada",()=>{const s=createInitialState();assert.equal(pauseRun(s),false);assert.equal(resumeRun(s),false);});
