@@ -1452,3 +1452,38 @@ Validação:
 - Verificar visualmente se o túnel agora parece amplo na câmera real, se os pórticos ficam alinhados e se a paisagem não fica excessivamente carregada.
 - Testar se os três power-ups aparecem na sequência, se moedas 2x soma corretamente e se o HUD desaparece quando o efeito termina.
 - Branch de trabalho: v7-mega-update. Preservar versões anteriores.
+
+
+============================================================
+40. INTEGRAÇÃO DO MODELO GLB REAL DE TÚNEL — 2026-11-28
+============================================================
+
+O usuário colocou o arquivo subway-tunnel-curve.glb diretamente em:
+rebuild/prototype-3d/subway-tunnel-curve.glb
+
+Verificações feitas:
+- A pasta foi listada pela API de Contents na branch v7-mega-update.
+- Arquivo encontrado: subway-tunnel-curve.glb, 496.724 bytes.
+- Cabeçalho GLB válido: glTF 2.0.
+- Metadados internos confirmam o modelo "Subway Tunnel Curve", autor vinish.dev, licença CC BY 4.0.
+- O arquivo contém 11 primitivas e materiais de concreto, túnel, lastro, dormentes, trilhos, metal, pintura e lâmpadas.
+- Dimensões aproximadas pelos accessors: largura 6,8 unidades, altura 6,6 e comprimento 8,7.
+
+Integração feita:
+- rebuild/prototype-3d/index.html importa GLTFLoader da mesma versão Three.js (0.160.0).
+- Carrega o arquivo por caminho relativo ./subway-tunnel-curve.glb.
+- Cria 16 segmentos clonados, espaçados por 8,7 unidades e recicla cada segmento usando loop de 139,2 unidades.
+- Removeu os túneis improvisados de cubos e pórticos do trecho antigo.
+- O restante da pista, personagem, obstáculos e power-ups foi preservado.
+- README atualizado com atribuição CC BY 4.0 e fonte.
+
+Commits:
+- Integração no jogo: 5c1c5799b00a62a5006bc2c56abb9a36aebf06cb
+- Testes estáticos: 887b8402aac98c6ec0164490a72e50a351e26397
+- README/atribuição: a6118755571429aa4f4e0972da7735e8f6599fa1
+
+Validação:
+- O arquivo GLB foi lido e seu cabeçalho/metadados foram verificados.
+- Ainda NÃO foi executado no navegador/Safari; portanto escala/orientação/encaixe visual e performance mobile ainda precisam de teste real.
+- Testes de código foram atualizados, mas não foram executados nesta sessão.
+- Se o modelo aparecer invertido, muito grande ou muito pequeno, ajustar escala/rotação após inspeção visual. Não declarar integração visual perfeita sem teste.
