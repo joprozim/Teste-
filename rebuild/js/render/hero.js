@@ -35,7 +35,7 @@ export function drawHeroSprite(ctx,x,y,scale,hero={},time=0,player={},shield=fal
   c.save();c.translate(x,y);c.scale(scale,scale);
   if(id==="echo"){c.globalAlpha=.82;c.shadowColor=p.accent;c.shadowBlur=14;}
   c.fillStyle="#0006";c.beginPath();c.ellipse(0,2,25,6,0,0,Math.PI*2);c.fill();
-  if(shield){c.strokeStyle="#55f4ff";c.lineWidth:2.5;c.shadowColor="#55eaff";c.shadowBlur=17;c.beginPath();c.ellipse(0,-49,31,49,0,0,Math.PI*2);c.stroke();c.shadowBlur=0;}
+  if(shield){c.strokeStyle="#55f4ff";c.lineWidth=2.5;c.shadowColor="#55eaff";c.shadowBlur=17;c.beginPath();c.ellipse(0,-49,31,49,0,0,Math.PI*2);c.stroke();c.shadowBlur=0;}
   if(id==="nova"){c.strokeStyle=p.accent;c.lineWidth=2;c.beginPath();c.arc(0,-59,34,Math.PI*1.08,Math.PI*1.92);c.stroke();}
   if(id==="zed"||id==="ninja"||id==="echo"){
     c.fillStyle=id==="echo"?"#9ef0ff88":p.dark;c.beginPath();c.moveTo(-12,-73);c.quadraticCurveTo(-28,-57,-20+Math.sin(phase)*3,-20);c.lineTo(0,-34);c.lineTo(14,-19);c.quadraticCurveTo(29,-57,12,-73);c.closePath();c.fill();
