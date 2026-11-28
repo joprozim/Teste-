@@ -903,3 +903,28 @@ Validação:
 - README informa que o site atual está em https://joprozim.github.io/Teste-/ e a publicação atual é associada ao branch padrão/main. O protótipo está apenas em v7-mega-update; não presumir que já está publicado nesse domínio.
 - Não mesclar na main, não substituir a gameplay existente, não alterar V6. Aguardar feedback do usuário após conseguir abrir/testar o protótipo.
 - Próximo passo: disponibilizar o HTML de forma executável para teste, confirmar uma URL pública adequada sem publicar automaticamente na main; testar em navegador real e ajustar proporções/câmera/colisões com base no feedback.
+
+
+============================================================
+21. CORREÇÃO DO PERSONAGEM QUE PARECIA PARAR — 2026-11-28
+============================================================
+
+Feedback:
+- Usuário informou que o personagem corria por pouco tempo e depois parecia parar.
+
+Diagnóstico do protótipo 3D:
+- A animação das pernas era calculada continuamente pelo relógio do render loop.
+- A causa provável do fim repentino da corrida era a primeira leva de obstáculos aparecer muito perto (z entre 54 e 64), chegando ao jogador em poucos segundos; como a pista central era sorteada, havia chance de um trem aparecer na mesma pista do personagem e encerrar a partida rapidamente.
+- A animação de corrida tinha apenas balanço dos membros, com pouca movimentação do tronco, o que também podia dar a impressão de que o personagem parou em alguns instantes.
+
+Correções:
+- Commit: d691232c86c3ed8292064d2428b5731a98a7edd5
+- Primeiros obstáculos agora surgem bem mais longe (z entre 82 e 94), dando tempo de reação.
+- Intervalo inicial de spawn ampliado e aumento de intervalo mínimo para dar mais espaço entre obstáculos.
+- Adicionado balanço vertical sutil ao tronco e cabeça durante a corrida para deixar o ciclo contínuo mais perceptível.
+- Nenhuma alteração à versão principal, V6, economia ou progressão.
+
+Validação:
+- JavaScript embutido extraído do HTML e validado quanto à sintaxe sem erro.
+- Ainda é necessário testar visualmente no navegador/dispositivo do usuário.
+- Não afirmar que o bug foi definitivamente resolvido sem o teste do usuário.
