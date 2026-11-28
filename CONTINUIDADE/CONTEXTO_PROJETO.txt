@@ -697,3 +697,14 @@ ATUALIZAÇÃO 9 — SELEÇÃO REAL DE HERÓIS NO LOBBY (2026-11-28)
 - Não importamos automaticamente saves de outras versões/domínios para não sobrescrever progresso do jogador.
 - Arquivos alterados: rebuild/js/systems/heroes.js, progress.js, main.js, render/lobby.js, index.html, css/game.css, tests/core.test.js.
 - CI e teste visual em Safari/iPhone ainda precisam ser confirmados. V6/main oficial preservada.
+
+
+ATUALIZAÇÃO 10 — VISUAIS E ANIMAÇÕES PRÓPRIAS DOS HERÓIS (2026-11-28)
+- Criado rebuild/js/render/hero.js com desenho procedural em Canvas para os 11 heróis, com roupas, silhuetas, cabelos/capacetes, acessórios e detalhes de identidade próprios.
+- Animações leves por personagem: balanço/respiração no lobby, passada e braços na corrida, efeitos específicos para Blaze, Echo e Nova, além de acessórios animados.
+- O lobby agora renderiza o herói equipado com drawHeroSprite.
+- Corrigido bug de integração: a renderização da corrida ignorava o herói equipado e sempre mostrava o corredor genérico. drawScene agora recebe o herói salvo e usa o mesmo sprite no gameplay.
+- Adicionado teste automatizado que confirma as 11 variantes visuais.
+- Adicionado fallback de CSS para cartões de heróis quando color-mix() não estiver disponível.
+- A V6/main continua intocada; alterações somente na branch v7-mega-update.
+- Validação visual manual em Safari/iPhone ainda precisa ser feita. Testes automatizados e deploy devem ser conferidos no Actions após esta atualização; não declarar ausência total de bugs.
