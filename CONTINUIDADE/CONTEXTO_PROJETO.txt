@@ -977,3 +977,31 @@ Validação:
 - Não houve teste real de navegador nesta sessão.
 - Não afirmar que o jogo foi testado no dispositivo do usuário.
 - O próximo passo é verificar o deploy do commit 8361742 no GitHub Pages; depois orientar o usuário a abrir a URL atualizada e testar uma corrida, sem pedir que ele envie logs agora.
+
+
+============================================================
+24. SUBSTITUIÇÃO DO PROTÓTIPO BABYLON POR INICIALIZADOR UNITY WEBGL — 2026-11-28
+============================================================
+
+Pedido:
+- Usuário pediu apagar o protótipo que estava em rebuild/prototype-3d e criar algo novo e simples, direcionado à experiência de jogo de navegador estilo Poki: tela inicial, botão PLAY, carregamento e início do jogo.
+
+Alterações na branch v7-mega-update:
+- Removido rebuild/prototype-3d/index.html antigo, que continha o protótipo Babylon.js.
+- Criado novo rebuild/prototype-3d/index.html: tela simples NEON RUNNER, botão JOGAR, área de jogo e barra de progresso integrada ao createUnityInstance.
+- Criado rebuild/prototype-3d/README.md com os nomes/estrutura dos arquivos esperados na compilação Unity WebGL.
+- A página procura os arquivos Build/NeonRunner.loader.js, .data, .framework.js e .wasm.
+- Se os arquivos Unity não estiverem presentes, a página informa que falta a compilação; não simula um jogo funcional.
+- A V6, o lobby e os outros diretórios do projeto não foram alterados.
+
+Commits:
+- Remoção do Babylon antigo: ac06a0b92518a271a74b1dffa82f0e6aab7f63f1
+- Novo inicializador: 5af1b4e45ce258df0341d817ec9c9a4d5c4ed6aa
+- README: 9e63fa929375e7dedffbea6116c4264fba31c77c
+
+Estado e limitações:
+- Ainda NÃO existe uma build Unity WebGL real na pasta Build/.
+- Para ter jogo jogável, abrir/criar o projeto no Unity Editor, implementar a corrida 3D e exportar para WebGL com o nome NeonRunner, copiando os quatro arquivos gerados para Build/.
+- A página HTML é somente o inicializador; não afirmar que a migração Unity ou o jogo 3D estão concluídos.
+- Não foi executado teste em navegador após estas alterações.
+- Próxima etapa: preparar um projeto Unity real e gerar a primeira build WebGL antes de anunciar qualquer link jogável.
