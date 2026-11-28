@@ -825,3 +825,45 @@ Validação:
 - A suíte rebuild/tests/core.test.js foi inspecionada; ela inclui verificações de alinhamento entre jogador, trilhos e três pistas.
 - Ainda não foi executado npm test nem teste visual em navegador/Safari nesta etapa. Não declarar validação de gameplay visual concluída.
 - Próximo passo: executar a suíte automatizada e pedir ao usuário para abrir a branch no celular/desktop e avaliar a nova leitura visual. Depois ajustar escala/proporções se necessário.
+
+
+============================================================
+19. REVISÃO DA PERSPECTIVA E CORREÇÃO DE CENÁRIO — 2026-11-28
+============================================================
+
+Novo feedback do usuário:
+- O mapa/corrida ainda parecia simples, estranho e visualmente bugado.
+- O usuário pediu uma melhoria real, pesquisa de referência e uma revisão mais cuidadosa; não quer apenas mais enfeites.
+
+Auditoria do renderizador:
+- Arquivo: rebuild/js/render/scene.js
+- Foi identificado que drawTrain() era chamado incondicionalmente em todos os frames, desenhando um trem enorme e estático no lado direito, independentemente dos obstáculos ativos. Isso poluía a composição e podia parecer um elemento bugado.
+- A pista ocupava quase toda a largura disponível (ROAD_HALF_WIDTH=.48), comprimindo o espaço visual do cenário lateral.
+- Os centros das pistas estavam muito afastados (LANE_CENTER_OFFSET=.72).
+- Os dormentes ocupavam apenas uma faixa estreita no centro, em vez de acompanhar a largura do corredor ferroviário.
+- Parte do cenário lateral estava posicionada muito longe do corredor e podia ficar cortada fora da tela.
+
+Correções realizadas:
+- Commit: 8bac0d8c5abdae08d3524b52165044825da02c72
+- ROAD_HALF_WIDTH ajustado de .48 para .36.
+- LANE_CENTER_OFFSET ajustado de .72 para .66.
+- Prédios, árvores e postes reposicionados para ficarem próximos das bordas da pista e dentro da composição.
+- Largura dos dormentes agora acompanha ROAD_HALF_WIDTH.
+- Removida a chamada incondicional de drawTrain(); trens continuam sendo representados pelos obstáculos que realmente aparecem na corrida.
+- Nenhuma alteração na lógica de colisão, pontuação, economia, progressão ou spawn.
+
+Pesquisa de referência:
+- Subway Surfers City oficial: distritos com identidade própria, rotas e ambientes diferentes; referência para variedade visual, sem copiar assets/personagens.
+- Referências de design de endless runner destacam pistas legíveis, padrões de obstáculos planejados, caminhos seguros, câmera clara e alternância entre trechos de desafio e respiro.
+- Fontes consultadas:
+  https://www.youtube.com/watch?v=oQpRzQgBWpc
+  https://www.tyrbo.ai/endless-runner-game-design-document
+  https://oxogames.gg/en/articles/subway-surfers-and-city-same-three-lanes-different-goals/
+
+Validação e limites:
+- Mudanças gravadas na branch v7-mega-update.
+- A geometria das pistas foi conferida em relação aos testes de simetria/alinhamento já existentes, mas npm test ainda não foi executado.
+- Não foi possível executar o jogo em navegador/Safari nem inspecionar uma captura real da tela nesta etapa.
+- Não declarar que o mapa está perfeito ou que os bugs visuais foram todos resolvidos.
+- Próxima etapa: conseguir validar a cena em execução; revisar espessura/perspectiva dos trilhos, posição dos objetos e leitura dos obstáculos. Depois, criar trechos visuais distintos (estação, área industrial e túnel) com transições suaves, sem gerar cenário aleatório desorganizado.
+- Preservar a branch v7-mega-update e não alterar main/V6.
