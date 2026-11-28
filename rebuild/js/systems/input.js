@@ -1,5 +1,5 @@
 import{movePlayer,jumpPlayer,slidePlayer}from"../entities/player.js";
-export function attachInput(canvas,state){
+export function attachInput(canvas,state,onActivateBoard=()=>false){
   let start=null;
   const onKey=e=>{
     if(state.phase!=="run")return;
@@ -7,6 +7,7 @@ export function attachInput(canvas,state){
     else if(["ArrowRight","d","D"].includes(e.key)){e.preventDefault();movePlayer(state.player,1);}
     else if(["ArrowUp"," ","w","W"].includes(e.key)){e.preventDefault();jumpPlayer(state.player);}
     else if(["ArrowDown","s","S"].includes(e.key)){e.preventDefault();slidePlayer(state.player);}
+    else if(e.key.toLowerCase()==="b"){e.preventDefault();onActivateBoard();}
   };
   const onDown=e=>{if(state.phase==="run")start={x:e.clientX,y:e.clientY};};
   const onUp=e=>{
