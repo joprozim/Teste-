@@ -6,7 +6,7 @@ import{finishRun}from"./state.js";
 export function updateGame(state,dt){
   if(state.phase==="countdown"){state.countdown-=dt;if(state.countdown<=0){state.phase="run";state.countdown=0;}return;}
   if(state.phase!=="run")return;
-  state.elapsed+=dt;updatePlayer(state.player,dt);updatePowerupTimers(state,dt);updateTrack(state,dt);
+  state.elapsed+=dt;updatePlayer(state.player,dt);updatePowerupTimers(state,dt);state.boardTime=Math.max(0,(state.boardTime||0)-dt);updateTrack(state,dt);
   collectCoins(state);collectPowerups(state);
   if(hasCollision(state))finishRun(state);
 }
