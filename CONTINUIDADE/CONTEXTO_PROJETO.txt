@@ -1423,3 +1423,32 @@ Validação e cuidados:
 - Usuário deve validar visualmente os túneis e testar portão (deslizar) e hurdle (pular).
 - Confirmar se a distribuição dos obstáculos está justa; se houver sequência impossível ou colisão inesperada, ajustar antes de adicionar mais sistemas.
 - Não declarar o jogo completo nem afirmar validação visual/automatizada ainda.
+
+
+============================================================
+39. TÚNEL URBANO AMPLIADO E POWER-UPS MAIS VARIADOS — 2026-11-28
+============================================================
+
+Pedido:
+- Usuário informou que os túneis anteriores pareciam estreitos e pouco elaborados, pediu cenário mais bonito e amplo, com qualidade visual inspirada em Subway Surfers, mas com identidade própria.
+- Também relatou que parecia aparecer apenas o ímã como power-up.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Substituídos os pequenos arcos por segmentos de túnel urbano largos, com aproximadamente 16,8 unidades de largura e 6,5 de altura.
+- Cada segmento tem paredes laterais, teto contínuo, pórticos estruturais repetidos, faixas de luz ciano e painéis luminosos.
+- Adicionados pórticos/placas de estação ao longo do cenário externo.
+- Power-ups agora seguem sequência garantida: ímã, escudo e moedas em dobro, em vez de sorteio que poderia repetir ímã muitas vezes.
+- Intervalo entre aparições reduzido para aproximadamente 8–11 segundos.
+- Moedas em dobro dura 10 segundos, atualiza HUD e soma duas moedas por coleta.
+- Ímã e escudo mantidos; ímã dura 10 segundos.
+
+Testes:
+- Adicionadas verificações estáticas para dimensões/estruturas do túnel, sequência dos três poderes, HUD de moedas 2x e efeito de duplicação.
+- Commit do jogo: de850033150538be96fa70616e66f830e6ab03d0
+- Commit dos testes: 9662b29434ccb79948954ba9ba9cae8e7a4fd912
+
+Validação:
+- Não foi executado navegador/Safari nem teste automatizado nesta sessão.
+- Verificar visualmente se o túnel agora parece amplo na câmera real, se os pórticos ficam alinhados e se a paisagem não fica excessivamente carregada.
+- Testar se os três power-ups aparecem na sequência, se moedas 2x soma corretamente e se o HUD desaparece quando o efeito termina.
+- Branch de trabalho: v7-mega-update. Preservar versões anteriores.
