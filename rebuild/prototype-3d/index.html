@@ -16,8 +16,19 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rota
 for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
 const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280)];
 for(const side of [-1,1])for(let i=0;i<22;i++){const w=2.5+Math.random()*2.5,h=5+Math.random()*15,z=-i*6-8,x=side*(7+Math.random()*3);scenery.push(box(w,h,2.8,cityMats[i%4],x,h/2-.1,z));for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.1)scenery.push(box(.28,.42,.04,mat(i%2?0x7feaff:0xffd98a,.3),x+xx,yy,z+1.43))}
+// Elementos de cenário: postes luminosos e placas laterais para dar mais identidade à pista.
+for(const side of [-1,1])for(let i=0;i<6;i++){
+ const prop=new THREE.Group(),z=-i*22-18,x=side*6.55;
+ box(.16,4.8,.16,railMat,0,2.4,0,prop);
+ box(.95,.13,.13,railMat,-side*.42,4.65,0,prop);
+ box(.34,.2,.34,cyanMat,-side*.82,4.48,0,prop);
+ box(1.15,1.05,.14,mat(i%2?0x153d59:0x382b59,.35,.35),side*.12,2.65,.08,prop);
+ box(.88,.12,.17,cyanMat,side*.12,3.08,.17,prop);
+ box(.62,.08,.17,goldMat,side*.12,2.27,.17,prop);
+ prop.position.set(x,0,z);scene.add(prop);scenery.push(prop);
+}
 const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
-box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
+box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
 const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x06101b,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;scene.add(shadow);
 let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,jumpV=0,jumpY=0,slideT=0,elapsed=0;
