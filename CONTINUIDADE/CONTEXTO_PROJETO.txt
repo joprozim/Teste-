@@ -1653,3 +1653,44 @@ Limites e validação:
 - O lobby ainda não foi criado; portanto, ainda não há tela para escolher manualmente entre os personagens. O protótipo equipa automaticamente o personagem recém-desbloqueado.
 - Próxima etapa, quando o usuário pedir: construir o lobby profissional e nele exibir catálogo, personagens bloqueados/desbloqueados e seleção/equipamento manual.
 - Manter a branch v7-mega-update; não alterar main/V6.
+
+
+============================================================
+46. LOBBY CINEMATOGRÁFICO E SELEÇÃO DE PERSONAGENS — 2026-11-28
+============================================================
+
+Pesquisa visual/UX consultada:
+- Referências de menus e fluxos de Subway Surfers em Uiland e Flomob; exemplos de home com moedas, chamada clara para jogar, navegação inferior e tela de personagens.
+- Trabalhos de UI/UX de profissionais que contribuíram com Subway Surfers (Have You Met Matt? e Jason Flack), usados como referência de hierarquia, cartões, coleções e consistência visual.
+- Referências de seleção de personagens em Dribbble para composição de catálogo.
+- A implementação é original para NEON RUNNER MEGA; não copia telas, marcas ou artes desses projetos.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Novo lobby inicial com identidade NEON RUNNER MEGA, carteira de moedas, chamada principal para iniciar corrida, estatísticas rápidas e dicas de controles.
+- Área de destaque para o personagem atualmente equipado, com a cena 3D existente visível ao fundo, órbitas/iluminação decorativa e barra de progresso até o próximo desbloqueio.
+- Tela de personagens com catálogo dos 11 corredores, cartões de status, bloqueio visual, quantidade desbloqueada e moedas acumuladas.
+- Seleção de personagens já desbloqueados e botão para equipar; escolha persistida no armazenamento local.
+- Personagens bloqueados aparecem com o marco de moedas necessário; desbloqueios seguem a progressão automática implementada na etapa anterior.
+- Tela de fim de corrida foi integrada ao novo estilo e permite correr novamente.
+- Layout responsivo com adaptação específica para telas estreitas/mobile.
+- Animação ociosa sutil do personagem no lobby.
+- Mantidos os controles de corrida, o botão de início, a cena Three.js e o carregamento GLTFLoader do túnel.
+
+Arquivos/commits:
+- Lobby e estrutura visual: 598d17c5cd7d83bed209e19289a494b45c63d52c.
+- Navegação, seleção, equipar e carteira: 93ff49ce357aa83f071dd2fefbe9abe1df5c5872.
+- Ajustes de seleção e texto: b220fbeebe4dc246676a2143f787addfd4c3683e.
+- Testes estáticos do lobby: 97869c3b92fa193d380da3cc141044f3029683ce.
+- Arquivos alterados: rebuild/prototype-3d/index.html e rebuild/tests/core.test.js.
+
+Validação/limitações:
+- Conferência estática confirmou os IDs da interface, catálogo de personagens, handlers de abrir/fechar, equipar, início/fim da corrida, layout mobile e persistência.
+- Foram adicionados testes automatizados em rebuild/tests/core.test.js, mas eles ainda NÃO foram executados nesta sessão.
+- Não houve execução visual em Safari/iPhone; portanto, não declarar o lobby aprovado visualmente nem afirmar que todos os botões já foram testados no aparelho.
+- A tela de personagens e a seleção estão implementadas; não foi adicionada loja ou sistema de missões ao lobby, pois não fazem parte deste pedido.
+- O personagem 3D é o modelo já existente no protótipo; o destaque visual do lobby foi feito com UI/CSS e a cena existente, não com novos modelos 3D individuais.
+
+Próximo passo:
+- Usuário deve abrir a versão mais recente do protótipo e testar o lobby, principalmente iniciar corrida, abrir/fechar personagens, equipar um personagem desbloqueado e confirmar que a escolha permanece após recarregar.
+- Corrigir qualquer problema observado antes de acrescentar novas telas ou sistemas.
+- Continuar somente na branch v7-mega-update e preservar main/V6.
