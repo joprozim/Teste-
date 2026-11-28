@@ -731,3 +731,14 @@ ATUALIZAÇÃO 12 — AUDITORIA E PAUSA DA CORRIDA (2026-11-28)
 - V6/main oficial permanece intocada. Tudo está em v7-mega-update.
 - CI de commits anteriores desta atualização passou; execução do commit final deve ser consultada antes de declarar testes aprovados. Publicação Pages ainda não deve ser considerada concluída até confirmar a execução final.
 - Safari/iPhone real ainda não testado; pedir captura/relato do usuário antes de declarar o comportamento visual perfeito.
+
+
+ATUALIZAÇÃO 13 — ROTAS JUSTAS E TROCA SUAVE DE PISTAS (2026-11-28)
+- Substituída a geração puramente aleatória de obstáculos por três rotas curadas em sequência, com um obstáculo por batida, alternância de pistas e alternância jump/slide.
+- Intervalo de spawn ajustado para manter janela de reação mínima de 0,72 s, inclusive em velocidade alta.
+- Moedas e power-ups evitam a pista do obstáculo recém-gerado para não induzir o jogador a coletáveis incompatíveis com a rota.
+- Jogador agora tem lane (destino lógico) e lanePosition (posição visual interpolada), com easing exponencial independente da taxa de quadros.
+- Renderização, colisão, coleta de moedas e coleta de power-ups agora usam a posição visual para não haver discrepância durante a troca de pista.
+- Testes adicionados: rotas sem repetição consecutiva de pista, transições entre rotas, alternância de tipo, suavidade e conclusão do movimento, colisão/coleta durante a transição e segurança dos pickups.
+- Branch de trabalho: v7-mega-update. V6/main oficial preservada.
+- Teste visual real no Safari/iPhone ainda pendente; conferir CI da execução mais recente antes de afirmar aprovação.
