@@ -85,3 +85,24 @@ test("hoverboard ativa por dez segundos, pausa congela tempo e expiração é li
 test("hoverboard absorve uma colisão e desaparece depois do impacto",()=>{const s=createInitialState();s.boardTime=5;s.obstacles=[{lane:1,z:530,type:"jump"}];assert.equal(hasCollision(s),false);assert.equal(s.boardTime,0);assert.equal(s.obstacles.length,0);});
 test("nova corrida limpa o tempo de hoverboard",()=>{const s=createInitialState();s.boardTime=7;startRun(s);assert.equal(s.boardTime,0);});
 test("renderizador de hoverboard e botão mobile estão integrados",()=>{const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),main=readFileSync(new URL("../js/main.js",import.meta.url),"utf8"),scene=readFileSync(new URL("../js/render/scene.js",import.meta.url),"utf8"),lobby=readFileSync(new URL("../js/render/lobby.js",import.meta.url),"utf8");assert.equal(typeof drawHoverboard,"function");assert.match(html,/id="board-button"/);assert.match(main,/activateHoverboard/);assert.match(main,/buyHoverboard/);assert.match(scene,/drawHoverboard/);assert.match(lobby,/drawHoverboard/);});
+
+
+import{readFileSync as readUnitySource}from"node:fs";
+const unityGameSource=readUnitySource(new URL("../prototype-3d/UnityProject/Assets/Scripts/NeonRunnerGame.cs",import.meta.url),"utf8");
+test("Unity runner possui três faixas, comandos de movimento e coleta",()=>{
+  assert.match(unityGameSource,/Mathf\.Clamp\(lane \+ direction, 0, 2\)/);
+  assert.match(unityGameSource,/private void Jump\(\)/);
+  assert.match(unityGameSource,/private void Slide\(\)/);
+  assert.match(unityGameSource,/SpawnObstacle\(/);
+  assert.match(unityGameSource,/SpawnCoin\(/);
+  assert.match(unityGameSource,/TouchPhase\.Ended/);
+});
+test("física do pulo começa mesmo quando o personagem ainda está no chão",()=>{
+  assert.match(unityGameSource,/jumpHeight > 0\.01f \|\| Mathf\.Abs\(verticalVelocity\) > 0\.01f/);
+  assert.match(unityGameSource,/verticalVelocity = 9\.5f/);
+});
+test("a cena inicial do Unity é registrada no Build Settings",()=>{
+  const setup=readUnitySource(new URL("../prototype-3d/UnityProject/Assets/Editor/NeonRunnerProjectSetup.cs",import.meta.url),"utf8");
+  assert.match(setup,/EditorBuildSettings\.scenes = new\[\]/);
+  assert.match(setup,/PlayerSettings\.productName = "NeonRunner"/);
+});
