@@ -1054,3 +1054,14 @@ Ajuste adicional da primeira revisão:
 - Revisão estática: contagem de chaves de abertura/fechamento do script de jogo equilibrada (48/48 antes deste ajuste); sem compilação Unity executada.
 
 - Correção imediata do limite de reciclagem das linhas neon: 8166273ee6007552b301fbb012be4d5dc770011b. As linhas permanecem ativas entre z=-18 e z=-60 e só são reposicionadas ao passar do limite; evitada a remoção prematura.
+
+
+============================================================
+26. REVISÃO DE JOGABILIDADE E TESTES ESTÁTICOS — 2026-11-28
+============================================================
+
+- Corrigido um bloqueio encontrado por inspeção no pulo: a física só era atualizada quando jumpHeight já era maior que zero, mas o personagem começava no chão e a altura nunca aumentava. Agora a atualização também começa quando há velocidade vertical inicial.
+- Commit da correção: b659201f9e88a0f2398d0f570072df9f87854720
+- Adicionados testes de regressão em rebuild/tests/core.test.js para confirmar por inspeção do código as três faixas, pulo, deslize, obstáculos, moedas, toque, arranque da física do pulo e configuração da cena Unity.
+- Os testes são verificações estáticas do código-fonte. Não substituem a compilação nem o teste dentro do Unity Editor.
+- A etapa continua sem build WebGL, pois não há Unity Editor/WebGL Build Support disponível nesta execução.
