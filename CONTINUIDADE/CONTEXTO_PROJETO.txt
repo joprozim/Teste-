@@ -1095,3 +1095,13 @@ Limites e estado:
 - Não afirmar que WebGL já foi compilado nem publicado.
 - O workflow gera artefato para download; ainda não publica automaticamente os arquivos na página de jogo.
 - Próximo passo: configurar secret Unity license, disparar workflow e tratar logs/erros de compilação reais. Depois, validar o conteúdo do artefato e configurar publicação no destino correto.
+
+
+Diagnóstico real da primeira tentativa de automação:
+- Workflow executado em 2026-11-28: run 46178439820.
+- Logs do GameCI mostram que o build parou antes de abrir/compilar o projeto: "Missing Unity License File and no Serial was found".
+- Causa confirmada: secret UNITY_LICENSE não está configurado no repositório. Não é um erro do código C# e não é evidência de que o projeto compilou.
+- Workflow ajustado para execução manual (workflow_dispatch) até que o secret seja configurado, evitando novas execuções automáticas que falhariam pela mesma ausência.
+- Commit da alteração: 8e3f34768bca71cb0aaa844b9a477d356366852c
+- Testes Node do repositório passaram no commit 8c5903f4005247f1d5bd11581ba5bbd9be94236f. Isso valida os testes existentes do rebuild, não a compilação Unity.
+- Próximo passo obrigatório: adicionar um arquivo de licença Unity válido como secret de Actions com o nome UNITY_LICENSE; depois executar manualmente "Neon Runner WebGL build".
