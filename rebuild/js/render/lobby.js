@@ -1,4 +1,4 @@
-import{drawHeroSprite}from"./hero.js";
+import{drawHeroSprite,drawTrailEffect}from"./hero.js";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function grad(c,x1,y1,x2,y2,stops){const g=c.createLinearGradient(x1,y1,x2,y2);for(const [p,col] of stops)g.addColorStop(p,col);return g;}
 function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -26,11 +26,11 @@ function drawPlatform(c,w,h,t){
  for(let i=0;i<24;i++){const x=(i*w/24+(t*.04)% (w/24))%w;c.fillStyle="#83dfff55";c.fillRect(x,h*.73,2,h*.22);}
  c.fillStyle="#111c32";c.fillRect(0,h*.94,w,h*.06);
 }
-export function drawLobbyScene(canvas,ctx,time,hero={id:"rex",color:"#4aa3ff"}){
+export function drawLobbyScene(canvas,ctx,time,hero={id:"rex",color:"#4aa3ff"},trail=null){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  ctx.clearRect(0,0,w,h);drawCity(ctx,w,h,time);drawTrain(ctx,w,h,time);drawPlatform(ctx,w,h,time);
  // station lamps and animated light streaks
  for(let i=0;i<6;i++){const x=(i*w/5+(time*.012)%w)%w;ctx.fillStyle="#7cecff";ctx.shadowColor="#42dfff";ctx.shadowBlur=16;ctx.fillRect(x,h*.31,3,h*.34);ctx.shadowBlur=0;}
- const scale=Math.min(w*.34,h*.48,230);drawHeroSprite(ctx,w*.5,h*.88,scale/100,hero,time,{},false,"lobby");
+ const scale=Math.min(w*.34,h*.48,230);drawTrailEffect(ctx,w*.5,h*.88,scale/100,trail?.color,time);drawHeroSprite(ctx,w*.5,h*.88,scale/100,hero,time,{},false,"lobby");
  const haze=ctx.createLinearGradient(0,h*.45,0,h);haze.addColorStop(0,"#07132900");haze.addColorStop(1,"#07132999");ctx.fillStyle=haze;ctx.fillRect(0,h*.4,w,h*.6);
 }
