@@ -40,7 +40,7 @@ for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh
 for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
 const playerHalfWidth=.18,playerHalfDepth=.24;
 const obstacleHalfWidth=o.type==='train'?.62:.58;
-const obstacleHalfDepth=o.type==='train'?2.7:.275;
+const obstacleHalfDepth=o.type==='train'?1.35:.275;
 const horizontalOverlap=Math.abs(runner.position.x-lanes[o.lane])<(playerHalfWidth+obstacleHalfWidth);
 const depthOverlap=Math.abs(o.z)<(playerHalfDepth+obstacleHalfDepth);
 if(!o.hit&&horizontalOverlap&&depthOverlap){
