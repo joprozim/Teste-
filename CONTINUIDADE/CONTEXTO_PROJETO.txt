@@ -1005,3 +1005,44 @@ Estado e limitações:
 - A página HTML é somente o inicializador; não afirmar que a migração Unity ou o jogo 3D estão concluídos.
 - Não foi executado teste em navegador após estas alterações.
 - Próxima etapa: preparar um projeto Unity real e gerar a primeira build WebGL antes de anunciar qualquer link jogável.
+
+
+============================================================
+25. PRIMEIRA BASE DO JOGO UNITY 3D — 2026-11-28
+============================================================
+
+Pedido:
+- Usuário autorizou começar a colocar o jogo real na pasta prototype-3d e pediu para salvar cada etapa em CONTINUIDADE/CONTEXTO_PROJETO.txt.
+
+Arquivos adicionados na branch v7-mega-update:
+- rebuild/prototype-3d/UnityProject/Packages/manifest.json
+- rebuild/prototype-3d/UnityProject/ProjectSettings/ProjectVersion.txt
+- rebuild/prototype-3d/UnityProject/Assets/Scripts/NeonRunnerGame.cs
+- rebuild/prototype-3d/UnityProject/Assets/Editor/NeonRunnerProjectSetup.cs
+- rebuild/prototype-3d/UnityProject/README.md
+
+Implementação inicial:
+- Projeto-fonte Unity configurado para Unity 2022.3.62f1 LTS.
+- Script de jogo cria proceduralmente uma pista 3D com três faixas, trilhos/linhas neon, dormentes e prédios low-poly.
+- Personagem procedural com cabeça, tronco, braços e pernas, com ciclo de corrida.
+- Troca de faixa, pulo, deslize, obstáculos de trem/barreira, moedas, distância e tela de fim de jogo.
+- Controles de teclado, gestos de toque e botões na tela.
+- Script Editor cria a cena inicial vazia, inclui-a no Build Settings e define nome do produto como NeonRunner para alinhar os arquivos gerados ao inicializador WebGL.
+- O projeto usa geometria primitiva gerada por código; ainda não é a arte final.
+
+Commits relevantes:
+- Manifesto de pacotes: 40eff443b3ecc5f3ff182050cbf5365ec962bf8b
+- Versão Unity: 55a41bb9e6b1a3f17d7c07ccedf6ebc54f98a8e6
+- Primeiro script de jogo: 421a40610977de64de4fe7802c1c4ef9cdfe6a2e
+- Configuração inicial da cena: d2d73a94c19671a02f7c6ae56d0f6856cf05a91a
+- README Unity: b83947b63c12ab581e3d1c8e6e66140b49f98c1b
+- Ajuste do arco de pulo: f971b70f060d6a7572763b2edead7c7057ada938
+- Nome de produto e configuração: b42d522eb321824453877bfbb9a05c6446577875
+- Simplificação do ProjectVersion: babec233b741321d71ee764fa56878fb908d3377
+
+Validação e limites:
+- Arquivos foram salvos na branch; não houve Unity Editor disponível nesta execução para importar, compilar ou executar a cena.
+- Portanto, esta é uma primeira base de código-fonte Unity, ainda não uma build WebGL jogável.
+- Não afirmar que o jogo foi testado em navegador ou dispositivo.
+- A página inicial continua dependendo dos quatro arquivos reais exportados em Build/ (loader, data, framework e wasm).
+- Próximo passo: abrir UnityProject no Unity 2022.3.62f1 com WebGL Build Support, deixar o Editor criar a cena e importar os scripts, corrigir qualquer erro real de compilação e então gerar a build WebGL. Depois fazer teste de jogo e só então polir cenário/personagem.
