@@ -140,7 +140,7 @@ function makeStation(side,index){
  // Trem estacionado em via lateral cenográfica, fora das três faixas jogáveis.
  const trainMat=mat(index%2?0x28516b:0x34465f,.32,.48),windowMat=mat(0x77dfff,.22,.45);
  box(2.05,2.55,20,trainMat,tx,1.48,0,g);
- box(2.1,.16,19.8,accent,tx,2.78,0,g);
+ box(2.1,.16,19.8,cyanMat,tx,2.78,0,g);
  for(let z=-8;z<=8;z+=2.7){
   box(.055,1.02,.08,mat(0x13283b),tx,1.78,z,g);
   box(.055,.78,.09,windowMat,tx-side*.0,1.92,z-.12,g);
