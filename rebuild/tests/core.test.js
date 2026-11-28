@@ -111,10 +111,10 @@ test("ímã coleta moedas próximas e escudo absorve uma colisão",()=>{
   assert.match(prototype3dSource,/shieldActive=false/);
 });
 
-test("protótipo 3D adiciona túneis neon como trechos de cenário",()=>{
-  assert.match(prototype3dSource,/Túnel urbano largo e largo de verdade/);
-  assert.match(prototype3dSource,/tunnelGlow/);
-  assert.match(prototype3dSource,/tunnel\.position\.z=z/);
+test("protótipo 3D carrega o modelo GLB real do túnel",()=>{
+  assert.match(prototype3dSource,/GLTFLoader/);
+  assert.match(prototype3dSource,/\.\/subway-tunnel-curve\.glb/);
+  assert.match(prototype3dSource,/tunnelTemplate\.clone\(true\)/);
 });
 test("corrida possui portão baixo para deslizar e obstáculo baixo para pular",()=>{
   assert.match(prototype3dSource,/function makeGate\(/);
@@ -123,10 +123,10 @@ test("corrida possui portão baixo para deslizar e obstáculo baixo para pular",
   assert.match(prototype3dSource,/else if\(roll<\.84\)makeGate/);
 });
 
-test("túneis 3D agora cobrem a pista inteira e têm estruturas repetidas",()=>{
-  assert.match(prototype3dSource,/box\(16\.8,\.5,48,tunnelMat/);
-  assert.match(prototype3dSource,/for\(let k=0;k<5;k\+\+\)/);
-  assert.match(prototype3dSource,/tunnelWall/);
+test("túnel GLB é repetido sem lacunas e acompanha a velocidade da pista",()=>{
+  assert.match(prototype3dSource,/TUNNEL_LENGTH=8\.7,TUNNEL_COUNT=16/);
+  assert.match(prototype3dSource,/TUNNEL_LOOP=TUNNEL_LENGTH\*TUNNEL_COUNT/);
+  assert.match(prototype3dSource,/t\.position\.z-=TUNNEL_LOOP/);
 });
 test("protótipo 3D oferece ímã, escudo e moedas em dobro em sequência",()=>{
   assert.match(prototype3dSource,/types=\['magnet','shield','double'\]/);
