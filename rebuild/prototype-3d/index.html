@@ -37,7 +37,16 @@ jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.m
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
 runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
 for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=speed*dt;if(b.position.z>14)b.position.z-=144}
-for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;if(!o.hit&&o.z>-.9&&o.z<1.25&&o.lane===lane){const safe=o.type==='train'?jumpY>1.25:slideT>0;if(!safe){o.hit=true;endRun()}}}
+for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
+const playerHalfWidth=.30,playerHalfDepth=.28;
+const obstacleHalfWidth=o.type==='train'?.825:.75;
+const obstacleHalfDepth=o.type==='train'?2.7:.275;
+const horizontalOverlap=Math.abs(runner.position.x-lanes[o.lane])<(playerHalfWidth+obstacleHalfWidth);
+const depthOverlap=Math.abs(o.z)<(playerHalfDepth+obstacleHalfDepth);
+if(!o.hit&&horizontalOverlap&&depthOverlap){
+const safe=o.type==='train'?jumpY>1.25:slideT>0;
+if(!safe){o.hit=true;endRun()}
+}}
 for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>13){scene.remove(obstacles[i].group);obstacles.splice(i,1)}
 for(const c of pickups){c.z+=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*3.5;if(!c.taken&&c.z>-.8&&c.z<1.2&&c.lane===lane&&jumpY<2.2){c.taken=true;coinCount++;scene.remove(c.mesh)}}
 for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
