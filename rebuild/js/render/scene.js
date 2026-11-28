@@ -166,9 +166,10 @@ export function drawScene(canvas,ctx,state,time,hero={id:"rex"}){
     const p=projectLane(item.lane,item.z,w,h);
     if(item.kind==="coin")drawCoin(ctx,p.x,p.y-13*p.scale,8+p.scale*11,time*.009+item.z);
     else if(item.kind==="power"){
-      ctx.save();ctx.shadowColor="#45f5ff";ctx.shadowBlur=20*p.scale;
-      ctx.fillStyle="#31d9e8";ctx.beginPath();ctx.arc(p.x,p.y-22*p.scale,10+p.scale*9,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#073b51";ctx.font="bold "+(12+p.scale*8)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("S",p.x,p.y-22*p.scale);ctx.restore();
+      const style=item.type==="magnet"?{glow:"#ff72d2",fill:"#f45dbb",ink:"#4a1238",label:"M"}:item.type==="double"?{glow:"#ffe36a",fill:"#ffc83d",ink:"#503400",label:"2×"}:{glow:"#45f5ff",fill:"#31d9e8",ink:"#073b51",label:"S"};
+      ctx.save();ctx.shadowColor=style.glow;ctx.shadowBlur=20*p.scale;
+      ctx.fillStyle=style.fill;ctx.beginPath();ctx.arc(p.x,p.y-22*p.scale,10+p.scale*9,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=style.ink;ctx.font="bold "+(item.type==="double"?Math.max(9,10+p.scale*5):12+p.scale*8)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(style.label,p.x,p.y-22*p.scale);ctx.restore();
     }else drawObstacle(ctx,item,w,h);
   }
   const playerX=projectLane(Number.isFinite(state.player.lanePosition)?state.player.lanePosition:state.player.lane,720,w,h).x;
