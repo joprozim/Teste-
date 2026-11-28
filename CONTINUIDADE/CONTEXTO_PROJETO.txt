@@ -928,3 +928,24 @@ Validação:
 - JavaScript embutido extraído do HTML e validado quanto à sintaxe sem erro.
 - Ainda é necessário testar visualmente no navegador/dispositivo do usuário.
 - Não afirmar que o bug foi definitivamente resolvido sem o teste do usuário.
+
+
+============================================================
+22. BUG CRÍTICO: REFERÊNCIAS DE ANIMAÇÃO NÃO ATRIBUÍDAS — 2026-11-28
+============================================================
+
+Novo relato:
+- Usuário informou que após a atualização o personagem e o jogo ficaram congelados.
+
+Causa identificada no código:
+- rebuild/prototype-3d/index.html criava os meshes locais "body" e "head", mas não os guardava em runnerParts.body e runnerParts.head.
+- A função update() tentava acessar runnerParts.body.position.y e runnerParts.head.position.y a cada quadro após iniciar a corrida.
+- Isso gerava TypeError (acesso a position de undefined), interrompendo a atualização do jogo. É a causa concreta do congelamento após o início da corrida.
+
+Correção:
+- Commit: 3abdda8b7af166756cb80e1a61c0a984f927def9
+- Atribuídos runnerParts.body=body e runnerParts.head=head durante a criação do personagem.
+- Script JavaScript embutido passou pela verificação de sintaxe após a correção.
+- Conferido que os campos atribuídos agora correspondem aos campos usados em update().
+- Ainda falta validar no navegador real/dispositivo do usuário; não afirmar que foi testado visualmente.
+- Próximo passo: conferir execução publicada no GitHub Pages e pedir ao usuário que recarregue a página sem cache/teste novamente. Se ainda congelar, recolher o erro do console e continuar a depuração.
