@@ -75,7 +75,8 @@ test("equipamento só aceita cosmético desbloqueado e normalização preserva i
 test("loja está conectada ao painel e o rastro equipado chega aos renderizadores",()=>{const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),main=readFileSync(new URL("../js/main.js",import.meta.url),"utf8"),scene=readFileSync(new URL("../js/render/scene.js",import.meta.url),"utf8"),lobby=readFileSync(new URL("../js/render/lobby.js",import.meta.url),"utf8");assert.match(html,/id="store-content"/);assert.match(main,/renderStore/);assert.match(main,/buyCosmetic/);assert.match(scene,/drawTrailEffect/);assert.match(lobby,/drawTrailEffect/);});
 
 
-import{HOVERBOARDS,buyHoverboard,equipHoverboard,normalizeStore}from"../js/systems/store.js";
+import{HOVERBOARDS,buyHoverboard,equipHoverboard}from"../js/systems/store.js";
+import{drawHoverboard}from"../js/render/hero.js";
 import{drawHoverboard}from"../js/render/hero.js";
 test("catálogo de hoverboards oferece quatro modelos e uma prancha inicial gratuita",()=>{assert.equal(HOVERBOARDS.length,4);assert.equal(HOVERBOARDS[0].id,"board_cyan");assert.equal(HOVERBOARDS[0].price,0);assert.ok(HOVERBOARDS.every(board=>board.price>=0&&board.color.startsWith("#")));});
 test("compra de hoverboard desconta moedas, desbloqueia e equipa a prancha",()=>{const p=normalizeStore({totalCoins:800});const r=buyHoverboard(p,"board_aurora");assert.equal(r.ok,true);assert.equal(r.data.totalCoins,150);assert.ok(r.data.ownedBoards.includes("board_aurora"));assert.equal(r.data.equippedBoard,"board_aurora");});
