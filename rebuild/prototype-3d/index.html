@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071426"><title>Neon Runner 3D — Protótipo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071426;color:#fff;font-family:Inter,system-ui,Arial}#renderCanvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
+#hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;pointer-events:none;gap:8px;z-index:3}.pill{background:#07182bdc;border:1px solid #70eaff66;border-radius:13px;padding:9px 13px;font-weight:900;font-size:13px;box-shadow:0 5px 20px #0005;backdrop-filter:blur(8px)}#status{color:#79f5ff}
+#cover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#06172a99,#06172a55 55%,#06172add);z-index:5;padding:22px;text-align:center}.panel{width:min(440px,100%);padding:27px 23px;border-radius:24px;background:linear-gradient(145deg,#112e4eeF,#07172cef);border:1px solid #74eaff88;box-shadow:0 25px 70px #0009}.eyebrow{font-size:10px;letter-spacing:.25em;color:#8ef7ff;font-weight:1000}.panel h1{font-size:clamp(32px,8vw,54px);line-height:.95;margin:13px 0 8px;text-shadow:0 0 25px #00d9ff66}.panel h1 em{font-style:normal;color:#75f3ff}.panel p{color:#d3e8f7;font-size:14px;line-height:1.5}.primary{border:0;border-radius:14px;padding:15px 25px;background:linear-gradient(#fff08d,#ffb52f);color:#30200b;font-weight:1000;font-size:16px;box-shadow:0 5px 0 #9a5913;margin-top:12px}.sub{font-size:11px;color:#9fbdd5;margin-top:14px}
+#controls{position:absolute;inset:auto 0 18px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;z-index:4;pointer-events:none}.pad{display:flex;gap:9px;pointer-events:auto}.control{width:58px;height:58px;border-radius:18px;border:1px solid #9befff88;background:#071a2dcc;color:white;font-size:23px;font-weight:900;backdrop-filter:blur(8px);box-shadow:0 7px 18px #0006;touch-action:manipulation}.control:active{transform:scale(.94);background:#155174}.jump{border-color:#ffdc7d88}.hint{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.1em;color:#d8f6ffb8;white-space:nowrap;pointer-events:none}
+#result{position:absolute;inset:0;display:none;place-items:center;background:#04101dcc;z-index:6;padding:20px;text-align:center}.resultbox{background:#102746;border:1px solid #80eaff88;border-radius:22px;padding:25px;width:min(360px,100%)}.resultbox h2{margin:4px 0 12px;font-size:30px}
+@media(min-width:800px){#controls{opacity:.75}.control{width:52px;height:52px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<div id="hud"><div class="pill">DISTÂNCIA <span id="distance">0</span> m</div><div class="pill">🪙 <span id="coins">0</span></div><div class="pill" id="status">PRONTO</div></div>
+<div id="cover"><div class="panel"><div class="eyebrow">PROTÓTIPO JOGÁVEL · BABYLON.JS</div><h1>NEON <em>RUNNER</em><br>3D</h1><p>Três trilhos de verdade, câmera em perspectiva, trens 3D e corrida em tempo real. Teste no celular ou no computador!</p><button class="primary" id="start">▶ COMEÇAR CORRIDA</button><div class="sub">A / D ou ← / → trocar pista · Espaço / ↑ pular · ↓ deslizar<br>No celular: deslize ou use os botões.</div></div></div>
+<div id="controls"><div class="pad"><button class="control" id="left" aria-label="Esquerda">◀</button><button class="control" id="right" aria-label="Direita">▶</button></div><div class="pad"><button class="control jump" id="slide" aria-label="Deslizar">↓</button><button class="control jump" id="jump" aria-label="Pular">↑</button></div></div>
+<div class="hint">DESVIE DOS TRENS · PEGUE AS MOEDAS</div>
+<div id="result"><div class="resultbox"><div class="eyebrow">CORRIDA FINALIZADA</div><h2>OPA! 🚆</h2><p>Você percorreu <b id="finalDistance">0</b> metros e pegou <b id="finalCoins">0</b> moedas.</p><button class="primary" id="again">TENTAR DE NOVO</button></div></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script>
+(()=>{
+const canvas=document.getElementById("renderCanvas"), engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},false);
+const $=id=>document.getElementById(id);let scene,camera,runner,runnerParts={},lane=1,targetLane=1,run=false,dead=false,score=0,coins=0,speed=19,worldZ=0,jumpV=0,jumping=false,sliding=0,spawnTimer=1.1,coinTimer=.5,obstacles=[],pickups=[],last=0;
+const mat=(name,color,emissive=null)=>{let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);if(emissive)m.emissiveColor=BABYLON.Color3.FromHexString(emissive);return m};
+function box(name,w,h,d,x,y,z,m){let o=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;return o}
+function sphere(name,diam,x,y,z,m){let o=BABYLON.MeshBuilder.CreateSphere(name,{diameter:diam,segments:10},scene);o.position.set(x,y,z);o.material=m;return o}
+function createScene(){
+scene=new BABYLON.Scene(engine);scene.clearColor=new BABYLON.Color4(.38,.66,.82,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.008;scene.fogColor=new BABYLON.Color3(.38,.66,.82);
+camera=new BABYLON.FreeCamera("followCamera",new BABYLON.Vector3(0,5.1,-10.8),scene);camera.fov=.86;camera.minZ=.1;camera.maxZ=260;camera.setTarget(new BABYLON.Vector3(0,1.3,8));camera.inputs.clear();
+let hemi=new BABYLON.HemisphericLight("sky",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.85;let sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.35,-1,.4),scene);sun.position.set(12,25,-8);sun.intensity=1.05;
+const rail=mat("rail","#8799a7"), sleeper=mat("sleeper","#5b4538"), asphalt=mat("ground","#344c54"), steel=mat("steel","#405a70"), dark=mat("trainGlass","#102b42","#0b263b"), yellow=mat("yellow","#ffc844","#8b5d0c"), white=mat("white","#eaf8ff"), cyan=mat("cyan","#31eaff","#1ac9f5"), red=mat("red","#ec5b5b"), green=mat("green","#3f9c77"), buildingM=["#526b7a","#7d7881","#b17e68","#526b68","#697b92"].map((c,i)=>mat("building"+i,c)), windowM=mat("windows","#b6e9ef","#478c9d"), coinM=mat("coin","#ffd34e","#ffad16");
+box("ground",100,1,260,0,-.62,75,asphalt);
+for(let l=0;l<3;l++){let x=(l-1)*3.15;for(let s of [-.82,.82]){let r=box("rail",.14,.18,260,x+s,-.12,75,rail);r.position.x=x+s}for(let i=0;i<42;i++)box("sleeper",2.05,.12,2.0,x,-.25,i*6-5,sleeper)}
+// lane separators, gravel shoulder and city blocks
+for(let x of [-4.8,4.8])box("trackEdge",.34,.24,260,x,-.36,75,steel);
+for(let side of [-1,1]){for(let i=0;i<26;i++){let z=i*10+5,dist=side*(7.5+(i%3)*1.2),w=3.5+(i%4)*.7,h=5+(i%5)*2;let b=box("cityBlock",w,h,5,dist,h/2-.4,z,buildingM[i%buildingM.length]);b.rotation.y=side*.03;for(let row=0;row<3;row++)for(let col=0;col<2;col++)box("window",.48,.55,.05,dist+(col?1:-1),.8+row*1.35,z-2.54,windowM);if(i%3===0){let pole=box("lampPole",.12,5,.12,side*6.2,2,z,steel);box("lampGlow",.8,.18,.5,side*6.2,4.5,z,cyan)}}}
+runner=new BABYLON.TransformNode("runner",scene);runner.position.set(0,0,-2.2);
+let body= BABYLON.MeshBuilder.CreateCapsule("runnerBody",{height:1.45,radius:.34,tessellation:8},scene);body.parent=runner;body.position.y=1.05;body.material=cyan;
+let head=sphere("runnerHead",.58,0,1.95,0,white);head.parent=runner;head.position.set(0,1.95,0);
+let visor=box("visor",.42,.14,.12,0,2.02,.27,dark);visor.parent=runner;visor.position.set(0,2.02,.27);
+for(let side of [-1,1]){let arm=box("arm",.22,.85,.25,side*.46,1.05,0,cyan);arm.parent=runner;runnerParts[side<0?"armL":"armR"]=arm;let leg=box("leg",.27,.72,.3,side*.2,.35,0,steel);leg.parent=runner;runnerParts[side<0?"legL":"legR"]=leg}
+return scene;
+}
+function makeTrain(l,z){let root=new BABYLON.TransformNode("trainRoot",scene);root.position.set((l-1)*3.15,0,z);let redMat=mat("trainBody"+Math.random(),"#d34f4f"),glass=mat("trainWindow"+Math.random(),"#17364d","#102a3b");box("trainBody",2.55,3.25,8,0,1.65,0,redMat).parent=root;box("trainNose",2.45,.85,1.1,0,.58,3.95,redMat).parent=root;box("frontGlass",1.8,.92,.08,0,2.35,4.04,glass).parent=root;box("stripe",2.56,.24,.12,0,1.05,4.03,yellow).parent=root;for(let x of [-.8,.8]){sphere("headlight",.28,x,.55,4.08,white).parent=root;let lamp=box("sideWindow",.55,.8,.08,x,2.1,-3.95,glass);lamp.parent=root}for(let x of [-.85,.85])for(let z2 of [-2.5,2.5]){let wheel=sphere("wheel",.55,x,-.05,z2,steel);wheel.scaling.set(1,.55,1);wheel.parent=root}return root}
+function spawnObstacle(){let l=Math.floor(Math.random()*3);let z=54+Math.random()*10;let train=makeTrain(l,z);obstacles.push({mesh:train,lane:l,z})}
+function spawnCoins(){let l=Math.floor(Math.random()*3),base=40;for(let i=0;i<6;i++){let c=sphere("coin",.55,(l-1)*3.15,1.15,base+i*2,coinM);c.rotation.x=Math.PI/2;pickups.push({mesh:c,z:base+i*2,lane:l})}}
+function setLane(n){if(!run||dead)return;targetLane=Math.max(0,Math.min(2,targetLane+n))}
+function jump(){if(run&&!dead&&!jumping&&sliding<=0){jumping=true;jumpV=8.2}}
+function slide(){if(run&&!dead&&!jumping)sliding=.75}
+function reset(){for(let o of obstacles)o.mesh.dispose();for(let c of pickups)c.mesh.dispose();obstacles=[];pickups=[];lane=1;targetLane=1;score=0;coins=0;speed=19;worldZ=0;jumpV=0;jumping=false;sliding=0;spawnTimer=1.2;coinTimer=.7;dead=false;run=true;runner.position.set(0,0,-2.2);runner.scaling.y=1;$("distance").textContent="0";$("coins").textContent="0";$("status").textContent="CORRENDO";$("cover").style.display="none";$("result").style.display="none";last=performance.now()}
+function endRun(){if(dead)return;dead=true;run=false;$("finalDistance").textContent=Math.floor(score);$("finalCoins").textContent=coins;$("result").style.display="grid";$("status").textContent="FIM"}
+function update(dt,t){if(!run)return;score+=speed*dt*.55;worldZ+=speed*dt;speed=Math.min(29,19+score/900);
+runner.position.x=BABYLON.Scalar.Lerp(runner.position.x,(targetLane-1)*3.15,Math.min(1,dt*11));runner.position.y+=jumpV*dt;if(jumping){jumpV-=19*dt;if(runner.position.y<=0){runner.position.y=0;jumping=false;jumpV=0}}
+if(sliding>0){sliding-=dt;runner.scaling.y=.52}else runner.scaling.y=BABYLON.Scalar.Lerp(runner.scaling.y,1,dt*12);
+runner.rotation.z=(runner.position.x-(targetLane-1)*3.15)*-.045;
+let swing=Math.sin(t*.012)*.45;if(!jumping&&sliding<=0){runnerParts.legL.rotation.x=swing;runnerParts.legR.rotation.x=-swing;runnerParts.armL.rotation.x=-swing;runnerParts.armR.rotation.x=swing}
+camera.position.x=BABYLON.Scalar.Lerp(camera.position.x,runner.position.x*.28,dt*2);camera.setTarget(new BABYLON.Vector3(runner.position.x*.22,1.25,8));
+spawnTimer-=dt;if(spawnTimer<=0){spawnObstacle();spawnTimer=Math.max(.95,1.55-score/2800)+Math.random()*.5}
+coinTimer-=dt;if(coinTimer<=0){spawnCoins();coinTimer=2.6+Math.random()}
+for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.z-=speed*dt;o.mesh.position.z=o.z;if(o.z< -9){o.mesh.dispose();obstacles.splice(i,1);continue}if(Math.abs(o.z-(-2.2))<2.0&&Math.abs(runner.position.x-(o.lane-1)*3.15)<1.3){endRun();break}}
+for(let i=pickups.length-1;i>=0;i--){let c=pickups[i];c.z-=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*2.5;if(c.z< -7){c.mesh.dispose();pickups.splice(i,1);continue}if(Math.abs(c.z-(-2.2))<1.5&&Math.abs(runner.position.x-(c.lane-1)*3.15)<1.35){coins++;$("coins").textContent=coins;c.mesh.dispose();pickups.splice(i,1)}}
+$("distance").textContent=Math.floor(score)}
+createScene();engine.runRenderLoop(()=>{let now=performance.now(),dt=Math.min(.04,(now-last)/1000||0);last=now;if(scene){update(dt,now);scene.render()}});
+window.addEventListener("resize",()=>engine.resize());
+$("start").onclick=reset;$("again").onclick=reset;$("left").onclick=()=>setLane(-1);$("right").onclick=()=>setLane(1);$("jump").onclick=jump;$("slide").onclick=slide;
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")setLane(-1);if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")setLane(1);if(e.key==="ArrowUp"||e.key===" ")jump();if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")slide();if(e.key==="Enter"&&!run)reset()});
+let sx=0,sy=0;canvas.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener("pointerup",e=>{let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;if(Math.abs(dx)>Math.abs(dy))setLane(dx>0?1:-1);else if(dy<0)jump();else slide()});
+})();
+</script>
+</body></html>
