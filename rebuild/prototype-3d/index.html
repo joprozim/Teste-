@@ -16,6 +16,15 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rota
 for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
 const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280)];
 for(const side of [-1,1])for(let i=0;i<22;i++){const w=2.5+Math.random()*2.5,h=5+Math.random()*15,z=-i*6-8,x=side*(7+Math.random()*3);scenery.push(box(w,h,2.8,cityMats[i%4],x,h/2-.1,z));for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.1)scenery.push(box(.28,.42,.04,mat(i%2?0x7feaff:0xffd98a,.3),x+xx,yy,z+1.43))}
+// Túneis neon decorativos: arcos e laterais formam trechos visuais especiais sem bloquear a pista.
+const tunnelMat=mat(0x173b55,.32,.55),tunnelGlow=new THREE.MeshStandardMaterial({color:0x40eaff,emissive:0x0798c5,emissiveIntensity:2.1});
+for(let i=0;i<4;i++){
+ const tunnel=new THREE.Group(),z=-i*48-38;
+ box(.38,5.2,1.1,tunnelMat,-4.25,2.6,0,tunnel);box(.38,5.2,1.1,tunnelMat,4.25,2.6,0,tunnel);
+ box(8.8,.42,1.1,tunnelMat,0,5.15,0,tunnel);
+ box(.12,.12,1.18,tunnelGlow,-3.95,4.95,.02,tunnel);box(.12,.12,1.18,tunnelGlow,3.95,4.95,.02,tunnel);
+ tunnel.position.z=z;tunnel.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});scene.add(tunnel);scenery.push(tunnel);
+}
 // Elementos de cenário: postes luminosos e placas laterais para dar mais identidade à pista.
 for(const side of [-1,1])for(let i=0;i<6;i++){
  const prop=new THREE.Group(),z=-i*22-18,x=side*6.55;
@@ -34,6 +43,8 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicM
 let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,powerClock=7,jumpV=0,jumpY=0,slideT=0,elapsed=0,magnetT=0,shieldActive=false;
 function makeTrain(l,z){const g=new THREE.Group(),x=lanes[l];box(1.65,2.9,5.4,mat(0x23445b,.3,.5),x,1.55,0,g);box(1.48,.72,.08,mat(0x071522,.2,.6),x,2.1,2.73,g);box(1.7,.14,5.35,accent,x,2.98,0,g);for(let k=-1;k<=1;k++)box(.12,.42,.08,mat(0x9befff,.2),x+k*.48,2.1,2.79,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'train',hit:false})}
 function makeBarrier(l,z){const g=new THREE.Group(),x=lanes[l];box(1.45,.72,.55,mat(0xff9d42,.38),x,.43,0,g);box(1.5,.12,.62,mat(0xffe0a2),x,.82,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'barrier',hit:false})}
+function makeGate(l,z){const g=new THREE.Group(),x=lanes[l],frame=mat(0x273e55,.32,.55);box(.18,2.2,.38,frame,x-.82,1.1,0,g);box(.18,2.2,.38,frame,x+.82,1.1,0,g);box(1.82,.28,.48,accent,x,1.92,0,g);box(.42,.12,.52,goldMat,x,1.72,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'gate',hit:false});}
+function makeHurdle(l,z){const g=new THREE.Group(),x=lanes[l];box(1.42,.58,.52,mat(0xff8b48,.38),x,.38,0,g);box(1.5,.12,.58,goldMat,x,.72,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'hurdle',hit:false});}
 function makeCoin(l,z){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,22),goldMat);m.position.set(lanes[l],1.35,z);scene.add(m);pickups.push({mesh:m,z,lane:l,taken:false})}
 function makePowerup(l,z,type){const g=new THREE.Group(),color=type==='magnet'?0x39dcff:0x8dff9a;const core=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.6,metalness:.35,roughness:.2}));g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,8,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(lanes[l],1.45,z);scene.add(g);powerups.push({group:g,mesh:core,z,lane:l,type,taken:false,phase:Math.random()*6});}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}
@@ -44,7 +55,7 @@ document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointe
 addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
 let tx=0,ty=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
 startBtn.addEventListener('click',reset);const clock=new THREE.Clock();
-function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),type=Math.random()<.55?'magnet':'shield';makePowerup(l,-76,type);powerClock=12+Math.random()*5}if(spawnClock<=0){const l=Math.floor(Math.random()*3);Math.random()<.66?makeTrain(l,-88):makeBarrier(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
+function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),type=Math.random()<.55?'magnet':'shield';makePowerup(l,-76,type);powerClock=12+Math.random()*5}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
 jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
 runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
@@ -56,7 +67,7 @@ for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
 const playerBounds=new THREE.Box3().setFromObject(runner);
 const obstacleBounds=new THREE.Box3().setFromObject(o.group);
 if(!o.hit&&playerBounds.intersectsBox(obstacleBounds)){
-const safe=o.type==='train'?jumpY>1.25:slideT>0;
+const safe=(o.type==='train'||o.type==='hurdle')?jumpY>1.25:slideT>0;
 if(!safe){o.hit=true;if(shieldActive){shieldActive=false;document.querySelector('#shield-status').classList.remove('active');toast('🛡️ Escudo bloqueou a colisão!')}else endRun()}
 }}
 for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>13){scene.remove(obstacles[i].group);obstacles.splice(i,1)}
