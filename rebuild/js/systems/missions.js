@@ -8,7 +8,7 @@ export const ACHIEVEMENTS=[
  {id:"coin_collector",title:"Colecionador",description:"Colete 100 moedas em toda a carreira.",stat:"totalCoinsCollected",target:100,reward:{coins:100,keys:0}},
  {id:"marathon",title:"Maratonista",description:"Percorra 5.000 metros no total.",stat:"totalDistance",target:5000,reward:{coins:150,keys:1}}
 ];
-const dayKey=date=>date.toISOString().slice(0,10);
+const dayKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
 export function ensureMissionState(progress={},date=new Date()){
  const today=dayKey(date),missions=progress.dailyMissionDate===today&&Array.isArray(progress.dailyMissions)?progress.dailyMissions:DAILY_MISSIONS.map(m=>({id:m.id,progress:0,completed:false}));
  return {...progress,dailyMissionDate:today,dailyMissions:missions.map(m=>({...m}))};
