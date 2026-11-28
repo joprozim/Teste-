@@ -77,7 +77,6 @@ test("loja está conectada ao painel e o rastro equipado chega aos renderizadore
 
 import{HOVERBOARDS,buyHoverboard,equipHoverboard}from"../js/systems/store.js";
 import{drawHoverboard}from"../js/render/hero.js";
-import{drawHoverboard}from"../js/render/hero.js";
 test("catálogo de hoverboards oferece quatro modelos e uma prancha inicial gratuita",()=>{assert.equal(HOVERBOARDS.length,4);assert.equal(HOVERBOARDS[0].id,"board_cyan");assert.equal(HOVERBOARDS[0].price,0);assert.ok(HOVERBOARDS.every(board=>board.price>=0&&board.color.startsWith("#")));});
 test("compra de hoverboard desconta moedas, desbloqueia e equipa a prancha",()=>{const p=normalizeStore({totalCoins:800});const r=buyHoverboard(p,"board_aurora");assert.equal(r.ok,true);assert.equal(r.data.totalCoins,150);assert.ok(r.data.ownedBoards.includes("board_aurora"));assert.equal(r.data.equippedBoard,"board_aurora");});
 test("compra de hoverboard impede saldo insuficiente e duplicatas",()=>{const p=normalizeStore({totalCoins:100});const poor=buyHoverboard(p,"board_aurora");assert.equal(poor.reason,"funds");assert.equal(poor.data.totalCoins,100);const bought=buyHoverboard({...p,totalCoins:800},"board_aurora");const duplicate=buyHoverboard(bought.data,"board_aurora");assert.equal(duplicate.reason,"owned");assert.equal(duplicate.data.totalCoins,150);});
