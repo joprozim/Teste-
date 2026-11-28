@@ -14,7 +14,7 @@
  <section id="lobby" aria-label="Lobby principal">
   <header class="topbar">
    <div class="brand"><span class="brand-mark">NR</span><span>NEON <b>RUNNER</b><small>MEGA EDITION</small></span></div>
-   <div class="wallet"><span>🪙 <b id="menu-wallet">0</b></span><span>🏆 <b id="menu-best">0</b></span></div>
+   <div class="wallet"><span>🪙 <b id="menu-wallet">0</b></span><span>🏆 <b id="menu-best">0</b></span><span>🔑 <b id="menu-keys">2</b></span></div>
    <div class="profile"><button class="icon-btn" id="profile-button" aria-label="Perfil">👤</button><button class="icon-btn" id="settings-button" aria-label="Configurações">⚙</button></div>
   </header>
   <div class="lobby-layout">
@@ -25,7 +25,7 @@
    </aside>
    <section class="hero-space">
     <div class="hero-title"><span>PREPARE-SE PARA CORRER</span><h1>NEON <em>RUNNER</em></h1><p>UMA NOVA CORRIDA COMEÇA AGORA</p></div>
-    <div class="hero-caption"><span class="online-dot"></span> HERÓI ATUAL <b>REX</b><span class="divider-v"></span> MODO <b>CLÁSSICO</b></div>
+    <div class="hero-caption"><span class="online-dot"></span> HERÓI ATUAL <b id="hero-name">REX</b><span class="divider-v"></span> MODO <b>CLÁSSICO</b></div>
    </section>
    <aside class="quick-panel">
     <div class="quick-head"><span>SEU PROGRESSO</span><span class="level-pill">NV. 01</span></div>
@@ -55,7 +55,7 @@
   <div class="result-panel"><span class="eyebrow">CORRIDA FINALIZADA</span><h2>FIM DE JOGO</h2><p>Você percorreu <strong id="final-distance">0</strong> metros.</p><p>Pontuação: <strong id="final-score">0</strong> · Moedas: <strong id="final-coins">0</strong></p><p>Recorde: <strong id="final-best">0</strong></p><button id="restart-button" class="play-btn">JOGAR DE NOVO</button><button id="menu-button" class="secondary-btn">VOLTAR AO LOBBY</button></div>
  </section>
  <div id="toast" role="status" aria-live="polite"></div>
- <div id="panel-modal" hidden><div class="modal-card"><button id="close-modal" class="close-btn" aria-label="Fechar">✕</button><span class="eyebrow">NEON RUNNER MEGA</span><h2 id="modal-title">Em breve</h2><p id="modal-copy">Estamos preparando esta área.</p></div></div>
+ <div id="panel-modal" hidden><div class="modal-card"><button id="close-modal" class="close-btn" aria-label="Fechar">✕</button><span class="eyebrow">NEON RUNNER MEGA</span><h2 id="modal-title">Em breve</h2><p id="modal-copy">Estamos preparando esta área.</p><div id="heroes-content" hidden></div></div></div>
 </main>
 <script type="module" src="./js/main.js"></script>
 </body></html>
