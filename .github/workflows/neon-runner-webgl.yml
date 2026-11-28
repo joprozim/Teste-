@@ -1,0 +1,37 @@
+name: Neon Runner WebGL build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v7-mega-update
+    paths:
+      - "rebuild/prototype-3d/UnityProject/**"
+      - ".github/workflows/neon-runner-webgl.yml"
+
+jobs:
+  build-webgl:
+    name: Build Unity WebGL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: rebuild/prototype-3d/UnityProject
+          unityVersion: 2022.3.62f1
+          targetPlatform: WebGL
+          buildMethod: NeonRunnerBuild.BuildWebGL
+          allowDirtyBuild: true
+
+      - name: Upload WebGL build
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-runner-webgl
+          path: rebuild/prototype-3d/UnityProject/Build/
+          if-no-files-found: error
+          retention-days: 14
