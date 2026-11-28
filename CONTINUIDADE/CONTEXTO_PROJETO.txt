@@ -867,3 +867,39 @@ Validação e limites:
 - Não declarar que o mapa está perfeito ou que os bugs visuais foram todos resolvidos.
 - Próxima etapa: conseguir validar a cena em execução; revisar espessura/perspectiva dos trilhos, posição dos objetos e leitura dos obstáculos. Depois, criar trechos visuais distintos (estação, área industrial e túnel) com transições suaves, sem gerar cenário aleatório desorganizado.
 - Preservar a branch v7-mega-update e não alterar main/V6.
+
+
+============================================================
+20. PRIMEIRO PROTÓTIPO 3D COM BABYLON.JS — 2026-11-28
+============================================================
+
+Pedido/decisão:
+- Usuário aprovou testar uma reconstrução da gameplay em 3D real.
+- Manter o restante do Neon Runner intacto por enquanto; protótipo independente, sem substituir o jogo atual.
+- Tecnologia escolhida: Babylon.js, por rodar diretamente no navegador e permitir experimentar sem criar conta no Playground.
+
+Arquivo criado:
+- rebuild/prototype-3d/index.html
+- Commit inicial: d005b7e3cbe1d0f06c83e1bce66e5dcf93e56029
+- Ajustes posteriores: 3f2d83a32cc7906e6d8a64e821090ea30d890ae7
+
+Conteúdo do protótipo:
+- Cena 3D real com câmera em perspectiva seguindo o personagem.
+- Três corredores/trilhos físicos, com pares de trilhos metálicos e dormentes.
+- Personagem construído com meshes simples, corrida animada e movimento entre três pistas.
+- Pulo e deslize.
+- Trens 3D como obstáculos e barreiras baixas para testar deslize.
+- Moedas coletáveis.
+- Cenário urbano low-poly, prédios, janelas e postes.
+- Controles de teclado, botões de toque e gestos de deslizar no celular.
+- Interface de distância, moedas, início e fim de corrida.
+- Trilha, cidade e obstáculos avançam em relação à câmera.
+- Dependência Babylon.js carregada do CDN oficial para este protótipo experimental.
+
+Validação:
+- O script JavaScript embutido foi extraído do HTML e passou por verificação de sintaxe via Function constructor (sem erro de parse).
+- O código ainda não foi executado num navegador real nem testado em iPhone; não afirmar que a experiência está livre de bugs.
+- Workflow existente .github/workflows/rebuild-tests.yml executa npm test para rebuild/** em push na branch v7-mega-update; o protótipo está fora do pacote de testes unitários do rebuild.
+- README informa que o site atual está em https://joprozim.github.io/Teste-/ e a publicação atual é associada ao branch padrão/main. O protótipo está apenas em v7-mega-update; não presumir que já está publicado nesse domínio.
+- Não mesclar na main, não substituir a gameplay existente, não alterar V6. Aguardar feedback do usuário após conseguir abrir/testar o protótipo.
+- Próximo passo: disponibilizar o HTML de forma executável para teste, confirmar uma URL pública adequada sem publicar automaticamente na main; testar em navegador real e ajustar proporções/câmera/colisões com base no feedback.
