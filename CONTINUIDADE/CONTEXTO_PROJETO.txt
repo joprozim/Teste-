@@ -1324,3 +1324,30 @@ Validação / estado:
 Observação para a próxima continuação:
 - Preservar o protótipo web atual e não reintroduzir testes que dependam da pasta UnityProject removida.
 - Se surgir nova falha no CI, ler o erro real antes de alterar o jogo; distinguir falhas de testes desatualizados de bugs de gameplay.
+
+
+============================================================
+36. PRIMEIRA ADIÇÃO VISUAL DO PROTÓTIPO 3D — CENÁRIO E PERSONAGEM — 2026-11-28
+============================================================
+
+Objetivo:
+- Começar as adições reais depois da correção dos testes.
+- Seguir a prioridade de melhorar cenário/personagem antes de reconstruir o lobby e migrar sistemas maiores.
+- Preservar a versão oficial main/V6 e trabalhar somente em v7-mega-update.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Adicionados 12 conjuntos decorativos laterais, distribuídos ao longo da pista.
+- Cada conjunto contém poste, braço de iluminação, luz neon e placa vertical com detalhes luminosos.
+- Os conjuntos entram na mesma lista de cenário móvel e acompanham o deslocamento da corrida.
+- Adicionado um acessório tipo mochila neon nas costas do personagem, com detalhe luminoso.
+- Desativadas sombras próprias dos elementos decorativos para reduzir o custo de renderização em celulares.
+
+Commits:
+- Adição de cenário e acessório: b65c9fa3afd316aba66eab61865488f5e6783c0f
+- Otimização de sombras da decoração: commit registrado na atualização sequencial do arquivo do jogo; consultar histórico da branch para o SHA exato.
+
+Validação e pendências:
+- Alteração inspecionada estaticamente; não foi executada em navegador/Safari nesta sessão.
+- Os testes automatizados não foram executados nesta sessão.
+- Próximo passo: pedir ao usuário para abrir a versão de teste e observar se os postes/placas acompanham a pista sem queda perceptível de desempenho; corrigir qualquer problema relatado.
+- Depois de validar esta etapa visual, continuar refinando o personagem/cenário e avançar para o lobby original, sem iniciar ainda migração de loja/passe/missões.
