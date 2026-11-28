@@ -112,6 +112,51 @@ for(const side of [-1,1])for(let i=0;i<6;i++){
  box(.62,.08,.17,goldMat,side*.12,2.27,.17,prop);
  prop.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});prop.position.set(x,0,z);cityGroup.add(prop);scenery.push(prop);
 }
+// Estações urbanas com plataformas, cobertura, placas, bancos e trens estacionados.
+function makeStation(side,index){
+ const g=new THREE.Group(),px=side*4.45,tx=side*6.55;
+ const platformMat=mat(0x536b79,.82),roofMat=mat(0x263d52,.48,.35),pillarMat=mat(0x8ba6b5,.38,.55);
+ // Plataforma elevada paralela à pista.
+ box(2.35,.34,29,platformMat,px,.02,0,g);
+ box(2.38,.12,29,cyanMat,px-side*1.08,.25,0,g);
+ // Cobertura da estação com suportes espaçados.
+ box(3.05,.22,27,roofMat,px,4.15,0,g);
+ for(const z of [-12,-6,0,6,12]){
+  box(.16,3.95,.16,pillarMat,px-side*1.35,2.05,z,g);
+  box(.16,3.95,.16,pillarMat,px+side*1.35,2.05,z,g);
+ }
+ // Placa grande de identificação e letreiro luminoso.
+ box(2.5,.9,.16,mat(0x10283d,.4,.35),px,3.35,-13.7,g);
+ box(1.9,.12,.2,cyanMat,px,3.52,-13.58,g);
+ box(1.25,.1,.2,goldMat,px,3.18,-13.58,g);
+ // Bancos e luminárias na plataforma.
+ for(const z of [-7,7]){
+  box(1.25,.16,.42,mat(0x1b2b38),px,.72,z,g);
+  box(.12,.62,.12,pillarMat,px-side*.48,.42,z,g);
+  box(.12,.62,.12,pillarMat,px+side*.48,.42,z,g);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe4a0}));
+  lamp.position.set(px,3.78,z);g.add(lamp);
+ }
+ // Trem estacionado em via lateral cenográfica, fora das três faixas jogáveis.
+ const trainMat=mat(index%2?0x28516b:0x34465f,.32,.48),windowMat=mat(0x77dfff,.22,.45);
+ box(2.05,2.55,20,trainMat,tx,1.48,0,g);
+ box(2.1,.16,19.8,accent,tx,2.78,0,g);
+ for(let z=-8;z<=8;z+=2.7){
+  box(.055,1.02,.08,mat(0x13283b),tx,1.78,z,g);
+  box(.055,.78,.09,windowMat,tx-side*.0,1.92,z-.12,g);
+ }
+ box(2.08,.22,1.1,mat(0x172c40),tx,1.35,10.05,g);
+ for(const z of [-7,-2,3,8]){
+  for(const dx of [-.78,.78]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.12,12),mat(0x111a25));
+   wheel.rotation.z=Math.PI/2;wheel.position.set(tx+dx,.45,z);g.add(wheel);
+  }
+ }
+ g.position.set(0,0,-145);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ cityGroup.add(g);scenery.push(g);
+}
+makeStation(-1,0);makeStation(1,1);
 const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
 box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
 const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
