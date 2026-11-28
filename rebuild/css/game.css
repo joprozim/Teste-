@@ -87,3 +87,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav-btn,.icon-btn,.hero-action,.secondary-btn,.close-btn{min-height:42px}
 button:focus-visible{outline:3px solid #fff1a6;outline-offset:3px}
 @media(max-width:760px){.pause-btn{min-width:44px;min-height:44px}}
+
+#missions-content{display:grid;gap:10px;margin-top:12px}
+.mission-wallet{padding:11px 13px;border:1px solid #ffd65a55;border-radius:12px;background:#07152ddd;color:var(--gold);font-weight:900;font-size:12px}
+.mission-section-title{margin:9px 0 2px;color:var(--cyan);font-size:11px;letter-spacing:.14em}
+.mission-card,.achievement-card{padding:12px;border:1px solid #7cecff55;border-radius:13px;background:linear-gradient(145deg,#16345b,#0a1934)}
+.mission-card.is-complete,.achievement-card.is-unlocked{border-color:#ffd65a99;background:linear-gradient(145deg,#3b3450,#14213d)}
+.mission-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px}
+.mission-card-top strong,.achievement-card strong{color:#fff}
+.mission-card-top span{color:var(--gold);font-size:10px;font-weight:900;text-align:right}
+.mission-card p,.achievement-card p{margin:6px 0;color:#c7d9ef;font-size:11px;line-height:1.4}
+.mission-progress-track{height:8px;margin:8px 0 5px;overflow:hidden;border-radius:20px;background:#020a1c;border:1px solid #ffffff22}
+.mission-progress-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#42caff,#a3fff4,#ffdc64);box-shadow:0 0 12px #55eaff}
+.mission-card small,.achievement-card small{color:#b9d4ee;font-size:9px;font-weight:900;letter-spacing:.06em}
