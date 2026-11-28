@@ -1046,3 +1046,9 @@ Validação e limites:
 - Não afirmar que o jogo foi testado em navegador ou dispositivo.
 - A página inicial continua dependendo dos quatro arquivos reais exportados em Build/ (loader, data, framework e wasm).
 - Próximo passo: abrir UnityProject no Unity 2022.3.62f1 com WebGL Build Support, deixar o Editor criar a cena e importar os scripts, corrigir qualquer erro real de compilação e então gerar a build WebGL. Depois fazer teste de jogo e só então polir cenário/personagem.
+
+
+Ajuste adicional da primeira revisão:
+- Commit: b66c8c60c7e49d6c66bf388db7e43795c9cf7385
+- As linhas neon das faixas agora usam segmentos sobrepostos e reciclagem à frente da câmera, evitando que desapareçam depois dos primeiros segundos.
+- Revisão estática: contagem de chaves de abertura/fechamento do script de jogo equilibrada (48/48 antes deste ajuste); sem compilação Unity executada.
