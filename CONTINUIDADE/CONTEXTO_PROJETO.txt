@@ -682,3 +682,18 @@ Próximos passos:
 2. Confirmar Pages deployment 46156000697.
 3. Testar o lobby no celular; ajustar responsividade se houver sobreposição.
 4. Depois migrar a função real de seleção de heróis e conectar o preview do personagem selecionado.
+
+
+============================================================
+ATUALIZAÇÃO 9 — SELEÇÃO REAL DE HERÓIS NO LOBBY (2026-11-28)
+============================================================
+- Criado catálogo modular dos 11 heróis, com preços, moedas/chaves, raridade e habilidades conferidos no NeonRunner_PLAY.html original.
+- Rex inicia desbloqueado; Echo custa 6 chaves, os demais mantêm preços originais. A reconstrução inicia com 2 chaves, conforme o save original.
+- A tela HERÓIS lista os 11 personagens e informa raridade, habilidade, custo, bloqueio, posse e equipado.
+- Compras validam saldo, impedem duplicatas e equipam automaticamente o novo herói; equipar personagem já desbloqueado também é possível.
+- Coleção, carteira de chaves e personagem equipado são persistidos no localStorage junto ao progresso existente.
+- O herói equipado atualiza o nome no lobby e o personagem central animado recebe a cor/variações visuais básicas correspondentes.
+- Testes novos cobrem catálogo, compra, saldo insuficiente, Echo/chaves, duplicata, personagem bloqueado e normalização.
+- Não importamos automaticamente saves de outras versões/domínios para não sobrescrever progresso do jogador.
+- Arquivos alterados: rebuild/js/systems/heroes.js, progress.js, main.js, render/lobby.js, index.html, css/game.css, tests/core.test.js.
+- CI e teste visual em Safari/iPhone ainda precisam ser confirmados. V6/main oficial preservada.
