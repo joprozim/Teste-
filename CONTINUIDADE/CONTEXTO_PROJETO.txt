@@ -742,3 +742,15 @@ ATUALIZAÇÃO 13 — ROTAS JUSTAS E TROCA SUAVE DE PISTAS (2026-11-28)
 - Testes adicionados: rotas sem repetição consecutiva de pista, transições entre rotas, alternância de tipo, suavidade e conclusão do movimento, colisão/coleta durante a transição e segurança dos pickups.
 - Branch de trabalho: v7-mega-update. V6/main oficial preservada.
 - Teste visual real no Safari/iPhone ainda pendente; conferir CI da execução mais recente antes de afirmar aprovação.
+
+
+ATUALIZAÇÃO 14 — MISSÕES DIÁRIAS E CONQUISTAS (2026-11-28)
+- Implementado rebuild/js/systems/missions.js com três missões diárias: percorrer 1.000 m (+80 moedas), coletar 30 moedas (+100 moedas) e finalizar duas corridas (+1 chave).
+- Missões têm progresso persistente por dia local, completam automaticamente e pagam a recompensa uma única vez. Ao mudar o dia local, o conjunto reinicia.
+- Adicionadas três conquistas permanentes: Primeiros passos (primeira corrida, +50 moedas), Colecionador (100 moedas coletadas na carreira, +100 moedas) e Maratonista (5.000 m acumulados, +150 moedas e 1 chave).
+- Progresso de moedas coletadas é separado das moedas recebidas como recompensa para evitar desbloqueios indevidos.
+- Painel MISSÕES agora mostra progresso, recompensas e conquistas bloqueadas/desbloqueadas; cartão do lobby mostra o objetivo diário atual e progresso.
+- Recompensas são creditadas automaticamente ao finalizar a corrida; save legado mantém heróis, moedas, chaves e recorde existentes.
+- Testes adicionados para reset diário local, progresso/recompensas únicas, conquistas, integração com saveRun e presença do painel.
+- V6/main oficial permanece intocada; mudanças somente em v7-mega-update.
+- Teste visual no Safari/iPhone ainda pendente. Verificar CI da revisão final antes de declarar aprovação.
