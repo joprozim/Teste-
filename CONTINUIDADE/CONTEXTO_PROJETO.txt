@@ -1582,3 +1582,13 @@ Implementação inicial realizada em rebuild/prototype-3d/index.html:
 Commits:
 - Implementação da cidade viva e roteiro (seções 43): 550f96e7a3e06479e649691a321245f5f79b9356 e 19d25a64f24990a56c4e25aa7e974812a9522d9f.
 - Ambientes sequenciais: registrar o commit retornado pela atualização desta seção no histórico do GitHub.
+
+
+## 2026-11-28 — Transição gradual cidade/túnel
+- Atualizado `rebuild/prototype-3d/index.html` no branch `v7-mega-update`.
+- Commit do jogo: `2245925695d4d9d8d9e9e99fe349ac69cd917643`.
+- A névoa agora muda progressivamente de cor e alcance entre a cidade e o túnel, usando uma curva suave conforme a distância.
+- Iluminação ambiente e luz direcional também escurecem/clareiam junto com a névoa.
+- Há sobreposição de visibilidade dos grupos durante a passagem: túnel começa a aparecer antes do limite de entrada e cidade volta antes do túnel desaparecer, com a névoa cobrindo o fundo.
+- Segmentos do GLB usam espaçamento ligeiramente menor que o comprimento nominal (8,7) para evitar frestas finas entre peças repetidas; o loop usa o mesmo passo para manter o encaixe.
+- Importante: a alteração foi salva no GitHub, mas ainda não foi validada visualmente em Safari/dispositivo real. O usuário precisa testar para confirmar se o modelo GLB está orientado/alinhado corretamente e se a transição parece natural.
