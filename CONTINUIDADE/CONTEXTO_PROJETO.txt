@@ -765,3 +765,16 @@ ATUALIZAÇÃO 15 — POWER-UPS DE ÍMÃ E MOEDAS EM DOBRO (2026-11-28)
 - Temporizadores só avançam durante a fase de corrida e são limpos ao iniciar uma nova corrida.
 - Testes adicionados para alcance do ímã, multiplicador, ativação/duração, rotação do gerador, reset dos efeitos e indicadores visuais.
 - Branch v7-mega-update; V6/main oficial preservada. Teste visual no Safari/iPhone ainda pendente.
+
+
+ATUALIZAÇÃO 16 — LOJA DE COSMÉTICOS FUNCIONAL (2026-11-28)
+- Auditoria confirmou que o botão LOJA ainda abria apenas um painel provisório; não havia compras ativas.
+- Criado rebuild/js/systems/store.js com catálogo de quatro rastros cosméticos: Ciano gratuito, Aurora (350 moedas), Solar (700 moedas) e Neon (1.100 moedas).
+- Compras validam ID, saldo e duplicidade; item comprado entra no inventário e é equipado automaticamente. Equipamento só aceita itens desbloqueados.
+- Salvamento foi ampliado de forma compatível para preservar ownedCosmetics/equippedTrail sem apagar os campos existentes de heróis, missões, moedas e chaves.
+- Painel LOJA foi conectado ao catálogo e permite comprar/equipar com moedas conquistadas no jogo; sem compras com dinheiro real.
+- Rastro equipado é renderizado no lobby e durante a corrida; cores e partículas variam conforme o item.
+- CSS responsivo e área de conteúdo da loja adicionados.
+- Testes adicionados para catálogo, compra, saldo insuficiente, duplicidade, equipamento bloqueado e integração dos renderizadores.
+- Tudo feito exclusivamente em v7-mega-update. V6/main preservada.
+- Pendente: confirmar CI final e teste visual real no Safari/iPhone. Não declarar validação visual concluída.
