@@ -1052,3 +1052,5 @@ Ajuste adicional da primeira revisão:
 - Commit: b66c8c60c7e49d6c66bf388db7e43795c9cf7385
 - As linhas neon das faixas agora usam segmentos sobrepostos e reciclagem à frente da câmera, evitando que desapareçam depois dos primeiros segundos.
 - Revisão estática: contagem de chaves de abertura/fechamento do script de jogo equilibrada (48/48 antes deste ajuste); sem compilação Unity executada.
+
+- Correção imediata do limite de reciclagem das linhas neon: 8166273ee6007552b301fbb012be4d5dc770011b. As linhas permanecem ativas entre z=-18 e z=-60 e só são reposicionadas ao passar do limite; evitada a remoção prematura.
