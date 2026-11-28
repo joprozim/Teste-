@@ -6,7 +6,7 @@ import{updateGame}from"../js/core/loop.js";
 import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
 import{movePlayer,jumpPlayer,slidePlayer,updatePlayer}from"../js/entities/player.js";
 import{hasCollision}from"../js/systems/collision.js";
-import{updateTrack}from"../js/systems/track.js";
+import{updateTrack,spawnObstacle,OBSTACLE_ROUTES}from"../js/systems/track.js";
 import{projectLane,projectRail}from"../js/render/scene.js";
 test("corrida começa em contagem e entra em execução",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);assert.equal(s.phase,"run");});
 test("distância aumenta depois da contagem",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);const before=s.distance;updateGame(s,.5);assert.ok(s.distance>before);});
@@ -39,3 +39,9 @@ test("elementos com atributo hidden não podem ser reexibidos pelo CSS do lobby"
 
 test("pausar congela a corrida e continuar retoma sem perder progresso",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);updateGame(s,.5);const before=s.distance;assert.equal(pauseRun(s),true);assert.equal(s.phase,"paused");updateGame(s,2);assert.equal(s.distance,before);assert.equal(resumeRun(s),true);updateGame(s,.5);assert.ok(s.distance>before);});
 test("não permite pausar antes da corrida nem retomar quando não está pausada",()=>{const s=createInitialState();assert.equal(pauseRun(s),false);assert.equal(resumeRun(s),false);});
+
+test("rotas de obstáculos não repetem pista em batidas consecutivas",()=>{for(const route of OBSTACLE_ROUTES){assert.equal(route.length,6);for(let i=1;i<route.length;i++)assert.notEqual(route[i].lane,route[i-1].lane);for(const item of route)assert.ok(["jump","slide"].includes(item.type));}for(let i=0;i<3;i++)assert.notEqual(OBSTACLE_ROUTES[i].at(-1).lane,OBSTACLE_ROUTES[(i+1)%3][0].lane);});
+test("gerador cria apenas um obstáculo por batida e alterna as pistas",()=>{const s=createInitialState();const first=spawnObstacle(s);const second=spawnObstacle(s);assert.equal(s.obstacles.length,2);assert.notEqual(first.lane,second.lane);assert.equal(first.z,0);assert.equal(second.z,0);});
+test("troca de pista é gradual e termina exatamente na pista-alvo",()=>{const p={lane:1,lanePosition:1,jump:0,vy:0,slide:0};movePlayer(p,1);assert.equal(p.lane,2);assert.equal(p.lanePosition,1);updatePlayer(p,.02);assert.ok(p.lanePosition>1&&p.lanePosition<2);for(let i=0;i<60;i++)updatePlayer(p,.02);assert.equal(p.lanePosition,2);});
+test("colisão acompanha a posição visual durante a troca de pista",()=>{const s=createInitialState();s.player.lane=2;s.player.lanePosition=1;s.obstacles=[{lane:1,z:530,type:"jump"}];assert.equal(hasCollision(s),true);s.player.lanePosition=1.8;assert.equal(hasCollision(s),false);});
+test("itens coletáveis não são colocados na mesma pista do obstáculo recém-gerado",()=>{const s=createInitialState();s.obstacles=[{lane:1,z:0,type:"jump"}];s.coinSpawnIn=0;s.powerupSpawnIn=0;updateTrack(s,.01);assert.ok(s.coinsOnTrack.every(c=>c.lane!==1));assert.ok(s.powerupsOnTrack.every(p=>p.lane!==1));});
