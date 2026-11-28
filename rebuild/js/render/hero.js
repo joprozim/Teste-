@@ -11,6 +11,7 @@ const PALETTES = {
   nova:{suit:"#dce8f6",accent:"#ffb020",dark:"#304d76",hair:"#d9e5f4",gear:"antenna"},
   echo:{suit:"#c8f8f4",accent:"#9ef0ff",dark:"#28536a",hair:"#d6ffff",gear:"visor"}
 };
+export const HERO_VISUALS=Object.freeze(Object.keys(PALETTES));
 const rounded=(c,x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
 function drawGear(c,gear,a,t){
   c.save();
