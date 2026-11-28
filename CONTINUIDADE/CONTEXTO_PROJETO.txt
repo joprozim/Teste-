@@ -598,3 +598,43 @@ Próximo passo:
 1. Confirmar CI do commit 1884d6d.
 2. Pedir ao usuário para testar a branch e confirmar se o personagem agora permanece centralizado.
 3. Se ainda parecer deslocado, ajustar a largura/posição das pistas usando captura real do dispositivo, sem alterar a lógica de colisão.
+
+
+============================================================
+ATUALIZAÇÃO 7 — SEGUNDA CORREÇÃO: TRILHOS E CENTROS DAS PISTAS (2026-11-28)
+============================================================
+
+Relato do usuário:
+- Após a correção anterior, o alinhamento visual piorou: o personagem ainda saía da pista e a cena parecia mostrar apenas um trilho.
+- O usuário ficou frustrado e perguntou se precisava pagar ou conectar algo para que os testes fossem feitos.
+
+Autocrítica/diagnóstico:
+- A correção anterior validou apenas a simetria numérica dos pontos do jogador; não validou a relação entre esses pontos e a geometria dos trilhos desenhados.
+- O renderer tinha desenhado três linhas isoladas (uma por índice), e não três trilhos completos com dois trilhos por pista.
+- A projeção das pistas e as posições dos trilhos usavam offsets diferentes. Portanto, o teste anterior era insuficiente para garantir o alinhamento visual.
+- Não culpar o usuário: a falha foi na implementação e na cobertura de testes.
+
+Correção atual:
+- Definida uma largura comum da estrada (ROAD_HALF_WIDTH = 0.44) e um espaçamento fixo de centros de pista.
+- projectLane() continua sendo a fonte única dos centros do jogador, obstáculos e colecionáveis.
+- Criada projectRail(lane, side, ...) para posicionar os dois trilhos de cada uma das três pistas simetricamente em torno do mesmo centro.
+- drawTrack() agora desenha seis linhas de trilho (dois por pista), convergindo para o horizonte.
+- Separadores de pista foram reposicionados para ficar entre os centros.
+- Testes novos verificam: três centros dentro da estrada e simétricos; dois trilhos envolvendo o centro de cada pista; alinhamento dos trilhos com o personagem no horizonte.
+
+Commits:
+- 8dcc3a1f3e75e068d0ca107338098356ac725768 — geometria comum e três pares de trilhos.
+- fcba75ce4e122cf3df558d8bcbf8d4bad07acd30 — testes específicos para pares de trilhos e alinhamento.
+
+Validação:
+- GitHub Actions “Rebuild tests” execução 46155010294 foi criada e estava queued quando este registro foi escrito.
+- Não afirmar sucesso até obter conclusion=success.
+- Não houve execução visual automatizada em Safari/iPhone nesta etapa. Os testes de geometria e CI não substituem a conferência do desenho em dispositivo real.
+- Nenhum pagamento, plano ou conexão adicional do usuário é necessário para os commits ou testes automatizados do repositório.
+- Limite atual: não temos acesso direto à tela física do iPhone/Safari do usuário. Captura de tela ou gravação do resultado ajuda a confirmar o aspecto real, mas o usuário não deve ser responsabilizado por falhas de código.
+
+Próximo passo:
+1. Confirmar o resultado do workflow 46155010294.
+2. Verificar deployment/preview da branch depois do CI.
+3. Só então pedir ao usuário para validar se o personagem fica no meio da faixa esquerda/central/direita e se aparecem os três pares de trilhos.
+4. Se persistir diferença, usar captura da tela para ajustar as coordenadas do renderer, sem mexer na lógica de movimento/colisão.
