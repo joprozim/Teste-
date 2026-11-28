@@ -1535,3 +1535,25 @@ Estado a preservar:
 Cuidado:
 - Não afirmar que o Safari foi testado; ainda depende de confirmação do usuário no navegador.
 - Próximas alterações devem preservar o import map e a importação do GLTFLoader, pois remover essa configuração pode impedir o script inteiro de iniciar.
+
+
+============================================================
+43. ROTEIRO DE EVOLUÇÃO VISUAL E PRIMEIRA ETAPA — 2026-11-28
+============================================================
+
+O usuário confirmou e pediu para salvar este roteiro oficial de evolução do Neon Runner Mega, nesta ordem:
+1. Cidade viva (prioridade máxima): prédios variados, lojas, outdoors, placas, postes, semáforos e iluminação; evitar cenário repetitivo.
+2. Estações e trens: estações completas, plataformas, trens estacionados e ambientes diferentes.
+3. Personagens desbloqueáveis: roupas, animações e efeitos especiais.
+4. Lobby profissional: personagem em destaque, botão Jogar, loja e configurações.
+5. Novos equipamentos: hoverboard, jetpack, multiplicador de moedas e outros poderes.
+
+PRIMEIRA ETAPA — CIDADE VIVA:
+- Alterado rebuild/prototype-3d/index.html na branch v7-mega-update.
+- Substituído o conjunto anterior de edifícios repetitivos por blocos urbanos agrupados e variados.
+- Os novos blocos combinam alturas e fachadas diferentes, vitrines/lojas, letreiros, outdoors, postes de iluminação e semáforos cenográficos.
+- Os elementos de cada quarteirão ficam agrupados para que o cenário se mova e recicle sem separar os detalhes da fachada.
+- Mantidos o túnel GLB, o import map do Three.js, o GLTFLoader, os controles, os obstáculos e os sistemas de moedas/poderes.
+- Esta é uma primeira evolução visual; ainda é necessário o usuário conferir no Safari/iPhone se o visual ficou bom e se a performance continua aceitável.
+- Não foi realizado teste visual real de navegador nesta etapa. Não afirmar que foi testado.
+- Próxima etapa: receber o feedback do usuário sobre a cidade e, após aprovação, evoluir para estações e trens, sem mexer na main/V6.
