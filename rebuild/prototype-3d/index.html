@@ -23,7 +23,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById("renderCanvas"), engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true},false);
-const $=id=>document.getElementById(id);let scene,camera,runner,runnerParts={},lane=1,targetLane=1,run=false,dead=false,score=0,coins=0,speed=19,worldZ=0,jumpV=0,jumping=false,sliding=0,spawnTimer=1.1,coinTimer=.5,obstacles=[],pickups=[],last=0;
+const $=id=>document.getElementById(id);let scene,camera,runner,runnerParts={},sleepers=[],cityMeshes=[],lane=1,targetLane=1,run=false,dead=false,score=0,coins=0,speed=19,worldZ=0,jumpV=0,jumping=false,sliding=0,spawnTimer=1.1,coinTimer=.5,obstacles=[],pickups=[],last=0;
 const mat=(name,color,emissive=null)=>{let m=new BABYLON.StandardMaterial(name,scene);m.diffuseColor=BABYLON.Color3.FromHexString(color);if(emissive)m.emissiveColor=BABYLON.Color3.FromHexString(emissive);return m};
 function box(name,w,h,d,x,y,z,m){let o=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);o.position.set(x,y,z);o.material=m;return o}
 function sphere(name,diam,x,y,z,m){let o=BABYLON.MeshBuilder.CreateSphere(name,{diameter:diam,segments:10},scene);o.position.set(x,y,z);o.material=m;return o}
@@ -33,10 +33,10 @@ camera=new BABYLON.FreeCamera("followCamera",new BABYLON.Vector3(0,5.1,-10.8),sc
 let hemi=new BABYLON.HemisphericLight("sky",new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.85;let sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.35,-1,.4),scene);sun.position.set(12,25,-8);sun.intensity=1.05;
 const rail=mat("rail","#8799a7"), sleeper=mat("sleeper","#5b4538"), asphalt=mat("ground","#344c54"), steel=mat("steel","#405a70"), dark=mat("trainGlass","#102b42","#0b263b"), yellow=mat("yellow","#ffc844","#8b5d0c"), white=mat("white","#eaf8ff"), cyan=mat("cyan","#31eaff","#1ac9f5"), red=mat("red","#ec5b5b"), green=mat("green","#3f9c77"), buildingM=["#526b7a","#7d7881","#b17e68","#526b68","#697b92"].map((c,i)=>mat("building"+i,c)), windowM=mat("windows","#b6e9ef","#478c9d"), coinM=mat("coin","#ffd34e","#ffad16");
 box("ground",100,1,260,0,-.62,75,asphalt);
-for(let l=0;l<3;l++){let x=(l-1)*3.15;for(let s of [-.82,.82]){let r=box("rail",.14,.18,260,x+s,-.12,75,rail);r.position.x=x+s}for(let i=0;i<42;i++)box("sleeper",2.05,.12,2.0,x,-.25,i*6-5,sleeper)}
+for(let l=0;l<3;l++){let x=(l-1)*3.15;for(let s of [-.82,.82]){let r=box("rail",.14,.18,260,x+s,-.12,75,rail);r.position.x=x+s}for(let i=0;i<42;i++){let sl=box("sleeper",2.05,.12,2.0,x,-.25,i*6-5,sleeper);sleepers.push(sl)}}
 // lane separators, gravel shoulder and city blocks
 for(let x of [-4.8,4.8])box("trackEdge",.34,.24,260,x,-.36,75,steel);
-for(let side of [-1,1]){for(let i=0;i<26;i++){let z=i*10+5,dist=side*(7.5+(i%3)*1.2),w=3.5+(i%4)*.7,h=5+(i%5)*2;let b=box("cityBlock",w,h,5,dist,h/2-.4,z,buildingM[i%buildingM.length]);b.rotation.y=side*.03;for(let row=0;row<3;row++)for(let col=0;col<2;col++)box("window",.48,.55,.05,dist+(col?1:-1),.8+row*1.35,z-2.54,windowM);if(i%3===0){let pole=box("lampPole",.12,5,.12,side*6.2,2,z,steel);box("lampGlow",.8,.18,.5,side*6.2,4.5,z,cyan)}}}
+for(let side of [-1,1]){for(let i=0;i<26;i++){let z=i*10+5,dist=side*(7.5+(i%3)*1.2),w=3.5+(i%4)*.7,h=5+(i%5)*2;let b=box("cityBlock",w,h,5,dist,h/2-.4,z,buildingM[i%buildingM.length]);b.rotation.y=side*.03;cityMeshes.push(b);for(let row=0;row<3;row++)for(let col=0;col<2;col++)cityMeshes.push(box("window",.48,.55,.05,dist+(col?1:-1),.8+row*1.35,z-2.54,windowM));if(i%3===0){let pole=box("lampPole",.12,5,.12,side*6.2,2,z,steel);let glow=box("lampGlow",.8,.18,.5,side*6.2,4.5,z,cyan);cityMeshes.push(pole,glow)}}}
 runner=new BABYLON.TransformNode("runner",scene);runner.position.set(0,0,-2.2);
 let body= BABYLON.MeshBuilder.CreateCapsule("runnerBody",{height:1.45,radius:.34,tessellation:8},scene);body.parent=runner;body.position.y=1.05;body.material=cyan;
 let head=sphere("runnerHead",.58,0,1.95,0,white);head.parent=runner;head.position.set(0,1.95,0);
@@ -45,14 +45,14 @@ for(let side of [-1,1]){let arm=box("arm",.22,.85,.25,side*.46,1.05,0,cyan);arm.
 return scene;
 }
 function makeTrain(l,z){let root=new BABYLON.TransformNode("trainRoot",scene);root.position.set((l-1)*3.15,0,z);let redMat=mat("trainBody"+Math.random(),"#d34f4f"),glass=mat("trainWindow"+Math.random(),"#17364d","#102a3b");box("trainBody",2.55,3.25,8,0,1.65,0,redMat).parent=root;box("trainNose",2.45,.85,1.1,0,.58,3.95,redMat).parent=root;box("frontGlass",1.8,.92,.08,0,2.35,4.04,glass).parent=root;box("stripe",2.56,.24,.12,0,1.05,4.03,yellow).parent=root;for(let x of [-.8,.8]){sphere("headlight",.28,x,.55,4.08,white).parent=root;let lamp=box("sideWindow",.55,.8,.08,x,2.1,-3.95,glass);lamp.parent=root}for(let x of [-.85,.85])for(let z2 of [-2.5,2.5]){let wheel=sphere("wheel",.55,x,-.05,z2,steel);wheel.scaling.set(1,.55,1);wheel.parent=root}return root}
-function spawnObstacle(){let l=Math.floor(Math.random()*3);let z=54+Math.random()*10;let train=makeTrain(l,z);obstacles.push({mesh:train,lane:l,z})}
+function spawnObstacle(){let l=Math.floor(Math.random()*3);let z=54+Math.random()*10;if(Math.random()<.28){let barrier=box("slideBarrier",2.45,1.05,1.1,(l-1)*3.15,.58,z,yellow);obstacles.push({mesh:barrier,lane:l,z,kind:"barrier"})}else{let train=makeTrain(l,z);obstacles.push({mesh:train,lane:l,z,kind:"train"})}}
 function spawnCoins(){let l=Math.floor(Math.random()*3),base=40;for(let i=0;i<6;i++){let c=sphere("coin",.55,(l-1)*3.15,1.15,base+i*2,coinM);c.rotation.x=Math.PI/2;pickups.push({mesh:c,z:base+i*2,lane:l})}}
 function setLane(n){if(!run||dead)return;targetLane=Math.max(0,Math.min(2,targetLane+n))}
 function jump(){if(run&&!dead&&!jumping&&sliding<=0){jumping=true;jumpV=8.2}}
 function slide(){if(run&&!dead&&!jumping)sliding=.75}
 function reset(){for(let o of obstacles)o.mesh.dispose();for(let c of pickups)c.mesh.dispose();obstacles=[];pickups=[];lane=1;targetLane=1;score=0;coins=0;speed=19;worldZ=0;jumpV=0;jumping=false;sliding=0;spawnTimer=1.2;coinTimer=.7;dead=false;run=true;runner.position.set(0,0,-2.2);runner.scaling.y=1;$("distance").textContent="0";$("coins").textContent="0";$("status").textContent="CORRENDO";$("cover").style.display="none";$("result").style.display="none";last=performance.now()}
 function endRun(){if(dead)return;dead=true;run=false;$("finalDistance").textContent=Math.floor(score);$("finalCoins").textContent=coins;$("result").style.display="grid";$("status").textContent="FIM"}
-function update(dt,t){if(!run)return;score+=speed*dt*.55;worldZ+=speed*dt;speed=Math.min(29,19+score/900);
+function update(dt,t){if(!run)return;for(let sl of sleepers){sl.position.z-=speed*dt;if(sl.position.z< -12)sl.position.z+=252}for(let m of cityMeshes){m.position.z-=speed*dt;if(m.position.z< -18)m.position.z+=260}score+=speed*dt*.55;worldZ+=speed*dt;speed=Math.min(29,19+score/900);
 runner.position.x=BABYLON.Scalar.Lerp(runner.position.x,(targetLane-1)*3.15,Math.min(1,dt*11));runner.position.y+=jumpV*dt;if(jumping){jumpV-=19*dt;if(runner.position.y<=0){runner.position.y=0;jumping=false;jumpV=0}}
 if(sliding>0){sliding-=dt;runner.scaling.y=.52}else runner.scaling.y=BABYLON.Scalar.Lerp(runner.scaling.y,1,dt*12);
 runner.rotation.z=(runner.position.x-(targetLane-1)*3.15)*-.045;
@@ -60,7 +60,7 @@ let swing=Math.sin(t*.012)*.45;if(!jumping&&sliding<=0){runnerParts.legL.rotatio
 camera.position.x=BABYLON.Scalar.Lerp(camera.position.x,runner.position.x*.28,dt*2);camera.setTarget(new BABYLON.Vector3(runner.position.x*.22,1.25,8));
 spawnTimer-=dt;if(spawnTimer<=0){spawnObstacle();spawnTimer=Math.max(.95,1.55-score/2800)+Math.random()*.5}
 coinTimer-=dt;if(coinTimer<=0){spawnCoins();coinTimer=2.6+Math.random()}
-for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.z-=speed*dt;o.mesh.position.z=o.z;if(o.z< -9){o.mesh.dispose();obstacles.splice(i,1);continue}if(Math.abs(o.z-(-2.2))<2.0&&Math.abs(runner.position.x-(o.lane-1)*3.15)<1.3){endRun();break}}
+for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.z-=speed*dt;o.mesh.position.z=o.z;if(o.z< -9){o.mesh.dispose();obstacles.splice(i,1);continue}if(Math.abs(o.z-(-2.2))<2.0&&Math.abs(runner.position.x-(o.lane-1)*3.15)<1.3&&((o.kind==="train"&&!jumping)||(o.kind==="barrier"&&sliding<=0))){endRun();break}}
 for(let i=pickups.length-1;i>=0;i--){let c=pickups[i];c.z-=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*2.5;if(c.z< -7){c.mesh.dispose();pickups.splice(i,1);continue}if(Math.abs(c.z-(-2.2))<1.5&&Math.abs(runner.position.x-(c.lane-1)*3.15)<1.35){coins++;$("coins").textContent=coins;c.mesh.dispose();pickups.splice(i,1)}}
 $("distance").textContent=Math.floor(score)}
 createScene();engine.runRenderLoop(()=>{let now=performance.now(),dt=Math.min(.04,(now-last)/1000||0);last=now;if(scene){update(dt,now);scene.render()}});
