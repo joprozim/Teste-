@@ -6,7 +6,7 @@ import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
 import{movePlayer,jumpPlayer,slidePlayer,updatePlayer}from"../js/entities/player.js";
 import{hasCollision}from"../js/systems/collision.js";
 import{updateTrack}from"../js/systems/track.js";
-import{projectLane}from"../js/render/scene.js";
+import{projectLane,projectRail}from"../js/render/scene.js";
 test("corrida começa em contagem e entra em execução",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);assert.equal(s.phase,"run");});
 test("distância aumenta depois da contagem",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);const before=s.distance;updateGame(s,.5);assert.ok(s.distance>before);});
 test("jogador muda de pista sem sair dos limites",()=>{const p={lane:1,jump:0,vy:0,slide:0};movePlayer(p,-1);movePlayer(p,-1);assert.equal(p.lane,0);movePlayer(p,1);movePlayer(p,1);movePlayer(p,1);assert.equal(p.lane,2);});
@@ -19,4 +19,6 @@ test("coleta power-up de escudo na pista correta",()=>{const s=createInitialStat
 test("fim de jogo calcula pontuação",()=>{const s=createInitialState();s.distance=123;s.coins=4;finishRun(s);assert.equal(s.phase,"over");assert.equal(s.score,163);});
 test("nível e velocidade sobem conforme a distância",()=>{const s=createInitialState();s.distance=499;updateTrack(s,.1);assert.equal(s.level,2);assert.ok(s.speed>260);assert.ok(s.speed<=520);});
 
-test("projeção mantém jogador e objetos no centro das três pistas",()=>{const left=projectLane(0,720,400,800).x;const center=projectLane(1,720,400,800).x;const right=projectLane(2,720,400,800).x;assert.ok(left>0&&left<140);assert.equal(center,200);assert.ok(right>260&&right<400);assert.ok(Math.abs((center-left)-(right-center))<0.001);});
+test("os três centros das pistas ficam dentro da estrada e simétricos",()=>{const left=projectLane(0,720,400,800).x;const center=projectLane(1,720,400,800).x;const right=projectLane(2,720,400,800).x;assert.ok(left>40&&left<140);assert.equal(center,200);assert.ok(right>260&&right<360);assert.ok(Math.abs((center-left)-(right-center))<0.001);});
+test("cada pista tem dois trilhos centrados no personagem",()=>{for(let lane=0;lane<3;lane++){const center=projectLane(lane,720,400,800).x;const railA=projectRail(lane,-1,720,400,800).x;const railB=projectRail(lane,1,720,400,800).x;assert.ok(railA<center&&center<railB);assert.ok(Math.abs((center-railA)-(railB-center))<0.001);}const left=projectLane(0,720,400,800).x;const mid=projectLane(1,720,400,800).x;const right=projectLane(2,720,400,800).x;assert.ok(left<mid&&mid<right);});
+test("trilhos e jogador convergem para a mesma posição no horizonte",()=>{for(let lane=0;lane<3;lane++){const runner=projectLane(lane,0,390,844);const a=projectRail(lane,-1,0,390,844);const b=projectRail(lane,1,0,390,844);assert.ok(Math.abs(runner.x-(a.x+b.x)/2)<0.001);}});
