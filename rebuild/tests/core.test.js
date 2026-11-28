@@ -98,3 +98,15 @@ test("protótipo 3D possui obstáculos de trem e barreira",()=>{
   assert.match(prototype3dSource,/function makeTrain\(/);
   assert.match(prototype3dSource,/function makeBarrier\(/);
 });
+
+test("protótipo 3D oferece power-ups de ímã e escudo",()=>{
+  assert.match(prototype3dSource,/function makePowerup\(/);
+  assert.match(prototype3dSource,/magnet-status/);
+  assert.match(prototype3dSource,/shield-status/);
+  assert.match(prototype3dSource,/Escudo ativado/);
+});
+test("ímã coleta moedas próximas e escudo absorve uma colisão",()=>{
+  assert.match(prototype3dSource,/magnetT>0/);
+  assert.match(prototype3dSource,/if\(shieldActive\)/);
+  assert.match(prototype3dSource,/shieldActive=false/);
+});
