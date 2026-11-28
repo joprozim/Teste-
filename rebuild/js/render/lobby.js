@@ -1,3 +1,4 @@
+import{drawHeroSprite}from"./hero.js";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function grad(c,x1,y1,x2,y2,stops){const g=c.createLinearGradient(x1,y1,x2,y2);for(const [p,col] of stops)g.addColorStop(p,col);return g;}
 function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -25,24 +26,11 @@ function drawPlatform(c,w,h,t){
  for(let i=0;i<24;i++){const x=(i*w/24+(t*.04)% (w/24))%w;c.fillStyle="#83dfff55";c.fillRect(x,h*.73,2,h*.22);}
  c.fillStyle="#111c32";c.fillRect(0,h*.94,w,h*.06);
 }
-function drawHero(c,x,y,s,t,hero={id:"rex",color:"#4aa3ff"}){
- c.save();c.translate(x,y);const bob=Math.sin(t*.0024)*s*.035;c.translate(0,bob);
- c.fillStyle="#0007";c.beginPath();c.ellipse(0,0,s*.42,s*.09,0,0,Math.PI*2);c.fill();
- // shadowed silhouette, sneakers, legs
- c.strokeStyle="#17233e";c.lineWidth=s*.13;c.lineCap="round";c.beginPath();c.moveTo(-s*.12,-s*.43);c.lineTo(-s*.18,-s*.08);c.moveTo(s*.12,-s*.43);c.lineTo(s*.18,-s*.08);c.stroke();
- rr(c,-s*.34,-s*.11,s*.3,s*.12,5,"#f5f5e8");rr(c,s*.06,-s*.11,s*.3,s*.12,5,"#f5f5e8");
- rr(c,-s*.28,-s*.91,s*.56,s*.52,12,hero.color||"#4aa3ff","#ffdf9a");rr(c,-s*.23,-s*.86,s*.46,s*.35,8,hero.id==="mec"?"#b7c3d0":hero.id==="ninja"?"#24283b":hero.id==="nova"?"#ffe18a":"#4ed4dc");
- c.strokeStyle="#e7b28c";c.lineWidth=s*.095;c.beginPath();c.moveTo(-s*.25,-s*.78);c.lineTo(-s*.4,-s*.43);c.moveTo(s*.25,-s*.78);c.lineTo(s*.4,-s*.43);c.stroke();
- c.fillStyle="#dca47d";c.beginPath();c.arc(0,-s*1.08,s*.19,0,Math.PI*2);c.fill();
- c.fillStyle="#382a36";c.beginPath();c.arc(0,-s*1.13,s*.2,Math.PI,Math.PI*2);c.fill();
- rr(c,-s*.22,-s*1.3,s*.44,s*.13,6,hero.id==="ninja"?"#25283b":hero.color||"#4aa3ff","#ffd1a2");c.fillStyle=hero.id==="pixel"?"#00f5ff":hero.id==="blaze"?"#ff9a28":"#ffd05b";c.fillRect(-s*.06,-s*.88,s*.12,s*.3);
- c.restore();
-}
 export function drawLobbyScene(canvas,ctx,time,hero={id:"rex",color:"#4aa3ff"}){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  ctx.clearRect(0,0,w,h);drawCity(ctx,w,h,time);drawTrain(ctx,w,h,time);drawPlatform(ctx,w,h,time);
  // station lamps and animated light streaks
  for(let i=0;i<6;i++){const x=(i*w/5+(time*.012)%w)%w;ctx.fillStyle="#7cecff";ctx.shadowColor="#42dfff";ctx.shadowBlur=16;ctx.fillRect(x,h*.31,3,h*.34);ctx.shadowBlur=0;}
- const scale=Math.min(w*.34,h*.48,230);drawHero(ctx,w*.5,h*.88,scale,time,hero);
+ const scale=Math.min(w*.34,h*.48,230);drawHeroSprite(ctx,w*.5,h*.88,scale/100,hero,time,{},false,"lobby");
  const haze=ctx.createLinearGradient(0,h*.45,0,h);haze.addColorStop(0,"#07132900");haze.addColorStop(1,"#07132999");ctx.fillStyle=haze;ctx.fillRect(0,h*.4,w,h*.6);
 }
