@@ -2,7 +2,7 @@ export function createInitialState(){
   return {
     phase:"menu", distance:0, coins:0, speed:260, baseSpeed:260, elapsed:0, countdown:3,
     level:1, player:{lane:1,lanePosition:1,jump:0,vy:0,slide:0}, obstacles:[], coinsOnTrack:[],
-    powerupsOnTrack:[], shield:false, magnetTime:0, doubleCoinsTime:0, powerupIndex:0,
+    powerupsOnTrack:[], shield:false, magnetTime:0, doubleCoinsTime:0, boardTime:0, powerupIndex:0,
     spawnIn:0, coinSpawnIn:1.1, powerupSpawnIn:8, trackOffset:0, lastFrame:0,
     score:0, runCoins:0, routeIndex:0, routeStep:0, lastObstacleLane:1
   };
