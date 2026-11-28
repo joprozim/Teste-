@@ -559,3 +559,42 @@ Resultado posterior da validação da Atualização 5:
 - GitHub Actions “Rebuild tests”, execução 46154022479, concluiu com sucesso (conclusion: success) no commit bd52201edec7586036cb945bb8647c4a70ffcbd6.
 - Isso confirma que os testes automatizados existentes passaram; não substitui teste visual em navegador.
 - A publicação automática do GitHub Pages associada à branch ainda estava com status: completed (conclusão: cancelled) quando consultada.
+
+
+============================================================
+ATUALIZAÇÃO 6 — CORREÇÃO DO ALINHAMENTO DAS TRÊS PISTAS (2026-11-28)
+============================================================
+
+Relato do usuário:
+- Ao mudar do trilho central para a esquerda/direita, o personagem aparecia deslocado demais para o lado, fora do centro visual da pista.
+- O usuário pediu pesquisa e correção do bug.
+
+Diagnóstico:
+- O estado do jogador usa índices discretos 0, 1 e 2 (esquerda, centro, direita).
+- A renderização anterior convertia esses índices para -1, 0 e 1 e aplicava diretamente quase toda a meia-largura da estrada.
+- Isso colocava o personagem e itens muito perto das bordas, em vez dos centros das três pistas.
+- Referências consultadas: exemplos de runner com três centros discretos e projeção de perspectiva; ver pesquisa sobre lane centers e câmera/projeção.
+
+Correção implementada:
+- Criada função exportada projectLane(lane, depth, width, height), que mapeia os índices 0/1/2 para offsets -2/3, 0, +2/3 da meia-largura projetada.
+- Personagem, obstáculos, moedas e power-ups agora usam a mesma função de projeção por pista.
+- A separação visual entre as pistas permanece alinhada aos centros corrigidos.
+- Adicionado teste automatizado para verificar os três centros, simetria e posição dentro da largura da pista.
+
+Commits:
+- 2b5a52029303cead6ba4d2eb24f610fe6192ac54 — correção de alinhamento no renderer.
+- 1884d6db33c4d31eb3ca2c6fbde8e40359f8d486 — teste da projeção das pistas.
+
+Arquivos:
+- rebuild/js/render/scene.js
+- rebuild/tests/core.test.js
+
+Validação:
+- O workflow de testes foi disparado pelo commit de teste; verificar o resultado final antes de afirmar aprovação.
+- Ainda falta validar visualmente em Safari/iPhone, especialmente o alinhamento do sprite com a largura real dos trilhos e a transição entre pistas.
+- A branch main e V6 oficial permanecem intocadas.
+
+Próximo passo:
+1. Confirmar CI do commit 1884d6d.
+2. Pedir ao usuário para testar a branch e confirmar se o personagem agora permanece centralizado.
+3. Se ainda parecer deslocado, ajustar a largura/posição das pistas usando captura real do dispositivo, sem alterar a lógica de colisão.
