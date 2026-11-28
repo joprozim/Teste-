@@ -754,3 +754,14 @@ ATUALIZAÇÃO 14 — MISSÕES DIÁRIAS E CONQUISTAS (2026-11-28)
 - Testes adicionados para reset diário local, progresso/recompensas únicas, conquistas, integração com saveRun e presença do painel.
 - V6/main oficial permanece intocada; mudanças somente em v7-mega-update.
 - Teste visual no Safari/iPhone ainda pendente. Verificar CI da revisão final antes de declarar aprovação.
+
+
+ATUALIZAÇÃO 15 — POWER-UPS DE ÍMÃ E MOEDAS EM DOBRO (2026-11-28)
+- Ampliado o sistema de power-ups: além do escudo de colisão, agora existem ímã de moedas e multiplicador 2x de moedas.
+- Ímã dura 8 segundos e coleta moedas em qualquer pista dentro da janela de aproximação, sem coletar itens muito distantes.
+- Moedas em dobro dura 8 segundos e duplica moedas da corrida; a carteira e as missões recebem o total efetivamente coletado.
+- Gerador alterna de forma previsível entre escudo, ímã e 2x, mantendo a cadência de surgimento existente.
+- HUD mostra efeitos ativos e segundos restantes; os itens no cenário têm símbolos e cores distintos (S, M e 2×).
+- Temporizadores só avançam durante a fase de corrida e são limpos ao iniciar uma nova corrida.
+- Testes adicionados para alcance do ímã, multiplicador, ativação/duração, rotação do gerador, reset dos efeitos e indicadores visuais.
+- Branch v7-mega-update; V6/main oficial preservada. Teste visual no Safari/iPhone ainda pendente.
