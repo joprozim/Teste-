@@ -949,3 +949,31 @@ Correção:
 - Conferido que os campos atribuídos agora correspondem aos campos usados em update().
 - Ainda falta validar no navegador real/dispositivo do usuário; não afirmar que foi testado visualmente.
 - Próximo passo: conferir execução publicada no GitHub Pages e pedir ao usuário que recarregue a página sem cache/teste novamente. Se ainda congelar, recolher o erro do console e continuar a depuração.
+
+
+============================================================
+23. INVESTIGAÇÃO DA CORRIDA CURTA E ABERTURA MAIS JUSTA — 2026-11-28
+============================================================
+
+Novo feedback:
+- Usuário relatou que o personagem ainda corre por pouco tempo e para; pediu uma correção completa para não precisar enviar várias mensagens de depuração.
+
+Revisão adicional:
+- Reauditadas todas as referências runnerParts no protótipo.
+- Confirmado que body, head, braços e pernas agora são atribuídos (as pernas/braços são guardados por chave dinâmica no loop lateral; não estavam faltando).
+- A hipótese mais provável para a parada após poucos segundos é o primeiro trem aleatório surgir na pista central, onde o personagem inicia, encerrando a corrida sem dar tempo razoável para reagir. A tela de resultado pode ter sido interpretada como jogo congelado.
+
+Correção de gameplay:
+- Commit: 836174286503220f0794765ba102030c1ea48e6e
+- Primeiro obstáculo agora é colocado numa das pistas laterais (nunca na pista central inicial).
+- Primeiro obstáculo aparece mais distante, entre z=105 e z=117.
+- Intervalo inicial e intervalo mínimo entre obstáculos ampliados.
+- A variável firstObstacle é reiniciada em cada nova corrida.
+- Mantidos os ajustes de referências do corpo/cabeça do commit 3abdda8b7af166756cb80e1a61c0a984f927def9.
+
+Validação:
+- JavaScript embutido extraído e passou verificação de sintaxe.
+- Conferidas atribuições de body, head, braços, pernas e lógica de abertura segura.
+- Não houve teste real de navegador nesta sessão.
+- Não afirmar que o jogo foi testado no dispositivo do usuário.
+- O próximo passo é verificar o deploy do commit 8361742 no GitHub Pages; depois orientar o usuário a abrir a URL atualizada e testar uma corrida, sem pedir que ele envie logs agora.
