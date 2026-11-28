@@ -3,7 +3,8 @@ import assert from"node:assert/strict";
 import{readFileSync}from"node:fs";
 import{createInitialState,startRun,finishRun,pauseRun,resumeRun}from"../js/core/state.js";
 import{updateGame}from"../js/core/loop.js";
-import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
+import{collectCoins,collectPowerups,updatePowerupTimers}from"../js/systems/collectibles.js";
+import{POWERUP_TYPES_LIST}from"../js/systems/track.js";
 import{movePlayer,jumpPlayer,slidePlayer,updatePlayer}from"../js/entities/player.js";
 import{hasCollision}from"../js/systems/collision.js";
 import{updateTrack,spawnObstacle,OBSTACLE_ROUTES}from"../js/systems/track.js";
@@ -56,3 +57,11 @@ test("missões acumulam distância, moedas e corridas e pagam recompensa uma ún
 test("conquistas são desbloqueadas uma vez e concedem suas recompensas",()=>{const p={totalRuns:1,totalCoinsCollected:100,totalDistance:5000,totalCoins:0,keys:0};const a=applyAchievements(p);assert.deepEqual(a.unlocked,ACHIEVEMENTS.map(x=>x.id));assert.equal(a.progress.totalCoins,300);assert.equal(a.progress.keys,1);const b=applyAchievements(a.progress);assert.deepEqual(b.unlocked,[]);assert.equal(b.progress.totalCoins,300);});
 test("salvar corrida integra progresso diário, moedas coletadas e conquista inicial",()=>{const date=new Date(2026,10,28,12);const p=ensureMissionState({bestScore:0,totalCoins:0,totalRuns:0,totalDistance:0,totalCoinsCollected:0,keys:2,ownedHeroes:["rex"],equippedHero:"rex"},date);const next=saveRun(p,{score:1200,distance:1200,runCoins:30},date);assert.equal(next.totalRuns,1);assert.equal(next.totalDistance,1200);assert.equal(next.totalCoinsCollected,30);assert.ok(next.unlockedAchievements.includes("first_run"));assert.equal(next.totalCoins,80+100+50+30);});
 test("painel de missões existe no HTML e tem estilo dedicado",()=>{const html=readFileSync(new URL("../index.html",import.meta.url),"utf8"),css=readFileSync(new URL("../css/game.css",import.meta.url),"utf8");assert.match(html,/id="missions-content"/);assert.match(css,/#missions-content\s*\{/);});
+
+test("ímã coleta moedas em qualquer pista dentro do alcance e respeita o limite de profundidade",()=>{const s=createInitialState();s.magnetTime=5;s.coinsOnTrack=[{lane:0,z:400},{lane:2,z:550},{lane:1,z:250}];collectCoins(s);assert.equal(s.runCoins,2);assert.deepEqual(s.coinsOnTrack,[{lane:1,z:250}]);});
+test("dobro de moedas duplica moedas da corrida e recompensa salva",()=>{const s=createInitialState();s.doubleCoinsTime=5;s.coinsOnTrack=[{lane:1,z:530},{lane:0,z:530}];collectCoins(s);assert.equal(s.coins,2);assert.equal(s.runCoins,2);assert.deepEqual(s.coinsOnTrack,[{lane:0,z:530}]);});
+test("power-ups de ímã e moedas 2x ativam por oito segundos",()=>{const s=createInitialState();s.powerupsOnTrack=[{lane:1,z:530,type:"magnet"},{lane:1,z:530,type:"double"}];collectPowerups(s);assert.equal(s.magnetTime,8);assert.equal(s.doubleCoinsTime,8);assert.equal(s.powerupsOnTrack.length,0);});
+test("temporizadores de power-up diminuem apenas durante o jogo e nunca ficam negativos",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);s.magnetTime=3;s.doubleCoinsTime=.2;updatePowerupTimers(s,.5);assert.equal(s.magnetTime,2.5);assert.equal(s.doubleCoinsTime,0);});
+test("gerador alterna escudo, ímã e moedas em dobro",()=>{const s=createInitialState();s.spawnIn=999;for(let i=0;i<3;i++){s.powerupSpawnIn=0;updateTrack(s,.01);}assert.deepEqual(s.powerupsOnTrack.map(p=>p.type),POWERUP_TYPES_LIST);});
+test("nova corrida limpa todos os efeitos temporários",()=>{const s=createInitialState();s.shield=true;s.magnetTime=4;s.doubleCoinsTime=6;s.powerupIndex=2;startRun(s);assert.equal(s.shield,false);assert.equal(s.magnetTime,0);assert.equal(s.doubleCoinsTime,0);assert.equal(s.powerupIndex,0);});
+test("HUD e renderização identificam os três power-ups",()=>{const main=readFileSync(new URL("../js/main.js",import.meta.url),"utf8"),scene=readFileSync(new URL("../js/render/scene.js",import.meta.url),"utf8");assert.match(main,/MOEDAS 2X/);assert.match(main,/ÍMÃ/);assert.match(scene,/label:"M"/);assert.match(scene,/label:"2×"/);});
