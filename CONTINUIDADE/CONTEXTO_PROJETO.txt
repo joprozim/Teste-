@@ -1160,3 +1160,29 @@ Validação:
 - JavaScript do módulo extraído e passou por verificação de sintaxe com Function constructor.
 - Não houve execução visual em navegador/Safari; ainda é necessário o usuário testar.
 - Não declarar que a sensação de colisão está definitivamente corrigida até o teste real.
+
+
+============================================================
+30. SEGUNDO AJUSTE DA HITBOX — 2026-11-28
+============================================================
+
+Feedback:
+- Usuário continuou percebendo colisão excessiva mesmo quando parecia estar no canto da faixa e o trem em outra posição.
+
+Revisão do ajuste anterior:
+- A primeira correção já usava sobreposição horizontal pela posição real, mas somava meia largura de 0.30 do personagem com meia largura de 0.825 do trem (limite de colisão 1.125 unidades).
+- Para tornar a colisão menos permissiva, o limite horizontal foi reduzido.
+
+Alteração:
+- rebuild/prototype-3d/index.html:
+  - Meia largura horizontal do personagem: 0.30 -> 0.18.
+  - Meia largura de colisão do trem: 0.825 -> 0.62.
+  - Meia largura de colisão da barreira: 0.75 -> 0.58.
+  - Meia profundidade do personagem: 0.28 -> 0.24.
+- O teste continua usando a posição real runner.position.x e a distância real do obstáculo.
+- A geometria visual dos trens e do personagem não foi alterada; somente a área lógica de colisão foi reduzida.
+
+Validação:
+- JavaScript do módulo passou na verificação sintática.
+- Não houve teste visual no Safari/iPhone. O usuário precisa verificar se a colisão ficou mais justa.
+- Se o trem parecer desaparecer, confirmar se ele desaparece ao passar pelo personagem ou se some antes, pois isso é um sintoma diferente da colisão e pode envolver a reciclagem/remoção dos obstáculos.
