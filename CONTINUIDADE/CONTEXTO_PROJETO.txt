@@ -1287,3 +1287,40 @@ Validação:
 - Inspeção estática confirma que o Z inicial é aplicado apenas ao grupo, não duplicado nos meshes filhos.
 - Ainda precisa de teste visual no Safari/iPhone; não declarar teste em navegador concluído.
 - Commit do código: aa70d87662ff62cfbebfd66b017e40002544d85a
+
+============================================================
+35. VITÓRIA: TESTES CORRIGIDOS APÓS REMOVER REFERÊNCIAS OBSOLETAS AO UNITY — 2026-11-28
+============================================================
+
+Relato do usuário:
+- A execução dos testes falhava com 56 testes aprovados e 1 falha.
+- O log apontava para uma tentativa de abrir:
+  rebuild/prototype-3d/UnityProject/Assets/Scripts/NeonRunnerGame.cs
+- O erro ocorria no carregamento de tests/core.test.js, antes mesmo de executar os testes individuais restantes.
+
+Causa confirmada:
+- rebuild/tests/core.test.js ainda continha três testes herdados da antiga versão Unity.
+- Esses testes tentavam ler NeonRunnerGame.cs e NeonRunnerProjectSetup.cs.
+- Os dois caminhos não existem mais na branch atual; o jogo ativo é o protótipo web em rebuild/prototype-3d/index.html (Three.js).
+- Portanto, a falha não era um bug do jogo: era uma suíte de testes desatualizada, presa à implementação antiga.
+
+Correção aplicada:
+- Removido o bloco de três testes que dependia dos arquivos antigos do Unity.
+- Adicionados testes que verificam o protótipo web ativo:
+  - existência do canvas;
+  - loop de jogo com requestAnimationFrame;
+  - controles por toque e teclado;
+  - funções de criação de trem e barreira.
+- O código do jogo não foi alterado nesta correção.
+
+Validação / estado:
+- O usuário informou que a execução funcionou após a correção e comemorou a resolução.
+- Commit da correção dos testes: 6a31d804d469679bf9193c9d4efd4716d94eaea2
+- Branch: v7-mega-update
+- Arquivo alterado: rebuild/tests/core.test.js
+- Esta correção removeu dependências de arquivos Unity inexistentes e alinhou os testes à versão web atual.
+- Não afirmar que o jogo foi visualmente testado em Safari/iPhone; esta mudança foi na suíte automatizada.
+
+Observação para a próxima continuação:
+- Preservar o protótipo web atual e não reintroduzir testes que dependam da pasta UnityProject removida.
+- Se surgir nova falha no CI, ler o erro real antes de alterar o jogo; distinguir falhas de testes desatualizados de bugs de gameplay.
