@@ -51,7 +51,7 @@
    </div>
   </div>
   <section id="hero-screen" class="hero-screen" hidden>
-   <div class="screen-heading"><div><small>COLECIONE · DESBLOQUEIE · EQUIPЕ</small><h2>SEUS <em>CORREDORES</em></h2><p>Ganhe moedas nas corridas para liberar novos personagens.</p></div><button id="close-heroes" class="close-screen">← VOLTAR</button></div>
+   <div class="screen-heading"><div><small>COLECIONE · DESBLOQUEIE · EQUIPE</small><h2>SEUS <em>CORREDORES</em></h2><p>Ganhe moedas nas corridas para liberar novos personagens.</p></div><button id="close-heroes" class="close-screen">← VOLTAR</button></div>
    <div class="roster-summary"><span>✦ <b id="owned-count">1</b>/11 DESBLOQUEADOS</span><span>MOEDAS ACUMULADAS <b id="roster-coins">0</b></span></div>
    <div id="hero-grid" class="hero-grid"></div>
    <div class="selection-footer"><div><small>SELECIONADO</small><strong id="selected-hero-name">REX</strong></div><button id="equip-hero" class="play-cta">EQUIPAR PERSONAGEM</button></div>
@@ -254,7 +254,7 @@ function applyHeroVisual(id){
  if(h.gear==='flame'){for(let i=-1;i<=1;i++)addGear(new THREE.ConeGeometry(.1,.42,7),i*.16,2.28,0,1,1,1)}
  if(h.gear==='antenna'){addGear(new THREE.CylinderGeometry(.025,.035,.38,8),.12,2.28,0);addGear(new THREE.SphereGeometry(.1,8,8),.12,2.5,0)}
 }
-let selectedHeroId='rex';
+let selectedHeroId=heroProgress.active;
 function updateLobbyUI(){
  const active=HERO_CATALOG.find(h=>h.id===heroProgress.active)||HERO_CATALOG[0];
  const unlocked=heroProgress.unlocked;
