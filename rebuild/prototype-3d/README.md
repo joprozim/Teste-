@@ -1,20 +1,20 @@
-# Neon Runner — Unity WebGL launcher
+# Neon Runner Mega — versão de navegador
 
-Esta pasta foi limpa do protótipo Babylon.js e agora contém uma página inicial simples para receber a compilação Unity WebGL.
+Esta pasta contém um único jogo web em `index.html`, pronto para ser servido pelo navegador do celular ou computador. Não precisa Unity Hub, Unity Editor, licença Unity, instalação de engine ou conta no PlayCanvas.
 
-## Estrutura esperada
+## Conteúdo
+- Cena 3D com Three.js via CDN.
+- Três faixas ferroviárias, trilhos, dormentes e prédios.
+- Personagem procedural animado, trens, barreiras e moedas.
+- Troca de faixa, pulo, deslize, HUD, tela inicial e reinício.
+- Controles por toque, gestos e teclado.
 
-Depois de abrir o projeto no Unity e exportar para WebGL, copie os arquivos gerados para a pasta `Build/` com estes nomes:
+## Abrir
+Publique/execute esta pasta por HTTPS ou servidor web. É necessária internet para carregar Three.js do CDN. Abrir por `file://` pode bloquear módulos JavaScript.
 
-- `Build/NeonRunner.loader.js`
-- `Build/NeonRunner.data`
-- `Build/NeonRunner.framework.js`
-- `Build/NeonRunner.wasm`
+## Controles
+- Celular: botões na tela ou deslize para esquerda/direita/cima/baixo.
+- Teclado: setas ou WASD; espaço para pular.
 
-A página `index.html` mostra uma tela inicial, botão JOGAR e barra de progresso real usando `createUnityInstance`.
-
-## Importante
-
-A página é apenas o inicializador. Ela não contém uma compilação Unity nem um jogo 3D ainda. O Unity Editor é necessário para criar os arquivos WebGL. Até esses arquivos serem adicionados, clicar em JOGAR mostra uma mensagem explicando o que falta.
-
-Para testar, sirva esta pasta por HTTP/HTTPS; não abra diretamente por `file://`.
+## Limites
+Esta é uma nova base web para testar sem Unity, não uma conversão automática dos scripts C#. Ainda precisa de teste visual real no Safari/iPhone e refinamento de arte e dificuldade.

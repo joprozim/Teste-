@@ -1105,3 +1105,24 @@ Diagnóstico real da primeira tentativa de automação:
 - Commit da alteração: 8e3f34768bca71cb0aaa844b9a477d356366852c
 - Testes Node do repositório passaram no commit 8c5903f4005247f1d5bd11581ba5bbd9be94236f. Isso valida os testes existentes do rebuild, não a compilação Unity.
 - Próximo passo obrigatório: adicionar um arquivo de licença Unity válido como secret de Actions com o nome UNITY_LICENSE; depois executar manualmente "Neon Runner WebGL build".
+
+
+============================================================
+28. TROCA DA BASE UNITY POR JOGO WEB DIRETO — 2026-11-28
+============================================================
+
+Decisão do usuário:
+- Sem computador para usar Unity Hub/Editor, pediu abandonar a estrutura Unity e manter um único jogo dentro da pasta já usada.
+- Não quer navegar entre várias pastas para testar.
+- Preservar main/V6 e o restante do projeto; trabalhar somente na branch v7-mega-update e em rebuild/prototype-3d.
+
+Alterações:
+- Substituída rebuild/prototype-3d/index.html por um jogo 3D web em um único HTML, usando Three.js via CDN.
+- Mantido rebuild/prototype-3d como o diretório único do protótipo.
+- Removida a pasta UnityProject e o workflow de compilação Unity que dependia do secret UNITY_LICENSE.
+- Atualizado README com instruções e controles.
+- A nova base inclui três faixas, trilhos/dormentes, prédios, personagem procedural animado, trens, barreiras, moedas, troca de faixa, pulo, deslize, HUD, tela inicial, fim de corrida e controles de toque/teclado.
+- Depende de internet para carregar Three.js do CDN.
+- É uma nova base web, não uma build Unity nem uma conversão automática dos scripts C#.
+- Não afirmar que foi testada no Safari/iPhone nesta etapa; precisa de teste real.
+- main/V6 e as outras pastas do projeto não foram alteradas.

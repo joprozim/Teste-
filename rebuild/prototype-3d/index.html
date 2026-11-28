@@ -1,126 +1,47 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071426">
-  <title>Neon Runner — Jogar</title>
-  <style>
-    *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;background:#071426;color:#fff;font-family:system-ui,Arial,sans-serif}
-    body{min-height:100svh;display:grid;place-items:center;padding:20px}
-    .shell{width:min(760px,100%);text-align:center}
-    .brand{font-size:clamp(34px,9vw,64px);font-weight:1000;letter-spacing:-.06em;line-height:1}
-    .brand span{color:#65eaff}
-    .tag{margin:14px 0 24px;color:#b9d7e9;letter-spacing:.16em;font-size:11px;font-weight:800}
-    .panel{padding:clamp(22px,5vw,42px);border:1px solid #54dfff55;border-radius:24px;background:linear-gradient(145deg,#12304c,#091a30);box-shadow:0 24px 70px #0008}
-    .art{height:180px;border-radius:16px;margin-bottom:24px;position:relative;overflow:hidden;background:linear-gradient(#277b9a,#a6d5d4 62%,#344b5c 63%,#172b3d)}
-    .track{position:absolute;left:10%;right:10%;bottom:-22px;height:100px;border-top:7px solid #aebdca;transform:perspective(150px) rotateX(35deg)}
-    .track:before,.track:after{content:"";position:absolute;top:0;bottom:0;width:7px;background:#b7c6d0}
-    .track:before{left:32%}.track:after{right:32%}
-    .sun{position:absolute;right:12%;top:18px;width:54px;height:54px;border-radius:50%;background:#ffe28b;box-shadow:0 0 40px #ffe28b99}
-    h1{font-size:22px;margin:0 0 8px}
-    p{color:#c5dbea;line-height:1.5;margin:0 auto 20px;max-width:480px}
-    button{border:0;border-radius:14px;padding:15px 36px;background:linear-gradient(#fff19a,#ffb52e);color:#35220b;font-weight:1000;font-size:17px;cursor:pointer;box-shadow:0 5px 0 #9b5b13}
-    button:disabled{opacity:.65;cursor:wait}
-    #loading{display:none;margin:22px auto 0;max-width:420px;text-align:left}
-    .loading-row{display:flex;justify-content:space-between;gap:12px;color:#c5e6f5;font-size:13px;margin-bottom:9px}
-    .bar{height:10px;border-radius:20px;background:#28445d;overflow:hidden}
-    #fill{height:100%;width:0;background:linear-gradient(90deg,#32c9ee,#9bfbff);transition:width .15s}
-    #message{font-size:12px;color:#9fc0d5;margin-top:10px;min-height:18px}
-    #game{display:none;width:100%;aspect-ratio:16/9;max-height:75svh;background:#000;border-radius:16px;overflow:hidden}
-    #unity-canvas{width:100%;height:100%;display:block;background:#000}
-    .note{font-size:11px;color:#7596ae;margin-top:18px}
-  </style>
-</head>
-<body>
-  <main class="shell">
-    <div class="brand">NEON <span>RUNNER</span></div>
-    <div class="tag">MEGA EDITION · WEB</div>
-    <section class="panel" id="start-panel">
-      <div class="art" aria-hidden="true"><div class="sun"></div><div class="track"></div></div>
-      <h1>Sua próxima corrida começa aqui</h1>
-      <p>Clique em jogar. O jogo será carregado no navegador quando a compilação Unity WebGL estiver instalada.</p>
-      <button id="play">▶ JOGAR</button>
-      <div id="loading">
-        <div class="loading-row"><strong id="loading-label">Preparando jogo...</strong><strong id="percent">0%</strong></div>
-        <div class="bar"><div id="fill"></div></div>
-        <div id="message" role="status"></div>
-      </div>
-    </section>
-    <section id="game"><canvas id="unity-canvas" tabindex="-1"></canvas></section>
-    <div class="note">Neon Runner · Carregamento para Unity WebGL</div>
-  </main>
-  <script>
-    const $ = id => document.getElementById(id);
-    const play = $("play");
-    const loading = $("loading");
-    const message = $("message");
-    const build = "Build/NeonRunner";
-    let started = false;
-
-    play.addEventListener("click", async () => {
-      if (started) return;
-      started = true;
-      play.disabled = true;
-      loading.style.display = "block";
-      $("loading-label").textContent = "Verificando arquivos do jogo...";
-      message.textContent = "Preparando o carregamento.";
-
-      const loaderUrl = build + ".loader.js";
-      try {
-        const response = await fetch(loaderUrl, { method: "HEAD", cache: "no-store" });
-        if (!response.ok) throw new Error("Unity WebGL ainda não foi compilado nesta pasta.");
-        const script = document.createElement("script");
-        script.src = loaderUrl;
-        script.onload = launchUnity;
-        script.onerror = () => showError("Não foi possível carregar o inicializador Unity.");
-        document.body.appendChild(script);
-      } catch (error) {
-        showError("A página está pronta, mas falta adicionar a compilação do Unity WebGL. Exporte o jogo pelo Unity para a pasta rebuild/prototype-3d/Build com o nome NeonRunner.");
-      }
-    });
-
-    function launchUnity() {
-      const canvas = $("unity-canvas");
-      const config = {
-        dataUrl: build + ".data",
-        frameworkUrl: build + ".framework.js",
-        codeUrl: build + ".wasm",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "ZIM",
-        productName: "Neon Runner",
-        productVersion: "1.0"
-      };
-      $("start-panel").style.display = "none";
-      $("game").style.display = "block";
-      if (window.matchMedia("(pointer: coarse)").matches) {
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-      }
-      createUnityInstance(canvas, config, progress => {
-        const value = Math.round(progress * 100);
-        $("fill").style.width = value + "%";
-        $("percent").textContent = value + "%";
-        $("loading-label").textContent = "Carregando Neon Runner...";
-      }).then(() => {
-        $("game").style.display = "block";
-      }).catch(error => {
-        $("game").style.display = "none";
-        $("start-panel").style.display = "block";
-        showError("Falha ao iniciar o jogo: " + (error && error.message ? error.message : error));
-      });
-    }
-
-    function showError(text) {
-      $("loading-label").textContent = "Ainda não está pronto";
-      $("percent").textContent = "";
-      $("fill").style.width = "0";
-      message.textContent = text;
-      play.disabled = false;
-      play.textContent = "TENTAR NOVAMENTE";
-      started = false;
-    }
-  </script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07111f"><title>Neon Runner Mega</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:0;pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:space-between;align-items:flex-start}.stat{background:#071827c9;border:1px solid #58dcff55;border-radius:14px;padding:9px 13px;backdrop-filter:blur(10px)}.stat small{display:block;color:#8eb6c9;font-size:10px;font-weight:800;letter-spacing:.12em}.stat strong{font-size:20px;font-variant-numeric:tabular-nums}#brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-weight:1000;letter-spacing:-.06em;font-size:clamp(18px,4vw,28px);text-shadow:0 0 20px #28dfff88;white-space:nowrap}#brand span,.logo span{color:#4ce4ff}#overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#06132155,#061321b8)}.panel{width:min(460px,100%);padding:clamp(22px,5vw,34px);border:1px solid #63e6ff66;border-radius:24px;background:linear-gradient(145deg,#102c43ee,#071725f2);box-shadow:0 24px 90px #0009;text-align:center}.logo{font-size:clamp(36px,10vw,62px);font-weight:1000;letter-spacing:-.075em;line-height:.95}.eyebrow{color:#8bbbd0;font-size:10px;font-weight:900;letter-spacing:.25em;margin:12px 0 22px}h1{font-size:22px;margin:0 0 8px}p{color:#b6d0df;line-height:1.5;font-size:14px;margin:0 auto 22px;max-width:340px}button{border:0;cursor:pointer;color:#071827;font-weight:1000;border-radius:14px;background:linear-gradient(180deg,#a5f7ff,#31c8f1);padding:15px 34px;font-size:16px;box-shadow:0 5px 0 #087da4;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 2px 0 #087da4}.hint{font-size:11px;color:#7298ad;margin-top:18px}#controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.pad{display:flex;gap:9px;pointer-events:auto}.pad button{width:58px;height:54px;padding:0;border-radius:15px;font-size:20px;background:#09243bd9;color:#d9f8ff;border:1px solid #60dfff88;box-shadow:0 4px 0 #03101d}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:#071827d9;border:1px solid #56dfff66;padding:8px 14px;border-radius:20px;font-size:12px;color:#c9f6ff;opacity:0;transition:opacity .2s;pointer-events:none}
+</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS</small><strong id="coins">0</strong></div></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay"><section class="panel"><div class="logo">NEON <span>RUNNER</span></div><div class="eyebrow">MEGA EDITION · 3D WEB</div><h1 id="panel-title">A cidade é sua pista!</h1><p id="panel-copy">Desvie dos trens, pule as barreiras e colete moedas. A corrida começa com espaço para você reagir.</p><button id="start">▶ JOGAR</button><div class="hint">Toque nos controles ou deslize na tela · Teclado: ← → ↑ ↓</div></section></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc7d8);scene.fog=new THREE.Fog(0x8bc7d8,34,115);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc8f5ff,0x25364c,2));const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25);
+const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[];
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
+for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
+const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280)];
+for(const side of [-1,1])for(let i=0;i<22;i++){const w=2.5+Math.random()*2.5,h=5+Math.random()*15,z=-i*6-8,x=side*(7+Math.random()*3);scenery.push(box(w,h,2.8,cityMats[i%4],x,h/2-.1,z));for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+.5;xx<w/2-.3;xx+=1.1)scenery.push(box(.28,.42,.04,mat(i%2?0x7feaff:0xffd98a,.3),x+xx,yy,z+1.43))}
+const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
+box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
+const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x06101b,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;scene.add(shadow);
+let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,jumpV=0,jumpY=0,slideT=0,elapsed=0;
+function makeTrain(l,z){const g=new THREE.Group(),x=lanes[l];box(1.65,2.9,5.4,mat(0x23445b,.3,.5),x,1.55,z,g);box(1.48,.72,.08,mat(0x071522,.2,.6),x,2.1,z+2.73,g);box(1.7,.14,5.35,accent,x,2.98,z,g);for(let k=-1;k<=1;k++)box(.12,.42,.08,mat(0x9befff,.2),x+k*.48,2.1,z+2.79,g);scene.add(g);obstacles.push({group:g,lane:l,z,type:'train',hit:false})}
+function makeBarrier(l,z){const g=new THREE.Group(),x=lanes[l];box(1.45,.72,.55,mat(0xff9d42,.38),x,.43,z,g);box(1.5,.12,.62,mat(0xffe0a2),x,.82,z,g);scene.add(g);obstacles.push({group:g,lane:l,z,type:'barrier',hit:false})}
+function makeCoin(l,z){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,22),goldMat);m.position.set(lanes[l],1.35,z);scene.add(m);pickups.push({mesh:m,z,lane:l,taken:false})}
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}
+function reset(){for(const o of obstacles)scene.remove(o.group);for(const c of pickups)scene.remove(c.mesh);obstacles.length=pickups.length=0;lane=1;targetX=0;runner.position.set(0,0,0);distance=coinCount=elapsed=0;speed=19;spawnClock=5;coinClock=1.2;jumpV=jumpY=slideT=0;dead=false;run=true;overlay.style.display='none';toast('Boa corrida!')}
+function endRun(){if(dead)return;dead=true;run=false;document.querySelector('#panel-title').textContent='Fim de corrida!';document.querySelector('#panel-copy').textContent='Você percorreu '+Math.floor(distance)+' metros e coletou '+coinCount+' moedas. Bora tentar de novo?';startBtn.textContent='↻ JOGAR DE NOVO';overlay.style.display='grid'}
+function move(a){if(!run)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);targetX=lanes[lane];if(a==='jump'&&jumpY<.03&&slideT<=0)jumpV=8.4;if(a==='slide'&&jumpY<.1)slideT=.72}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.action)}));
+addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
+let tx=0,ty=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
+startBtn.addEventListener('click',reset);const clock=new THREE.Clock();
+function update(dt){if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);spawnClock-=dt;coinClock-=dt;if(spawnClock<=0){const l=Math.floor(Math.random()*3);Math.random()<.66?makeTrain(l,-88):makeBarrier(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
+jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
+for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
+runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
+for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=speed*dt;if(b.position.z>14)b.position.z-=144}
+for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;if(!o.hit&&o.z>-.9&&o.z<1.25&&o.lane===lane){const safe=o.type==='train'?jumpY>1.25:slideT>0;if(!safe){o.hit=true;endRun()}}}
+for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>13){scene.remove(obstacles[i].group);obstacles.splice(i,1)}
+for(const c of pickups){c.z+=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*3.5;if(!c.taken&&c.z>-.8&&c.z<1.2&&c.lane===lane&&jumpY<2.2){c.taken=true;coinCount++;scene.remove(c.mesh)}}
+for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
+document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
+else for(const p of limbs)p.mesh.rotation.x=0;camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.lookAt(runner.position.x*.15,1.1,-8)}
+function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script></body></html>
