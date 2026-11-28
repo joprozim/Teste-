@@ -1186,3 +1186,24 @@ Validação:
 - JavaScript do módulo passou na verificação sintática.
 - Não houve teste visual no Safari/iPhone. O usuário precisa verificar se a colisão ficou mais justa.
 - Se o trem parecer desaparecer, confirmar se ele desaparece ao passar pelo personagem ou se some antes, pois isso é um sintoma diferente da colisão e pode envolver a reciclagem/remoção dos obstáculos.
+
+
+============================================================
+31. AJUSTE DA PROFUNDIDADE DA COLISÃO DO TREM — 2026-11-28
+============================================================
+
+Novo esclarecimento do usuário:
+- O trem continua visível ao longe (silhueta), mas o personagem morre antes de parecer chegar perto dele.
+- Isso aponta para a profundidade da área lógica de colisão do trem, não para a remoção/sumiço do objeto.
+
+Inspeção geométrica:
+- O modelo visual do trem tem 5.4 unidades de comprimento (meia profundidade visual de 2.7).
+- A colisão anterior usava a profundidade inteira do modelo, somada à do personagem, fazendo o dano começar assim que a ponta dianteira do trem alcançava a posição do jogador.
+- Para dar uma margem de reação mais justa, a meia profundidade lógica do trem foi reduzida para 1.35; a geometria visual continua igual.
+- A colisão horizontal já estava reduzida no ajuste anterior e foi mantida.
+
+Validação:
+- Alteração salva em rebuild/prototype-3d/index.html na branch v7-mega-update.
+- Este ajuste é uma tolerância de gameplay: o trem visual pode se aproximar/ultrapassar um pouco mais antes de registrar colisão.
+- Ainda precisa de teste real no navegador/iPhone; não afirmar que foi validado visualmente.
+- Commit do código: 4ffb947ecf39d34926bb3ba1f9088474497d8360
