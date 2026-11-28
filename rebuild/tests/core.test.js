@@ -6,6 +6,7 @@ import{collectCoins,collectPowerups}from"../js/systems/collectibles.js";
 import{movePlayer,jumpPlayer,slidePlayer,updatePlayer}from"../js/entities/player.js";
 import{hasCollision}from"../js/systems/collision.js";
 import{updateTrack}from"../js/systems/track.js";
+import{projectLane}from"../js/render/scene.js";
 test("corrida começa em contagem e entra em execução",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);assert.equal(s.phase,"run");});
 test("distância aumenta depois da contagem",()=>{const s=startRun(createInitialState());for(let i=0;i<12;i++)updateGame(s,.25);const before=s.distance;updateGame(s,.5);assert.ok(s.distance>before);});
 test("jogador muda de pista sem sair dos limites",()=>{const p={lane:1,jump:0,vy:0,slide:0};movePlayer(p,-1);movePlayer(p,-1);assert.equal(p.lane,0);movePlayer(p,1);movePlayer(p,1);movePlayer(p,1);assert.equal(p.lane,2);});
@@ -17,3 +18,5 @@ test("coleta moedas na mesma pista e mantém as outras",()=>{const s=createIniti
 test("coleta power-up de escudo na pista correta",()=>{const s=createInitialState();s.powerupsOnTrack=[{lane:1,z:530,type:"shield"},{lane:0,z:530,type:"shield"}];collectPowerups(s);assert.equal(s.shield,true);assert.deepEqual(s.powerupsOnTrack,[{lane:0,z:530,type:"shield"}]);});
 test("fim de jogo calcula pontuação",()=>{const s=createInitialState();s.distance=123;s.coins=4;finishRun(s);assert.equal(s.phase,"over");assert.equal(s.score,163);});
 test("nível e velocidade sobem conforme a distância",()=>{const s=createInitialState();s.distance=499;updateTrack(s,.1);assert.equal(s.level,2);assert.ok(s.speed>260);assert.ok(s.speed<=520);});
+
+test("projeção mantém jogador e objetos no centro das três pistas",()=>{const left=projectLane(0,720,400,800).x;const center=projectLane(1,720,400,800).x;const right=projectLane(2,720,400,800).x;assert.ok(left>0&&left<140);assert.equal(center,200);assert.ok(right>260&&right<400);assert.ok(Math.abs((center-left)-(right-center))<0.001);});
