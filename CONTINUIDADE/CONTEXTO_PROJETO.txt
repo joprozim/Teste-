@@ -1487,3 +1487,31 @@ Validação:
 - Ainda NÃO foi executado no navegador/Safari; portanto escala/orientação/encaixe visual e performance mobile ainda precisam de teste real.
 - Testes de código foram atualizados, mas não foram executados nesta sessão.
 - Se o modelo aparecer invertido, muito grande ou muito pequeno, ajustar escala/rotação após inspeção visual. Não declarar integração visual perfeita sem teste.
+
+
+============================================================
+41. CORREÇÃO DO BOTÃO INICIAR APÓS INTEGRAÇÃO GLB — 2026-11-28
+============================================================
+
+Relato do usuário: a tela abria, mas tocar em JOGAR não iniciava a corrida após a integração do túnel GLB.
+
+Causa provável confirmada pela inspeção do código:
+- GLTFLoader.js do Three.js importa o pacote usando o identificador de módulo "three".
+- O protótipo importava Three.js e GLTFLoader por URLs diretas, sem mapear o identificador "three".
+- Navegadores falham ao resolver esse bare module specifier, impedindo a execução do script inteiro; por isso o listener do botão JOGAR nem era registrado.
+- A documentação oficial do Three.js recomenda import maps para esse uso com CDN.
+
+Correção:
+- Adicionado <script type="importmap"> antes do script type="module".
+- Mapeado "three" para three@0.160.0/build/three.module.js e "three/addons/" para three@0.160.0/examples/jsm/ no mesmo CDN/versão.
+- Imports convertidos para `import * as THREE from 'three'` e `import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'`.
+- Teste estático adicionado para garantir o import map e os imports.
+
+Commits:
+- Correção: 788c264c6722064d89e9adacc4ac7bea351a9df5
+- Teste: 97d9c73bb633f3f087229a1ee6b53d0d37884990
+
+Validação:
+- Confirmado por inspeção que o import map está antes do módulo e que os dois imports apontam para a mesma versão 0.160.0 do jsDelivr.
+- Ainda não foi executado no Safari nem em navegador real nesta sessão. Pedir ao usuário para atualizar/recarregar a página publicada e testar JOGAR.
+- Se ainda não iniciar, coletar mensagem do console/erro visível antes de outra alteração.
