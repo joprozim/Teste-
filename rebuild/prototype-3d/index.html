@@ -25,7 +25,7 @@ for(const side of [-1,1])for(let i=0;i<6;i++){
  box(1.15,1.05,.14,mat(i%2?0x153d59:0x382b59,.35,.35),side*.12,2.65,.08,prop);
  box(.88,.12,.17,cyanMat,side*.12,3.08,.17,prop);
  box(.62,.08,.17,goldMat,side*.12,2.27,.17,prop);
- prop.position.set(x,0,z);scene.add(prop);scenery.push(prop);
+ prop.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});prop.position.set(x,0,z);scene.add(prop);scenery.push(prop);
 }
 const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
 box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
