@@ -4,7 +4,7 @@ const LANES=[0,1,2];
 const ROUTES=[
  [{lane:1,type:"jump"},{lane:0,type:"slide"},{lane:2,type:"jump"},{lane:1,type:"slide"},{lane:0,type:"jump"},{lane:2,type:"slide"}],
  [{lane:0,type:"jump"},{lane:1,type:"slide"},{lane:2,type:"jump"},{lane:0,type:"slide"},{lane:1,type:"jump"},{lane:2,type:"slide"}],
- [{lane:2,type:"slide"},{lane:1,type:"jump"},{lane:0,type:"slide"},{lane:2,type:"jump"},{lane:1,type:"slide"},{lane:0,type:"jump"}]
+ [{lane:1,type:"slide"},{lane:0,type:"jump"},{lane:2,type:"slide"},{lane:1,type:"jump"},{lane:0,type:"slide"},{lane:2,type:"jump"}]
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function nextObstacle(state){
