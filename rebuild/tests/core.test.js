@@ -110,3 +110,15 @@ test("ímã coleta moedas próximas e escudo absorve uma colisão",()=>{
   assert.match(prototype3dSource,/if\(shieldActive\)/);
   assert.match(prototype3dSource,/shieldActive=false/);
 });
+
+test("protótipo 3D adiciona túneis neon como trechos de cenário",()=>{
+  assert.match(prototype3dSource,/Túneis neon decorativos/);
+  assert.match(prototype3dSource,/tunnelGlow/);
+  assert.match(prototype3dSource,/tunnel\.position\.z=z/);
+});
+test("corrida possui portão baixo para deslizar e obstáculo baixo para pular",()=>{
+  assert.match(prototype3dSource,/function makeGate\(/);
+  assert.match(prototype3dSource,/function makeHurdle\(/);
+  assert.match(prototype3dSource,/o\.type==='train'\|\|o\.type==='hurdle'/);
+  assert.match(prototype3dSource,/else if\(roll<\.84\)makeGate/);
+});
