@@ -1,4 +1,4 @@
-import{drawHeroSprite}from"./hero.js";
+import{drawHeroSprite,drawTrailEffect}from"./hero.js";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 function roundRect(c,x,y,w,h,r,fill,stroke){
@@ -143,7 +143,7 @@ function drawObstacle(c,o,w,h){
   }
   c.restore();
 }
-export function drawScene(canvas,ctx,state,time,hero={id:"rex"}){
+export function drawScene(canvas,ctx,state,time,hero={id:"rex"},trail=null){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ctx.clearRect(0,0,w,h);
   drawSky(ctx,w,h,time);
@@ -175,6 +175,7 @@ export function drawScene(canvas,ctx,state,time,hero={id:"rex"}){
   const playerX=projectLane(Number.isFinite(state.player.lanePosition)?state.player.lanePosition:state.player.lane,720,w,h).x;
   const jumpY=state.player.jump*.22;
   const size=Math.min(w*.92,h*1.1)/390;
+  drawTrailEffect(ctx,playerX,h*.91-jumpY,size*1.02,trail?.color,time);
   drawHeroSprite(ctx,playerX,h*.91-jumpY,size*1.02,hero,time,state.player,state.shield,"run");
   // cinematic edge shade and speed streaks
   const vignette=ctx.createRadialGradient(w*.5,h*.55,h*.12,w*.5,h*.55,h*.8);
