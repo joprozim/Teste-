@@ -77,3 +77,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero-action{width:100%;padding:10px;border:1px solid #74eaff66;border-radius:10px;background:linear-gradient(180deg,#1a6d91,#12466b);font-weight:1000;font-size:11px}
 .hero-action:disabled{background:linear-gradient(180deg,#82672c,#51401e);border-color:#ffe18b;color:#fff0bd;opacity:1}
 @media(max-width:650px){.heroes-grid{grid-template-columns:1fr}.modal-card{padding:16px;max-height:88vh}.hero-ability{min-height:0}.wallet{gap:4px}.wallet span{padding:7px 8px;font-size:11px}}
+
+.pause-btn{pointer-events:auto;min-width:46px;min-height:42px;border:1px solid #ffe18b;border-radius:12px;background:linear-gradient(180deg,#ffe77c,#ffad24);color:#34200a;font-weight:1000;font-size:18px;box-shadow:0 4px 14px #0007}
+#pause-overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#020919c9;backdrop-filter:blur(8px);pointer-events:auto}
+.pause-card{width:min(390px,100%);padding:26px;border:1px solid #8cecff88;border-radius:22px;background:linear-gradient(145deg,#173568f5,#09162ef7);box-shadow:0 22px 60px #000b;text-align:center}
+.pause-card h2{margin:10px 0;color:var(--cyan);font-size:32px}
+.pause-card p{color:#d1e0f4;font-size:13px;line-height:1.5}
+.pause-card button{display:block;width:100%;margin:10px 0;min-height:46px}
+.nav-btn,.icon-btn,.hero-action,.secondary-btn,.close-btn{min-height:42px}
+button:focus-visible{outline:3px solid #fff1a6;outline-offset:3px}
+@media(max-width:760px){.pause-btn{min-width:44px;min-height:44px}}
