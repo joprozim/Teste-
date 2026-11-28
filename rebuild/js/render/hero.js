@@ -74,3 +74,15 @@ export function drawHeroSprite(ctx,x,y,scale,hero={},time=0,player={},shield=fal
   if(id==="echo"){c.globalAlpha=.35;c.fillStyle="#fff";c.beginPath();c.arc(-15,-73,4,0,Math.PI*2);c.arc(17,-49,3,0,Math.PI*2);c.fill();}
   c.restore();
 }
+
+
+export function drawTrailEffect(ctx,x,y,scale,color="#67f4ff",time=0){
+ if(!color||color==="#67f4ff"&&time===0)return;
+ ctx.save();ctx.globalCompositeOperation="lighter";
+ for(let i=0;i<4;i++){
+  const phase=time*.004+i*1.7,px=x+Math.sin(phase)*scale*(7+i*3),py=y+scale*(5+i*8);
+  ctx.globalAlpha=.68-i*.13;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=10*scale;
+  ctx.beginPath();ctx.arc(px,py,Math.max(1.5,scale*(2.8-i*.35)),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
