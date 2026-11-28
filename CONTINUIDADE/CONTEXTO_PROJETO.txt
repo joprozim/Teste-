@@ -1602,3 +1602,10 @@ Commits:
 - As estações são agrupadas no `cityGroup` e recicladas pelo sistema de cenário existente, aparecendo na cidade inicial e na cidade após o túnel.
 - Mantida a ordem oficial do roadmap: etapa 2 em andamento; depois personagens desbloqueáveis, lobby profissional e novos equipamentos.
 - Ainda não houve teste visual em navegador/dispositivo real. Validar especialmente escala, alinhamento da plataforma/trem e desempenho no Safari antes de considerar a etapa concluída.
+
+
+## 2026-11-28 — Correção crítica da inicialização após estações
+- Após a implementação das estações, foi identificada uma referência antecipada à constante `accent` dentro de `makeStation()`: a função era chamada antes da declaração dessa constante, causando erro de inicialização do módulo e impedindo o botão JOGAR de ser registrado.
+- Corrigido no bloco das estações usando `cyanMat`, que já existe antes da criação das estações.
+- Commit corretivo: `33c970f13b7de542bf48fbce8824d8d0fb0717f1`.
+- Conferir no navegador após esta correção. Não afirmar validação visual nem execução real; foi corrigida a causa estática identificada.
