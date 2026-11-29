@@ -152,7 +152,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
-const GAME_VERSION='1.0.0';
+const GAME_VERSION='1.1.0';
 const UPDATE_MANIFEST_URL='https://joprozim.github.io/Teste-/rebuild/prototype-3d/version.json';
 const gameVersionLabel=document.querySelector('#game-version-label');
 if(gameVersionLabel)gameVersionLabel.textContent='VERSÃO '+GAME_VERSION;
@@ -168,18 +168,17 @@ function compareGameVersions(a,b){
  for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x>y?1:-1}
  return 0;
 }
-async function checkMobileGameUpdate(){
+async function checkGameUpdate(){
  const capacitor=window.Capacitor;
- if(!capacitor?.isNativePlatform?.())return null;
- const platform=capacitor.getPlatform?.();
- if(platform!=='android'&&platform!=='ios')return null;
+ const platform=capacitor?.isNativePlatform?.()?capacitor.getPlatform?.():'web';
+ if(!['web','android','ios'].includes(platform))return null;
  const response=await fetch(UPDATE_MANIFEST_URL+'?t='+Date.now(),{cache:'no-store'});
  if(!response.ok)throw new Error('Não foi possível consultar a versão.');
  const manifest=await response.json();
  const release=manifest?.[platform];
- if(!release||!release.version||!release.url)return null;
+ if(!release||!release.version)return null;
  if(compareGameVersions(release.version,GAME_VERSION)<=0)return null;
- return {platform,version:String(release.version),changelog:String(release.changelog||'Melhorias e correções.'),url:String(release.url)};
+ return {platform,version:String(release.version),changelog:String(release.changelog||'Melhorias e correções.'),url:String(release.url||'')};
 }
 function startRunFromLobby(){
  document.querySelector('#lobby-result').hidden=true;
@@ -192,11 +191,15 @@ mobileUpdateLater.addEventListener('click',()=>{
  startBtn.textContent=playButtonPreviousLabel;
 });
 mobileUpdateDownload.addEventListener('click',()=>{
- if(!pendingMobileUpdateUrl)return;
- const url=pendingMobileUpdateUrl;
  mobileUpdateDialog.hidden=true;
- const opened=window.open(url,'_blank');
- if(!opened)window.location.href=url;
+ const capacitor=window.Capacitor;
+ const platform=capacitor?.isNativePlatform?.()?capacitor.getPlatform?.():'web';
+ if(platform==='web'){
+  const url=new URL(window.location.href);url.searchParams.set('update',GAME_VERSION);window.location.replace(url.toString());return;
+ }
+ if(!pendingMobileUpdateUrl)return;
+ const opened=window.open(pendingMobileUpdateUrl,'_blank');
+ if(!opened)window.location.href=pendingMobileUpdateUrl;
 });
 
 const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
@@ -852,28 +855,21 @@ addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'
 let tx=0,ty=0,lastTapAt=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28){lastTapAt=0;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))}else if(run){const now=performance.now();if(now-lastTapAt<330){lastTapAt=0;activateHoverboard()}else lastTapAt=now;}},{passive:true});
 function activateHoverboard(){if(!run)return;if(hoverboardT>0){toast('Hoverboard já está ativo!');return}if(hoverboardCooldownT>0){toast('🛹 Aguarde '+Math.ceil(hoverboardCooldownT)+'s para usar outro skate!');return}if(shopInventory.hoverboardCount<=0){toast('🛹 Você está sem skates! Compre mais na loja.');return}shopInventory.hoverboardCount=Math.max(0,shopInventory.hoverboardCount-1);saveShopInventory();hoverboardT=10;hoverboardVisual.visible=true;document.querySelector('#hoverboard-status').classList.add('active');audioSfx('hover');toast('🛹 HOVERBOARD ATIVADO! Restam '+shopInventory.hoverboardCount+' skates.');}
 renderer.domElement.addEventListener('dblclick',activateHoverboard);
-startBtn.addEventListener('click',async()=>{
+startBtn.addEventListener('click',()=>{
  if(startBtn.disabled)return;
- playButtonPreviousLabel=startBtn.textContent.trim()||'▶ JOGAR';
- const nativePlatform=window.Capacitor?.isNativePlatform?.()?window.Capacitor.getPlatform?.():'web';
- if(nativePlatform!=='android'&&nativePlatform!=='ios'){startRunFromLobby();return}
- startBtn.disabled=true;
- startBtn.textContent='VERIFICANDO...';
- try{
-  const update=await checkMobileGameUpdate();
-  if(update){
-   pendingMobileUpdateUrl=update.url;
-   mobileUpdateMessage.textContent='Nova versão '+update.version+' disponível para '+(update.platform==='android'?'Android':'iOS')+'. '+update.changelog;
-   mobileUpdateDownload.textContent='ABRIR DOWNLOAD';
-   mobileUpdateDialog.hidden=false;
-   startBtn.disabled=false;
-   startBtn.textContent=playButtonPreviousLabel;
-   return;
-  }
- }catch(error){console.warn('Verificação de atualização indisponível; iniciando normalmente.',error)}
- startBtn.disabled=false;
  startRunFromLobby();
 });document.querySelector('#hero-screen').hidden=true;document.querySelector('#map-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();setInterval(()=>{const previousSeason=activeSeason.id;refreshSeasonLabels();if(previousSeason!==activeSeason.id){updateBattlePassUI();renderSeasonRewards();updateLobbyUI()}},60000);const clock=new THREE.Clock();
+async function showAvailableUpdate(){
+ try{
+  const update=await checkGameUpdate();
+  if(!update)return;
+  pendingMobileUpdateUrl=update.url;
+  mobileUpdateMessage.textContent='Nova versão '+update.version+' disponível. '+update.changelog;
+  mobileUpdateDownload.textContent=update.platform==='web'?'ATUALIZAR AGORA':'ABRIR DOWNLOAD';
+  mobileUpdateDialog.hidden=false;
+ }catch(error){console.warn('Verificação de atualização indisponível; jogo segue normalmente.',error)}
+}
+showAvailableUpdate();
 function update(dt){if(externalHeroMixer){const wanted=run?'Run':'Idle';if(externalHeroActionName!==wanted)playExternalHeroAnimation(wanted);externalHeroMixer.update(dt)}if(run){elapsed+=dt;const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;distance+=runSpeed*dt*.55;missionAdd('distance',runSpeed*dt*.55,false);speed=Math.min(37,23+distance*.008);headstartT=Math.max(0,headstartT-dt);sneakersT=Math.max(0,sneakersT-dt);document.querySelector('#sneakers-time').textContent=Math.ceil(sneakersT);document.querySelector('#sneakers-status').classList.toggle('active',sneakersT>0);document.querySelector('#headstart-time').textContent=Math.ceil(headstartT);document.querySelector('#headstart-status').classList.toggle('active',headstartT>0);
 // Transições graduais entre cidade e túnel.
 // A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
