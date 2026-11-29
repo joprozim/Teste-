@@ -664,7 +664,7 @@ let ridingThisFrame=false;for(const o of obstacles){const trainFactor=o.type==='
 // Usa os limites reais dos meshes em coordenadas de mundo.
 const playerBounds=new THREE.Box3().setFromObject(runner);
 const obstacleBounds=new THREE.Box3().setFromObject(o.group);
-if(jetpackT<=0&&jetpackLift<.8&&headstartT<=0&&!ridingThisTrain&&!o.hit&&playerBounds.intersectsBox(obstacleBounds)){
+if(jetpackT<=0&&jetpackLift<.8&&runSpeed<=speed&&!ridingThisTrain&&!o.hit&&playerBounds.intersectsBox(obstacleBounds)){
 const safe=ridingThisTrain||o.type==='climbTrain'?true:o.type==='train'||o.type==='smallTrain'||o.type==='largeTrain'||o.type==='wall'?false:o.type==='hurdle'?jumpY>1.25:o.type==='overhead'?slideT>0:slideT>0;
 if(!safe){o.hit=true;if(hoverboardT>0){hoverboardT=0;hoverboardVisual.visible=false;document.querySelector('#hoverboard-status').classList.remove('active');toast('🛹 O hoverboard absorveu a colisão! Continue!')}else if(shieldActive){shieldActive=false;document.querySelector('#shield-status').classList.remove('active');toast('🛡️ Escudo bloqueou a colisão!')}else endRun()}
 }if((o.type==='train'||o.type==='smallTrain'||o.type==='largeTrain'||o.type==='climbTrain')&&!o.counted&&o.z>5){o.counted=true;trainDodges++;missionAdd('trains',1);document.querySelector('#objective-count').textContent=Math.min(trainDodges,3)+'/3';if(trainDodges===3)toast('🏆 Missão concluída: 3 trens desviados!')}}
