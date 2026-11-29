@@ -234,3 +234,36 @@ test("configurações possuem tela, modo leve persistente e ajuste no redimensio
   assert.match(prototype3dSource,/visualQuality==='lite'\?Math\.min\(devicePixelRatio,1\)/);
   assert.match(prototype3dSource,/id="close-settings"/);
 });
+
+test("protótipo 3D integra missões diárias e semanais com rotação por data local",()=>{
+  assert.match(prototype3dSource,/CHALLENGE_DAILY=/);
+  assert.match(prototype3dSource,/CHALLENGE_WEEKLY=/);
+  assert.match(prototype3dSource,/function localDayKey/);
+  assert.match(prototype3dSource,/function localWeekKey/);
+  assert.match(prototype3dSource,/function addChallengeProgress/);
+  assert.match(prototype3dSource,/neon-runner-challenges-v1/);
+});
+test("estatísticas de carreira e conquistas são persistidas",()=>{
+  assert.match(prototype3dSource,/neon-runner-career-v1/);
+  assert.match(prototype3dSource,/function loadCareer/);
+  assert.match(prototype3dSource,/career\.bestDistance/);
+  assert.match(prototype3dSource,/Lenda dos trilhos/);
+});
+test("Super Tênis e Headstart possuem coleta, temporizadores e efeitos de corrida",()=>{
+  assert.match(prototype3dSource,/sneakersT/);
+  assert.match(prototype3dSource,/headstartT/);
+  assert.match(prototype3dSource,/Pulos mais altos/);
+  assert.match(prototype3dSource,/Aceleração e proteção/);
+  assert.match(prototype3dSource,/types=\['magnet','shield','double','credit','xp','jetpack','score2x','sneakers','headstart'\]/);
+});
+test("temporadas aplicam paletas visuais automáticas",()=>{
+  assert.match(prototype3dSource,/function applySeasonVisuals/);
+  assert.match(prototype3dSource,/windowMats\.forEach/);
+  assert.match(prototype3dSource,/fog:0x9abbd4/);
+  assert.match(prototype3dSource,/applySeasonVisuals\(\)/);
+});
+test("novos power-ups e dados de carreira são limpos e salvos no ciclo correto",()=>{
+  assert.match(prototype3dSource,/saveChallenges\(\);career\.runs\+\+/);
+  assert.match(prototype3dSource,/sneakersT=headstartT=0/);
+  assert.match(prototype3dSource,/headstartT<=0&&!ridingThisTrain/);
+});
