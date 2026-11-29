@@ -3172,3 +3172,17 @@ CONTINUIDADE 81 — XP EXPONENCIAL DO PASSE DE BATALHA (2026-11-29)
 - Áudio permanece isolado/desativado. Nenhum outro sistema foi intencionalmente alterado.
 - Commit: 567a56275cac3b4522e814b31c00fd078641982a
 - Verificação estática: fórmulas de duplicação/acúmulo, limite de 50 níveis, persistência textual e funções de áudio isoladas confirmadas. Ainda não houve teste real de execução no Safari/iPhone.
+
+
+============================================================
+CONTINUIDADE 82 — 🔴 PENDÊNCIA FUTURA: VERSÃO APK ANDROID + VERSÃO WEB (2026-11-29)
+============================================================
+
+PENDÊNCIA PRIORITÁRIA (NÃO IMPLEMENTAR AGORA SEM NOVO PEDIDO):
+- O usuário quer futuramente transformar o Neon Runner Mega em um aplicativo Android instalável (APK), mantendo também a versão de navegador ativa e jogável.
+- A versão web NÃO deve ser substituída pelo APK: as duas formas de jogar devem coexistir, com o mesmo projeto/base de jogo sempre que tecnicamente viável.
+- Quando o usuário decidir iniciar essa etapa, avaliar a abordagem de empacotamento Android mais adequada (por exemplo, Capacitor ou solução equivalente), compatibilidade com controles por toque, tela cheia, safe areas, armazenamento/saves, desempenho e processo de build/assinatura do APK.
+- Antes de implementar, planejar e testar em etapas para não quebrar a versão publicada no navegador. Manter a branch ativa v7-mega-update e não alterar main/V6.
+- Esta é uma ideia futura; não começar a conversão agora.
+
+FIM DA CONTINUIDADE 82.
