@@ -2377,7 +2377,7 @@ Legenda: [x] concluído; [ ] ainda não feito; [~] parcialmente existente, preci
 
 IDEIAS APROVADAS:
 [x] 11. Rastros cosméticos — rastro neon contínuo revisado na continuidade 64.
-[ ] 1. Hoverboard — adiado até existir loja; deve ser comprado com moedas do jogo e ativado com dois toques na tela durante a corrida.
+[x] 1. Hoverboard — loja implementada; compra por 300 moedas, ativação por dois toques durante a corrida, duração de 10 segundos e proteção contra uma colisão (continuidade 66).
 [x] 2. Jetpack — power-up temporário com voo alto, proteção contra obstáculos do chão e sequência contínua de moedas aéreas (continuidade 65).
 [ ] 3. Super tênis / pulo especial.
 [ ] 4. Headstart / impulso inicial.
@@ -2492,3 +2492,55 @@ PRÓXIMO PASSO:
 - Não iniciar outra melhoria antes do teste/avaliação do usuário.
 
 FIM DA CONTINUIDADE 65.
+
+
+============================================================
+66. LOJA DE EQUIPAMENTOS + HOVERBOARD (2026-11-28)
+============================================================
+
+O usuário autorizou implementar a loja e o skate/hoverboard, além de alguns itens cosméticos simples.
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+
+LOJA:
+- O botão LOJA no lobby abre uma tela própria de compras.
+- O saldo de moedas é compartilhado com o sistema de moedas/personagens já existente.
+- As compras são persistidas em localStorage, separadas do progresso dos personagens.
+- A tela tem botão de voltar ao lobby e mostra saldo disponível.
+
+HOVERBOARD NEON:
+- Compra única por 300 moedas do jogo.
+- A posse é salva entre sessões.
+- Durante a corrida, dois toques rápidos na área de jogo (intervalo máximo de 330 ms) ativam o hoverboard.
+- Também há suporte a duplo clique em dispositivos com mouse.
+- Duração de 10 segundos.
+- Visual próprio de prancha futurista com faixa ciano e quatro rodas.
+- Ao colidir com um obstáculo durante a ativação, o hoverboard absorve uma colisão, desaparece e a corrida continua.
+- Se o tempo acabar sem colisão, o hoverboard simplesmente desativa.
+- Se o jogador ainda não comprou, tentar ativar mostra aviso para visitar a loja.
+- O hoverboard não aparece como power-up aleatório no mapa; segue a regra solicitada de compra e ativação manual.
+
+ITENS COSMÉTICOS ADICIONAIS:
+- Rastro violeta: 120 moedas.
+- Rastro dourado: 180 moedas.
+- Depois da compra, o visual pode ser equipado novamente sem pagar de novo.
+- A seleção do rastro é salva e aplicada ao efeito cosmético já existente.
+
+ARQUIVO ALTERADO:
+- rebuild/prototype-3d/index.html
+
+COMMITS DO JOGO:
+- Loja + hoverboard + cosméticos: 0558468b345e2990120dd8a4752256f80b1daf89
+- Ajuste de estilo para respeitar o estado hidden da tela: 3bbb61bfd8111f6ca3a26e64b0ff40383714ec28
+- Correção final para não forçar exibição da tela da loja quando escondida: b4eb147ca38a1f2be0d3f87f80cca477ebbc063d
+
+VALIDAÇÃO:
+- Inspeção estática confirmou o botão da loja, tela e retorno ao lobby, preços, salvamento da posse, detecção de toque duplo, duração do hoverboard, visual da prancha, proteção de uma colisão e cosméticos de rastro.
+- Não houve teste real de gameplay nem teste visual no Safari/iPhone.
+- O usuário precisa testar especialmente: abrir/fechar a loja, comprar com moedas suficientes, recarregar para conferir salvamento, ativar por toque duplo e verificar a colisão protegida.
+
+PRÓXIMO PASSO:
+- Usuário testar a loja e o hoverboard no iPhone.
+- Não iniciar outra melhoria antes do retorno do usuário.
+
+FIM DA CONTINUIDADE 66.
