@@ -48,3 +48,13 @@ Esse APK é de depuração, não é uma versão assinada para publicação na Pl
 - Não alterar `rebuild/prototype-3d/index.html` nesta etapa.
 - Não alterar a versão web, a branch `main` ou os arquivos da V6.
 - O áudio permanece isolado conforme a decisão atual do projeto.
+
+## Builds desta versão (29/11/2026)
+
+Os workflows de Android e iOS são acionados automaticamente quando há uma alteração nesta pasta ou em `rebuild/prototype-3d/` na branch `v7-mega-update`.
+
+- Android: gera `app-debug.apk` como artefato de teste.
+- iOS: gera `NEON-RUNNER-MEGA-unsigned.ipa` sem assinatura Apple.
+
+Os dois arquivos são publicados como artefatos temporários do GitHub Actions (retenção de 14 dias). O IPA sem assinatura não é instalável num iPhone comum; distribuição no iPhone exige assinatura, perfil de provisionamento e fluxo Apple apropriado. O APK de depuração também não substitui um APK/AAB de lançamento assinado.
+
