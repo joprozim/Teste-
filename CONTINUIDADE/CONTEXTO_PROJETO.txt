@@ -3300,3 +3300,33 @@ PRÓXIMO PASSO:
 - Se compilar, confirmar o artifact e depois planejar o primeiro teste no Android.
 
 FIM DA CONTINUIDADE 85.
+
+
+============================================================
+CONTINUIDADE 86 — CORREÇÃO DO SETUP DO ANDROID SDK (2026-11-29)
+============================================================
+
+ERRO ENCONTRADO NA PRIMEIRA COMPILAÇÃO:
+- O job falhou na etapa "Set up Android SDK".
+- Log: android-actions/setup-android@v3 chamou sdkmanager com o pacote "tools", que não foi encontrado ("Failed to find package 'tools'").
+- A execução parou antes de instalar npm/Capacitor; não chegou a gerar projeto nativo nem APK.
+
+CORREÇÃO:
+- Removida a action android-actions/setup-android@v3 que causou a falha.
+- O workflow agora usa o Android SDK pré-instalado no runner ubuntu-latest em /usr/local/lib/android/sdk.
+- Localiza sdkmanager no diretório cmdline-tools, aceita licenças e instala platform-tools, platforms;android-36 e build-tools;36.0.0.
+- Mantidos Node.js 22, Java 21, Capacitor, geração do projeto Android, sincronização dos arquivos e build Gradle.
+- Arquivo alterado: .github/workflows/android-debug-apk.yml
+- Commit da correção: 985c67ac83bb371cd0d4a442cd75eabf57ec1747.
+
+VALIDAÇÃO:
+- Confirmado que a branch v7-mega-update aponta para o commit da correção.
+- Ainda não foi localizada uma nova execução do workflow para esse commit no momento do registro; aguardar o GitHub Actions iniciar e então verificar logs.
+- Nenhum APK foi produzido ou testado.
+- Nenhum arquivo de jogo web foi alterado; main/V6 e áudio permanecem intactos.
+
+PRÓXIMO PASSO:
+- Verificar nova execução de Build Android debug APK. Se a etapa SDK passar, acompanhar instalação npm, cap add, cap sync e Gradle.
+- Corrigir somente a próxima etapa que apresentar erro.
+
+FIM DA CONTINUIDADE 86.
