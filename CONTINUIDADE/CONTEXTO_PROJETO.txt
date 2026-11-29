@@ -2619,7 +2619,8 @@ IMPLEMENTADO NA BRANCH v7-mega-update:
 - O nome e o contador de dias restantes aparecem na tela de evento e no lobby.
 - A temporada atual do passe acompanha exatamente o mesmo calendário do evento.
 - Progresso do passe e fichas são salvos por temporada, em chaves separadas de localStorage.
-- A troca de temporada cria progresso novo para fichas e passe, sem misturar saldos de temporadas diferentes. Os dados antigos permanecem guardados nas chaves da temporada anterior; não são transferidos para a nova temporada.
+- A troca de temporada cria progresso novo para fichas e passe, sem misturar saldos de temporadas diferentes.
+- Um verificador periódico (a cada 60 segundos) atualiza a temporada automaticamente enquanto o jogo fica aberto; a troca também é conferida ao abrir o passe/evento e ao iniciar uma corrida. Os dados antigos permanecem guardados nas chaves da temporada anterior; não são transferidos para a nova temporada.
 - A tela EVENTO permite trocar fichas por créditos: 10 fichas = 100 créditos; 25 = 250; 50 = 600; 100 = 1.400. Cada marco só pode ser resgatado uma vez por temporada.
 - Progresso antigo da Temporada 01 foi preservado: as chaves existentes neon-runner-event-season-01 e neon-runner-battlepass-season-01 continuam sendo usadas na primeira temporada.
 
