@@ -3104,3 +3104,13 @@ PRÓXIMO PASSO:
 - Se funcionar, reavaliar a reintrodução do áudio em etapas, sem misturar alterações.
 
 FIM DA CONTINUIDADE 78.
+
+
+## Continuidade 79 — erro de inicialização confirmado no arquivo enviado pelo Gemini
+- O usuário enviou um arquivo HTML completo do Neon Runner Mega para revisão.
+- Foi identificado um erro de ordem de inicialização: perto da linha 144, o código marcava `scene.userData.seasonVisualReady=true` e chamava imediatamente `applySeasonVisuals()`. Essa função acessa `activeSeason.theme`, mas `activeSeason` só é declarada mais adiante (aprox. linha 410 no arquivo enviado).
+- Como `activeSeason` é declarada com `let`, essa leitura antes da inicialização causa `ReferenceError` pela temporal dead zone. Em um script de módulo, isso interrompe a execução antes do início do loop de renderização e antes da instalação dos eventos dos botões, compatível com tela preta e controles sem resposta.
+- O mesmo trecho foi confirmado no arquivo ativo `rebuild/prototype-3d/index.html` da branch `v7-mega-update`.
+- Correção mínima aplicada: remover apenas a chamada prematura `applySeasonVisuals()` na inicialização inicial; manter `scene.userData.seasonVisualReady=true`. A chamada de atualização visual continua ocorrendo posteriormente em `refreshSeasonLabels()`, depois que `activeSeason=getSeasonInfo()` já foi executada.
+- Commit da correção: `24f513cb8e11fcda2126841f272c4a520eb7fead`.
+- Não foi feito teste real no Safari/iPhone. Próximo passo: usuário testar a URL publicada; se ainda falhar, recolher o comportamento exato e continuar a análise de erros de inicialização sem adicionar recursos nem reativar áudio.
