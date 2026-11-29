@@ -2986,3 +2986,38 @@ PRÓXIMO PASSO:
 - Abrir a versão atualizada e confirmar se o lobby aparece e se os botões voltaram a responder. Se ainda houver tela preta, coletar o erro de console e investigar o próximo ponto sem adicionar recursos.
 
 FIM DA CONTINUIDADE 75.
+
+
+============================================================
+CONTINUIDADE 76 — PROTEÇÃO DO JOGO CONTRA FALHAS DO ÁUDIO
+============================================================
+
+RELATO:
+- O usuário informou que a tela preta e os controles sem resposta começaram imediatamente após a implementação do sistema de áudio.
+- A investigação deve priorizar a integração do áudio na versão nova em rebuild/prototype-3d/, branch v7-mega-update. Não confundir com a versão antiga da main.
+
+INVESTIGAÇÃO:
+- Comparado o commit inicial de áudio 3dd23201852becc1f32cc72ac3c75dc7f50a9ed0 e o ajuste 1b99616c78a8476df742b7d69e0e56d18666adc9.
+- O áudio usa Web Audio API/AudioContext e inicia música ao entrar na corrida, além de efeitos disparados por eventos.
+- Ainda não foi possível confirmar que o áudio é a causa exata; o vínculo temporal informado pelo usuário é uma pista importante.
+
+CORREÇÃO DE ROBUSTEZ:
+- initGameAudio agora captura falhas ao criar/resumir AudioContext e trata rejeição de resume sem interromper o jogo.
+- audioTone e audioNoise agora capturam exceções de APIs de áudio.
+- A chamada de música ao iniciar a corrida também está protegida para que uma falha sonora não interrompa a sequência de início.
+- Música e efeitos continuam implementados; não foi removido conteúdo do jogo.
+
+COMMIT:
+- a8003d5f732cd1312f56c68332423686617adce7 — Make audio failures non-blocking for gameplay.
+
+VALIDAÇÃO ESTÁTICA:
+- Confirmada presença das proteções em initGameAudio, audioTone e audioNoise.
+- Confirmada proteção da chamada startGameMusic('game') dentro de reset().
+- Confirmado que o loop principal requestAnimationFrame/render continua presente.
+- Arquivo atualizado na branch v7-mega-update; SHA atual do arquivo: a6a041e31a7f1782ed17d5a1e8fa5428c830f856.
+- Não foi realizado teste real em Safari/iPhone nem execução de npm test. Não afirmar que a tela preta foi definitivamente resolvida até o usuário testar.
+
+PRÓXIMO PASSO:
+- Pedir ao usuário para recarregar a página da versão nova e verificar se o lobby aparece e os botões respondem. Se continuar preta, investigar o próximo erro de inicialização; manter o foco na versão rebuild e não alterar main.
+
+FIM DA CONTINUIDADE 76.
