@@ -1862,3 +1862,23 @@ Validação:
 - Alterações verificadas por inspeção estática do código.
 - Não houve execução visual no Safari/iPhone; portanto ainda não declarar a aparência final aprovada.
 - Próximo passo: usuário testar lobby e corrida, verificando orientação e aparência. Corrigir apenas o que for reportado, sem mexer nos sistemas de progresso.
+
+
+============================================================
+52. CORREÇÃO DO TRONCO DESLOCADO NA CORRIDA — 2026-11-28
+============================================================
+
+Relato:
+- O personagem aparece normal no lobby, mas fica completamente deformado/quebrado ao iniciar a corrida.
+
+Causa identificada por inspeção do código:
+- O tronco é criado com as peças do corpo posicionadas em coordenadas locais (por exemplo, centro do corpo em Y=1.22) e o grupo torso começa na origem.
+- Durante a corrida, a animação estava definindo torso.position.y com base 1.2, deslocando o grupo inteiro mais 1.2 unidades para cima. Isso separava visualmente o tronco dos membros e da cabeça.
+- Corrigido o baseline da animação do tronco para 0, mantendo apenas o pequeno movimento vertical de balanço (0 a 0.055). A posição local original das peças fica preservada.
+- Não foram alterados os modelos, acessórios, IDs, desbloqueios, rotação de lobby/corrida ou controles.
+
+Commit do jogo: 99953cf9234f84a9c4b9b13802f0a3d0fda3fd1b
+
+Validação:
+- Inspeção estática confirmou que a animação agora não soma deslocamento extra ao grupo do tronco.
+- Não houve execução visual no Safari/iPhone nesta sessão. Usuário precisa testar a corrida para confirmar a correção.
