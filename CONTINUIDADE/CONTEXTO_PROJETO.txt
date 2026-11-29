@@ -2047,3 +2047,35 @@ Validação/limitações:
 Próximo passo:
 - Testar a escadaria no Safari, confirmar embarque e descida e observar se a placa ajuda a identificar o trem escalável.
 - Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
+
+
+============================================================
+60. TREM ESCALÁVEL MAIOR, TETO COM MOEDAS E VELOCIDADE — 2026-11-28
+============================================================
+
+Novo relato:
+- O jogador continuava morrendo ao tentar subir/permanecer no trem escalável.
+- O teto precisava funcionar como uma rota jogável, com moedas para coletar, semelhante à ideia geral de correr sobre vagões em Subway Surfers.
+- A velocidade dos trens estava baixa demais, facilitando escapar.
+
+Alterações em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- O vagão escalável foi ampliado (mais alto e mais comprido), mantendo a escadaria e os corrimãos proporcionais.
+- A lógica de embarque acompanha a posição horizontal real do personagem em relação à faixa do vagão, em vez de depender apenas do índice da faixa. Isso evita perder o estado de subida durante a transição lateral.
+- A subida, o trecho plano do teto e a descida foram recalibrados para a nova dimensão do vagão.
+- Adicionada uma sequência de cinco moedas sobre o teto do vagão escalável.
+- A coleta distingue moedas do chão e moedas do teto, para que as moedas do vagão sejam coletadas durante a travessia elevada.
+- A colisão com o próprio vagão escalável é tratada como segura durante a janela de travessia; os outros trens continuam perigosos.
+- Trens normais, pequenos e grandes ficaram mais rápidos: fatores aproximados de 1,9x, 2,0x e 2,1x da velocidade-base.
+- Velocidade-base inicial passou de 21 para 23, limite de 34 para 37, com aceleração um pouco maior.
+- Intervalo de geração de obstáculos foi reduzido moderadamente para aumentar o desafio.
+
+Commit do jogo: d0fda2d5cc3e662c768c67125a3f9dc2f1b0f3f8
+
+Validação/limitações:
+- Inspeção estática do código; não houve execução visual nem teste real no Safari/iPhone nesta sessão.
+- O usuário precisa verificar se consegue subir, correr sobre o teto, coletar as moedas e descer sem morrer.
+- Se ainda ocorrer morte no vagão escalável, investigar o obstáculo específico e a posição/faixa no momento da colisão antes de alterar outras colisões.
+
+Próximo passo:
+- Usuário testar a nova versão e informar se o embarque, a travessia do teto, as moedas e a velocidade ficaram corretos.
+- Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
