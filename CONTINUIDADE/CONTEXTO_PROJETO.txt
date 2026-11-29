@@ -2115,3 +2115,238 @@ Validação/limitações:
 Próximo passo:
 - Usuário testar o ímã e os dois novos obstáculos; corrigir qualquer comportamento relatado antes de adicionar mais conteúdo.
 - Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
+
+
+
+============================================================
+62. PESQUISA DE REFERÊNCIA — SUBWAY SURFERS E ENDLESS RUNNERS (2026-11-28)
+============================================================
+
+Objetivo:
+- Criar um banco de ideias para evoluir o NEON RUNNER MEGA ao longo das próximas semanas.
+- Pesquisa focada em mecânicas de Subway Surfers, Temple Run 2 e princípios gerais de endless runners.
+- As referências servem para estudar ideias de design; o NEON RUNNER MEGA deve manter identidade, modelos, código, nomes e interface próprios.
+- Não implementar tudo de uma vez. Cada item deve ser avaliado isoladamente, com prioridade para estabilidade e desempenho no iPhone.
+
+FONTES CONSULTADAS:
+1. Central oficial de ajuda de Subway Surfers — Gameplay:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/section/53-gameplay/
+2. Subway Surfers — Hoverboards & their Powers:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/208-hoverboards-their-powers/
+3. Subway Surfers — Power-Ups:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/209-power-ups/
+4. Subway Surfers — Headstarts & Score Boosters:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/210-headstarts-score-boosters/
+5. Subway Surfers — Score Multiplier:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/211-score-multiplier/
+6. Subway Surfers — Main Screen:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/212-main-screen/
+7. Subway Surfers — Quests:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/141-quests/
+8. Subway Surfers — Seasonal Events:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/section/19-seasonal-events/
+9. Subway Surfers — Season Hunt:
+   https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/133-season-hunt/
+10. Subway Surfers — Mystery Hurdles:
+    https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/139-mystery-hurdles/
+11. Temple Run 2 — Objectives:
+    https://templerun2.zendesk.com/hc/en-us/articles/1500009158462-Objectives
+12. Subway Surfers City — trailer oficial, com distritos, novos desafios, containers e drones:
+    https://www.youtube.com/watch?v=oQpRzQgBWpc
+13. Referência geral de design de endless runners — pistas, padrões de obstáculos, moedas e missões:
+    https://www.tyrbo.ai/endless-runner-game-design-document
+14. Referência técnica de padrões e legibilidade de obstáculos:
+    https://github.com/chrislaupama/threejs-game-studio/blob/main/references/genre-playbooks.md
+
+RESUMO DAS MECÂNICAS PESQUISADAS:
+A) Corrida e controles:
+- Três faixas, troca lateral, pulo e deslize são a base mais comum do estilo.
+- A velocidade e a densidade dos desafios podem aumentar gradualmente.
+- Os padrões devem sempre deixar pelo menos uma rota possível; não gerar combinações inevitáveis.
+- Alternar trechos de pressão com pequenos momentos de recuperação deixa a corrida desafiadora sem parecer injusta.
+- O jogador precisa enxergar o obstáculo e entender a ação necessária com antecedência.
+
+B) Obstáculos e rotas:
+- Barreiras baixas que exigem pulo.
+- Barreiras suspensas que exigem deslizar.
+- Blocos/paredes que exigem troca de faixa.
+- Veículos e trens móveis, além de vagões estacionados.
+- Rampas para acessar tetos e rotas elevadas.
+- Trilhos/rotas especiais, túneis, curvas e passagens com visibilidade limitada.
+- Modos especiais podem esconder temporariamente o obstáculo atrás de uma barreira, mas isso só é justo se houver tempo suficiente para reagir.
+- Novas rotas podem oferecer recompensa maior em troca de maior risco.
+
+C) Power-ups e equipamentos:
+- Jetpack: rota temporária no ar, passando por cima dos obstáculos e recolhendo itens em altura.
+- Super tênis: pulo mais alto ou salto especial.
+- Ímã: atrai moedas até o personagem.
+- Multiplicador 2x: dobra pontuação por tempo limitado.
+- Escudo/bolha: protege de uma colisão.
+- Hoverboard/prancha: equipamento temporário com proteção e possibilidade de poderes próprios.
+- Poderes de prancha citados pela referência oficial: pulo duplo, super pulo, aceleração, troca lateral rápida, deslize prolongado e rastros visuais.
+- Headstart: impulso inicial que começa a corrida mais adiante.
+- Score Booster: bônus de pontuação no início da corrida.
+Observação: NEON RUNNER MEGA já possui ímã, escudo, moedas em dobro, cristal de créditos e esfera de XP. Não duplicar esses itens; primeiro avaliar equilíbrio e clareza.
+
+D) Progressão e objetivos:
+- Missões curtas e objetivos acumulados entre várias corridas.
+- Três missões simultâneas é um formato conhecido e fácil de entender.
+- Exemplos de objetivos: coletar moedas, percorrer distância, desviar de trens, saltar um número de vezes, deslizar sob obstáculos, coletar power-ups e sobreviver sem colisões.
+- Concluir conjuntos de missões pode aumentar um multiplicador permanente de pontuação.
+- Estatísticas de carreira: distância total, corridas concluídas, recorde, moedas coletadas, obstáculos superados, trens desviados e tempo total.
+- Conquistas/medalhas por marcos de carreira.
+- Perfil do jogador com recorde e itens desbloqueados.
+- Recompensas diárias e desafios semanais podem dar motivo para voltar ao jogo.
+
+E) Eventos e modos alternativos:
+- Desafio de recorde diário.
+- Desafio de distância/maratona.
+- Desafio de uma única corrida com meta de pontuação.
+- Caça a tokens especiais durante a corrida, com recompensas por etapas.
+- Caça a letras/palavras durante a corrida.
+- Modo de obstáculos misteriosos: o jogador identifica tarde o tipo de barreira, com dificuldade crescente, mas mantendo tempo de reação justo.
+- Modo "chão perigoso": sobreviver usando plataformas/rotas elevadas.
+- Desafios de prancha, nos quais a pontuação depende de permanecer usando o equipamento.
+- Modos com carrinho, tobogã/escorregador ou outras rotas especiais.
+- Eventos temáticos podem mudar decoração, itens coletáveis e objetivos sem exigir que todo o jogo seja reconstruído.
+
+F) Mundo e apresentação:
+- Distritos/biomas diferentes com paletas, prédios, placas, iluminação e decoração próprias.
+- Containers, drones e plataformas móveis podem criar caminhos alternativos.
+- Túneis e estações podem ter identidade visual própria.
+- Rastros de corrida, efeitos de coleta, animações de entrada/saída e feedback sonoro reforçam velocidade e recompensa.
+- Personagens, roupas, pranchas e efeitos cosméticos aumentam a personalização sem precisar alterar a física central.
+
+G) Economia e recompensas:
+- Moedas comuns para desbloquear personagens e itens.
+- Tokens de evento separados das moedas normais.
+- Baús de recompensa podem ser obtidos por metas concluídas.
+- Para manter a economia clara e justa, priorizar recompensas garantidas por objetivos e marcos; evitar depender de sorte/compra aleatória.
+- Melhorias podem aumentar duração de power-ups, mas devem ter limites e não tornar a corrida automática ou fácil demais.
+
+ESTADO ATUAL DO NEON RUNNER MEGA — JÁ IMPLEMENTADO OU REGISTRADO:
+- Corrida 3D em três faixas.
+- Pulo, deslize e troca de faixa.
+- Cidade, túnel e transições de cenário.
+- Personagens desbloqueáveis e lobby.
+- Moedas e sistema de créditos.
+- Power-ups existentes: ímã, escudo e moedas em dobro.
+- Cristal que concede créditos e esfera que concede XP.
+- Passe de Batalha gratuito com 20 níveis.
+- Missão de desviar de três trens.
+- Trens normais, pequenos, grandes e vagão escalável com rampas, teto e moedas.
+- Obstáculos wall (desviar de faixa) e overhead (deslizar).
+- Ímã atrai moedas gradualmente e só coleta quando elas chegam perto do personagem.
+- Alguns sistemas ainda precisam de teste real no Safari/iPhone.
+
+BANCO DE IDEIAS — AVALIAÇÃO PARA O NEON RUNNER MEGA:
+
+<APROVADO COMO IDEIA / BOA PRÓXIMA OPÇÃO>
+1. Hoverboard/prancha temporária:
+   - Ativação por botão durante a corrida.
+   - Duração limitada e efeito visual claro.
+   - Primeira versão pode funcionar como uma proteção extra contra uma colisão.
+   - Não copiar modelos, nomes ou efeitos visuais de Subway Surfers.
+2. Jetpack:
+   - Voo temporário por uma rota aérea com fileiras de moedas.
+   - Obstáculos do chão deixam de atingir o jogador durante o voo; encerrar com transição suave.
+   - Requer teste cuidadoso de altura e colisões.
+3. Super tênis:
+   - Pulo especial temporário, mais alto que o pulo normal.
+   - Deve ter duração/cargas claras e não substituir o controle normal.
+4. Headstart:
+   - Consumível opcional que inicia a corrida com um pequeno avanço ou bônus.
+   - Não deve pular tutorial, missão obrigatória ou trecho necessário para o jogador aprender.
+5. Missões diárias e semanais:
+   - Usar sistemas de missão já existentes como base.
+   - Exemplos: coletar X moedas, desviar de X trens, saltar X obstáculos, sobreviver por certa distância.
+6. Conquistas e estatísticas de carreira:
+   - Recorde, distância total, total de corridas, moedas e power-ups coletados.
+   - Recompensas cosméticas ou créditos por marcos.
+7. Tokens especiais de evento:
+   - Coletáveis durante a corrida e trocados por recompensas fixas em uma tela de evento.
+   - Reaproveitar a lógica de coleta sem alterar a carteira de créditos.
+8. Novas rotas especiais:
+   - Trechos de teto, túnel, ponte, containers e plataformas elevadas.
+   - Introduzir um tipo por vez e sempre garantir caminho alternativo.
+9. Novos cenários/distritos:
+   - Porto com containers, estação ampliada, centro urbano, parque ou área industrial.
+   - Priorizar decoração leve e reutilização de materiais/modelos.
+10. Mais padrões de obstáculos:
+    - Combinações planejadas de wall, overhead, barreiras baixas e trens.
+    - Toda sequência deve ser validada para garantir ao menos uma solução.
+11. Rastros cosméticos:
+    - Trilha luminosa atrás do personagem, efeitos ao pular e ao coletar moedas.
+    - Desligáveis ou discretos para preservar FPS.
+12. Bônus de personagem:
+    - Pequenos bônus opcionais e equilibrados, sem tornar um personagem obrigatório.
+13. Desafio de recorde e modo de uma corrida:
+    - Meta de distância ou pontuação por tentativa, com recompensa fixa.
+14. Carrinho/tobogã/rota especial:
+    - Um segmento curto e controlado, com obstáculos próprios e saída previsível.
+    - Fazer somente depois de estabilizar as rotas atuais.
+
+<DEIXAR PARA DEPOIS / EXIGE MAIS TESTES>
+15. Hoverboard com vários poderes diferentes:
+    - Começar com uma única função simples; adicionar poderes extras somente após validar.
+16. Multiplicador permanente complexo:
+    - Pode desequilibrar pontuação e Passe; primeiro definir fórmula e limites.
+17. Coleções grandes de artefatos e dezenas de conjuntos:
+    - Bom para longo prazo, mas exige telas, salvamento e recompensas.
+18. Ranking online/global:
+    - Exige servidor, validação de pontuação, proteção contra trapaça e manutenção.
+    - Primeiro considerar recorde local e depois ranking online.
+19. Eventos sazonais automáticos com calendário real:
+    - Exige lógica de datas, persistência, conteúdo novo e atualização de recompensas.
+20. Modo de obstáculos parcialmente ocultos:
+    - Exige leitura visual muito clara e tempo de reação; risco de parecer injusto.
+21. Vários poderes simultâneos por prancha/personagem:
+    - Pode complicar controles, colisões e balanceamento.
+22. Mudanças grandes de câmera, física ou estrutura de pista:
+    - Evitar até que o núcleo atual esteja estável em testes reais.
+
+<NÃO PRIORIZAR / NÃO RECOMENDADO AGORA>
+23. Copiar diretamente personagens, trilhas, logotipos, mapas, modelos, interface ou sons de Subway Surfers/Temple Run.
+24. Adicionar dezenas de obstáculos novos de uma só vez.
+25. Fazer obstáculos aleatórios sem verificar se existe rota de fuga.
+26. Colocar efeitos de partículas, luzes e sombras pesadas em excesso, especialmente pensando no iPhone.
+27. Criar loja com recompensas aleatórias pagas ou economia confusa.
+28. Adicionar ranking online antes de existir uma base local estável.
+29. Implementar vários sistemas grandes na mesma atualização.
+30. Refazer os sistemas de movimento, câmera e colisão apenas por estética, sem teste de regressão.
+
+ORDEM SUGERIDA DE EVOLUÇÃO (NÃO É AUTORIZAÇÃO PARA IMPLEMENTAR TUDO):
+Etapa A — estabilidade e qualidade:
+- Testar no Safari o ímã, wall, overhead, rampas/teto do trem e coleta de moedas.
+- Corrigir apenas bugs confirmados.
+- Criar padrões de obstáculos justos e verificáveis.
+
+Etapa B — novo equipamento:
+- Hoverboard simples com uma proteção temporária e visual próprio.
+- Depois avaliar super tênis ou jetpack, um de cada vez.
+
+Etapa C — progressão:
+- Estatísticas de carreira e conquistas.
+- Missões diárias/semanais com recompensas fixas.
+- Tokens de evento e pequenas metas de temporada.
+
+Etapa D — variedade de mundo:
+- Novo distrito com containers/rotas elevadas.
+- Mais rotas especiais curtas, sem reformular a pista inteira.
+
+Etapa E — polimento:
+- Rastros visuais leves, efeitos sonoros próprios, animações e ajustes de HUD.
+- Otimizar para desempenho em celular.
+
+REGRAS PARA TODAS AS FUTURAS IMPLEMENTAÇÕES:
+- Pesquisar e planejar não significa autorização automática para codificar.
+- Escolher apenas uma melhoria por etapa.
+- Antes de editar, buscar a versão atual de rebuild/prototype-3/index.html na branch v7-mega-update e inspecionar os pontos relevantes.
+- Preservar main/V6; não criar branches novas.
+- Fazer commits pequenos e sequenciais.
+- Atualizar este arquivo com o que foi implementado, o que foi testado e o que falta.
+- Nunca afirmar teste visual no Safari/iPhone se só houve inspeção estática.
+- Priorizar FPS, legibilidade dos obstáculos e caminho sempre possível.
+- Referências são inspiração de design; todos os assets e a implementação do NEON RUNNER MEGA devem ser originais.
+
+FIM DA PESQUISA — CONTINUIDADE 62.
