@@ -3021,3 +3021,48 @@ PRÓXIMO PASSO:
 - Pedir ao usuário para recarregar a página da versão nova e verificar se o lobby aparece e os botões respondem. Se continuar preta, investigar o próximo erro de inicialização; manter o foco na versão rebuild e não alterar main.
 
 FIM DA CONTINUIDADE 76.
+
+
+
+============================================================
+CONTINUIDADE 77 — ISOLAMENTO TEMPORÁRIO DO ÁUDIO PARA DIAGNÓSTICO (2026-11-29)
+============================================================
+
+RETORNO DO USUÁRIO:
+- A proteção defensiva da Continuidade 76 não resolveu a tela preta.
+- O usuário reiterou que a falha começou imediatamente após a implementação do áudio e pediu uma investigação real, sem novos recursos.
+
+INVESTIGAÇÃO:
+- Reaberto o arquivo atual rebuild/prototype-3d/index.html na branch v7-mega-update.
+- Revisadas as alterações dos commits de áudio 3dd23201852becc1f32cc72ac3c75dc7f50a9ed0 e 1b99616c78a8476df742b7d69e0e56d18666adc9.
+- O subsistema de áudio estava integrado ao fluxo principal por chamadas de música no início/fim da corrida e efeitos em controles, coleta, trem e colisões.
+- As proteções de exceção anteriores não eliminaram o sintoma no aparelho do usuário.
+
+AÇÃO DIAGNÓSTICA:
+- O motor Web Audio foi temporariamente isolado por completo para verificar se ele é responsável pela falha.
+- Removidos do HTML o controle visual de áudio e seu listener.
+- Removidos AudioContext, osciladores, ruído, agendador musical e listeners globais de áudio.
+- Mantidas funções vazias audioSfx() e startGameMusic() para preservar sem alterações as chamadas existentes no fluxo do jogo.
+- Nenhum sistema de corrida, cenário, loja, missões, personagens ou progressão foi intencionalmente alterado.
+- O áudio original continua preservado no histórico do GitHub e poderá ser reintegrado depois, com implementação mais segura, se a hipótese for confirmada.
+
+ARQUIVO:
+- rebuild/prototype-3d/index.html
+
+COMMIT:
+- 6ab37e66873345096b8409eef7678b765a0bebc2 — Isolate audio subsystem to diagnose startup black screen.
+
+VALIDAÇÃO ESTÁTICA:
+- Confirmado que AudioContext, webkitAudioContext, audioCtx, audioEnabled e audio-toggle não aparecem mais no arquivo.
+- Confirmado que as funções vazias preservam as chamadas existentes sem executar áudio.
+- Confirmada a permanência do loop requestAnimationFrame(frame).
+- Isso é uma alteração diagnóstica; ainda não prova que o áudio era a causa.
+- Não foi executado teste visual no Safari/iPhone nem gameplay real.
+
+PRÓXIMO PASSO:
+- Usuário deve recarregar a versão atual da branch v7-mega-update.
+- Se o lobby voltar, há evidência forte de que o subsistema de áudio causava a falha; então reimplementar áudio de forma isolada e progressiva.
+- Se a tela continuar preta, não insistir na hipótese do áudio: investigar a inicialização do Three.js/renderizador e coletar erro real do Safari.
+- Não alterar main/V6.
+
+FIM DA CONTINUIDADE 77.
