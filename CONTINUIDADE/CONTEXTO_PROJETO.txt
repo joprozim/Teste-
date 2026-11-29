@@ -1978,3 +1978,6 @@ Commit do jogo: b66bbe635d80c7ab2bb9e4a7a155f198e1ff2a63
 
 Validação:
 - Alteração verificada estaticamente no código; não houve execução visual no Safari/iPhone.
+
+
+57. Trens mais rápidos e corrida mais desafiadora (28/11/2026): trens agora avançam a 1,4x da velocidade normal dos obstáculos, com rodas sincronizadas à velocidade própria do trem. Dificuldade geral ajustada moderadamente: velocidade inicial 21 (antes 19), progressão .007 (antes .006), limite 34 (antes 30), intervalo de obstáculos um pouco menor (mínimo .9s, antes 1.05s). Regras de colisão e desvio preservadas. Alterações feitas em código; não houve teste visual no Safari/iPhone.
