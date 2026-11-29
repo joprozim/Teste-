@@ -2438,7 +2438,7 @@ ARQUIVO: rebuild/prototype-3d/index.html
 COMMITS DO JOGO:
 - dce0c3cfb9f090ffbae5849a9869f03e6c70fdd4 — hoverboard temporário e rastro revisado.
 - 651761536853fd7cbdee60310c4fea500b623718 — hoverboard visual separado da hitbox do corredor.
-COMMIT DESTE ARQUIVO DE CONTINUIDADE: será registrado nesta atualização.
+COMMIT DO ARQUIVO DE CONTINUIDADE: 2d9126bf6a6c095690c5425afa60fc942502834b.
 
 VALIDAÇÃO E LIMITES:
 - Inspeção estática confirmou o novo tipo de power-up, temporizador, indicador, prancha visual, consumo ao colidir e trilha de seis segmentos reutilizados.
