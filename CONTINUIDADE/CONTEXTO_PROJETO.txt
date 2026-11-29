@@ -2956,3 +2956,33 @@ PENDENTE DE TESTE NO DISPOSITIVO:
 - Ajustar os volumes caso a mixagem esteja alta/baixa demais.
 
 FIM DA CONTINUIDADE 74.
+
+============================================================
+CONTINUIDADE 75 — CORREÇÃO DA TELA PRETA / FALHA DE INICIALIZAÇÃO
+============================================================
+
+PROBLEMA RELATADO:
+- Após a atualização de áudio, o jogo passou a abrir com tela preta e os botões não respondiam.
+
+CAUSA IDENTIFICADA:
+- A variável visualQuality era lida na chamada renderer.setPixelRatio(...) antes de sua declaração let.
+- Isso causa ReferenceError por causa da Temporal Dead Zone do JavaScript e interrompe a execução do módulo antes da criação correta do renderer e dos controles.
+- A ordem incorreta já estava presente no código-base comparado; foi identificada durante a investigação do problema relatado.
+
+CORREÇÃO:
+- A declaração e leitura da preferência visualQuality foram movidas para antes da criação do WebGLRenderer.
+- A configuração visual continua usando a mesma preferência normal/lite e a mesma chave localStorage.
+- Nenhuma funcionalidade nova foi adicionada nesta correção; áudio, missões, loja, carreira e demais sistemas foram preservados no arquivo.
+
+COMMIT:
+- 8dbbd5f0ac3b345c5aad7b42baabb7d492d605e9 — corrigida a ordem de inicialização de visualQuality para evitar falha antes da renderização.
+
+VALIDAÇÃO:
+- Verificada estaticamente a ordem: declaração de visualQuality ocorre antes da criação do renderer.
+- Não foi possível executar o jogo em navegador/Safari nesta sessão; a correção precisa ser confirmada no dispositivo.
+- Não afirmar que o teste real foi concluído.
+
+PRÓXIMO PASSO:
+- Abrir a versão atualizada e confirmar se o lobby aparece e se os botões voltaram a responder. Se ainda houver tela preta, coletar o erro de console e investigar o próximo ponto sem adicionar recursos.
+
+FIM DA CONTINUIDADE 75.
