@@ -2653,3 +2653,62 @@ PENDÊNCIAS:
 - Nenhum sistema online de calendário foi adicionado; a data vem do relógio local do dispositivo.
 
 FIM DA CONTINUIDADE 68.
+
+
+
+============================================================
+69. OPERAÇÃO FAXINA — AUDITORIA INICIAL E PRIMEIRA CORREÇÃO (2026-11-29)
+============================================================
+
+O usuário autorizou uma rodada ampla de refinamento: revisar o jogo, corrigir bugs/glitches e completar recursos que já haviam sido pedidos e ainda estivessem pendentes.
+
+REGRAS DESTA FASE:
+- Trabalhar somente na branch v7-mega-update.
+- Preservar main/V6.
+- Não substituir recursos que já funcionam sem necessidade.
+- Corrigir problemas confirmados em etapas pequenas.
+- Distinguir inspeção estática de teste real; não afirmar gameplay/Safari testado sem execução real.
+
+AUDITORIA ESTÁTICA INICIAL:
+- Arquivo principal atual: rebuild/prototype-3d/index.html.
+- Tamanho observado: aproximadamente 108,6 mil caracteres.
+- O JavaScript do módulo passou por verificação sintática via compilação estática após remover apenas as declarações import; resultado: OK.
+- Não foram encontrados IDs HTML duplicados.
+- Os seletores querySelector/querySelectorAll com IDs literais encontrados no script apontam para IDs existentes no HTML.
+- O botão CONFIGURAÇÕES ainda era provisório: apenas mostrava a mensagem "Configurações: em breve!".
+- Missões atuais são conjuntos de três tarefas com multiplicador permanente até x30; rotina diária/semanal ainda não está integrada ao jogo 3D.
+- Estatísticas de carreira/conquistas, super tênis e Headstart continuam pendentes no protótipo 3D.
+- O calendário sazonal e a troca de passe já existem; a troca visual completa de cenário/fichas por temporada continua pendente.
+- Os testes em rebuild/tests/core.test.js cobrem principalmente módulos da reconstrução modular e verificações estáticas; não representam um teste completo de gameplay do protótipo 3D.
+- Nenhum teste real de navegador/Safari/iPhone foi executado.
+
+BUG CONFIRMADO E CORRIGIDO:
+- Ao terminar uma corrida, endRun() retornava ao lobby sem remover obstáculos, moedas, fichas de evento e power-ups que ainda estavam na cena.
+- Como esses objetos são adicionados diretamente à cena principal, podiam permanecer visíveis/congelados no lobby após a colisão.
+- Efeitos visuais do hoverboard e Jetpack também podiam permanecer ativos no personagem após o fim da corrida.
+- Correção aplicada em endRun(): remover e limpar as listas de obstáculos, moedas, fichas e power-ups; ocultar hoverboard e Jetpack; limpar estados de escudo/pulo/deslize e restaurar escala normal do corredor.
+- A pontuação final é calculada antes da limpeza dos efeitos, preservando o multiplicador x2 ativo no instante do fim da corrida.
+
+ARQUIVO ALTERADO:
+- rebuild/prototype-3d/index.html
+
+COMMIT:
+- f6cdaafec0f15f04ecec2a25038428323a78b728
+
+VALIDAÇÃO:
+- Nova leitura do arquivo confirmou o bloco de limpeza em endRun().
+- Verificação sintática estática do módulo JavaScript: OK.
+- Não houve execução real do jogo, teste visual ou teste no Safari/iPhone.
+- Usuário ainda precisa conferir se, após perder, o lobby volta sem objetos da corrida ou equipamentos presos no personagem.
+
+PENDÊNCIAS IDENTIFICADAS PARA A FAXINA:
+1. Implementar configurações reais no lugar do botão provisório.
+2. Integrar missões diárias e semanais ao jogo 3D sem quebrar o multiplicador permanente já salvo.
+3. Adicionar estatísticas de carreira e conquistas persistentes.
+4. Implementar Super Tênis e Headstart, caso a revisão do fluxo de power-ups confirme que continuam ausentes.
+5. Aplicar variação visual sazonal real no cenário e nas fichas, mantendo a troca automática de temporada/passe.
+6. Revisar fluxo de menus, estado de pausa/retorno, coleta durante troca de faixa, colisões e limpeza de objetos.
+7. Criar testes automatizados específicos para o protótipo 3D; os testes modulares existentes não substituem esse trabalho.
+8. Solicitar teste real no Safari/iPhone após cada conjunto de correções.
+
+FIM DA CONTINUIDADE 69.
