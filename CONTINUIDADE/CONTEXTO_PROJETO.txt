@@ -2811,3 +2811,84 @@ VALIDAÇÃO:
 - Nenhum teste visual ou gameplay no Safari/iPhone foi realizado.
 
 FIM DA CONTINUIDADE 72.
+
+
+============================================================
+73. MISSÕES DIÁRIAS/SEMANAIS, CARREIRA, POWER-UPS E FAXINA EXTRA (2026-11-29)
+============================================================
+
+O usuário autorizou implementar os cinco itens da próxima etapa da faxina: missões diárias e semanais; estatísticas/conquistas; Super Tênis e Headstart; visuais sazonais automáticos; revisão de controles, colisões, menus e desempenho.
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+
+1. MISSÕES DIÁRIAS E SEMANAIS
+- Três missões diárias: distância, moedas e pulos.
+- Três missões semanais: distância, moedas e trens ultrapassados.
+- A data diária usa o calendário local do dispositivo.
+- A semana começa na segunda-feira; a rotação usa a segunda-feira local como identificador.
+- Progresso salvo em localStorage na chave neon-runner-challenges-v1.
+- O progresso é integrado aos eventos existentes de distância, moedas, pulos e trens.
+- As missões diárias/semanais são independentes dos conjuntos permanentes que aumentam o multiplicador até x30; o sistema antigo foi preservado.
+- Salvamento de distância é agrupado em intervalos de 10 metros para evitar gravar no localStorage a cada quadro.
+
+2. CARREIRA E CONQUISTAS
+- Estatísticas persistentes: corridas, distância total, melhor distância, moedas coletadas, fichas de evento e melhor pontuação.
+- Armazenamento em neon-runner-career-v1.
+- Conquistas derivadas de marcos: primeira corrida, 10.000 m acumulados, 1.000 moedas, 100 fichas e uma corrida de 3.000 m.
+- Os dados são registrados ao terminar a corrida e aparecem no painel MISSÕES.
+
+3. SUPER TÊNIS E HEADSTART
+- Super Tênis entrou no ciclo de power-ups aleatórios.
+- Duração: 12 segundos; aumenta a força do pulo de 8.4 para 12.2.
+- Headstart entrou no ciclo de power-ups aleatórios.
+- Duração: 3,5 segundos; acelera o deslocamento do mundo e da corrida, com proteção contra colisões durante o impulso.
+- HUD mostra os dois efeitos e seus temporizadores.
+- Os efeitos são limpos no reset da corrida.
+- Headstart usa a mesma velocidade acelerada para cenário, trilhos, trens, moedas, fichas e power-ups, evitando que os objetos se dessincronizem visualmente.
+
+4. VISUAIS SAZONAIS
+- Cada uma das cinco temporadas agora possui paleta de cores própria para névoa, janelas, letreiros e fichas de evento.
+- A paleta é aplicada automaticamente quando o calendário sazonal muda.
+- A aplicação visual aguarda os materiais do cenário estarem inicializados, evitando acesso prematuro a variáveis.
+- Calendário e passe sazonal existentes foram preservados.
+
+5. REVISÃO DE CONTROLES, COLISÕES, MENUS E DESEMPENHO
+- Revisado o ciclo de entrada: gestos de deslizar, botões por pointerdown, teclado/setas e toque duplo do hoverboard continuam presentes.
+- Revisados os fluxos de abertura/fechamento das telas de missões, passe, evento, loja, personagens e configurações.
+- A colisão continua usando Box3 dos modelos; os limites do jogador agora são calculados uma vez por quadro, em vez de uma vez para cada obstáculo.
+- Corrigido um bug de configuração: ao redimensionar a tela, o renderer antes voltava ao pixel ratio normal mesmo com Modo Leve ativo. Agora respeita a qualidade selecionada.
+- O loop limita delta de atualização a 0,04 s para evitar saltos grandes após pausas de execução.
+- Nenhuma alteração foi feita na branch main/V6.
+
+ARQUIVOS:
+- rebuild/prototype-3d/index.html
+- rebuild/tests/core.test.js
+
+COMMITS PRINCIPAIS:
+- 819072aedb1ea88b8dce901159073846e7eb1f6d — missões diárias/semanais, carreira, conquistas, Super Tênis, Headstart e paletas sazonais.
+- 176eb5ed611e7f72c03fb85e92973d623965ed4d — proteção de inicialização das paletas.
+- 2cce3d6b2fa6c0e4d61d5820fa1aed5d3cda743b — salvamento otimizado das missões.
+- 44c095bbc014b4d22e0f0582c5bf679b6e826d0f — fichas com cor da temporada e proteção contra gravações por quadro.
+- 19a55714dc22d13c189760c3924270736f5164e2 — modo leve no resize e otimização dos limites de colisão.
+- c1570c8fce9ef13552838bf88e253535ba2e670e — proteção Headstart até o último quadro do efeito.
+- baff9b7a80b563cf625eabdefad06ea8d5a73061 — novos testes estáticos de regressão.
+
+VALIDAÇÃO ESTÁTICA:
+- Script JavaScript do protótipo 3D: sintaxe OK.
+- Arquivo de testes: sintaxe OK.
+- IDs HTML duplicados: nenhum.
+- Seletores literais querySelector/querySelectorAll sem elemento correspondente: nenhum.
+- Confirmada presença das novas missões, carreira, power-ups e paletas sazonais.
+- Confirmado que o modo leve permanece ativo após resize.
+- Testes automatizados ainda NÃO foram executados com npm test/Node; apenas verificação sintática estática dos arquivos.
+- Não houve teste real de gameplay, renderização, toque ou Safari/iPhone. A aceleração do Headstart, o Super Tênis, a troca de temporada e o comportamento das colisões precisam de teste no dispositivo.
+
+PENDÊNCIAS DE VALIDAÇÃO:
+- Abrir MISSÕES e conferir diárias, semanais, estatísticas e conquistas.
+- Fazer uma corrida e verificar o progresso de distância/moedas/pulos/trens.
+- Observar os novos power-ups e confirmar seus temporizadores e efeitos.
+- Simular mudança de data/temporada sem alterar permanentemente o relógio do aparelho.
+- Conferir Modo Leve antes e depois de redimensionar/orientar a tela.
+- Continuar auditoria após feedback de gameplay; esta etapa não garante ausência total de bugs.
+
+FIM DA CONTINUIDADE 73.
