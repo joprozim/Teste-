@@ -3160,3 +3160,15 @@ PRÓXIMO PASSO:
 - Se houver erro, corrigir apenas o ponto observado, preservando o restante. Não reativar áudio sem pedido explícito.
 
 FIM DA CONTINUIDADE 80.
+
+
+CONTINUIDADE 81 — XP EXPONENCIAL DO PASSE DE BATALHA (2026-11-29)
+- Solicitação: o XP necessário para avançar deve dobrar a cada nível, começando em 250 XP.
+- Progressão aplicada: nível 1 = 250 XP; nível 2 = 500 XP; nível 3 = 1.000 XP; nível 4 = 2.000 XP; e assim por diante.
+- O XP total é acumulado entre níveis: para liberar o nível 1 são 250 XP; para liberar o nível 2 são 750 XP no total; para liberar o nível 3 são 1.750 XP no total.
+- A trilha continua limitada a 50 níveis. O XP necessário para cada nível é calculado por fórmula exponencial.
+- Implementação usa BigInt para evitar perda de precisão nos níveis altos; o XP é salvo como string no localStorage. Saves antigos com XP numérico são convertidos sem apagar o progresso existente.
+- Barra e texto de progresso agora mostram o XP dentro do nível atual e a meta daquele nível.
+- Áudio permanece isolado/desativado. Nenhum outro sistema foi intencionalmente alterado.
+- Commit: 567a56275cac3b4522e814b31c00fd078641982a
+- Verificação estática: fórmulas de duplicação/acúmulo, limite de 50 níveis, persistência textual e funções de áudio isoladas confirmadas. Ainda não houve teste real de execução no Safari/iPhone.
