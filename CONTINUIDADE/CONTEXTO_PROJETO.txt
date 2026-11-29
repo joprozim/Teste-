@@ -3563,3 +3563,11 @@ REGISTRO 96 — AVISO DE ATUALIZAÇÃO TAMBÉM NA VERSÃO WEB (29/11/2026)
 - Commit do código: e2fc9d5c09b4e00e4423b7e3bd25b3a48d2f824f. Commit do manifesto: 256221026581d8f85b5133a59e46ee74ec2876ac.
 - Validação de sintaxe JavaScript passou; não foi possível testar o popup num navegador publicado nesta sessão. O aviso web aparece quando a versão carregada é menor que a versão no manifesto. Para futuras atualizações, incrementar GAME_VERSION no HTML e a versão/changelog web em version.json, mantendo o manifesto com versão nova publicada.
 - Alterações somente na branch v7-mega-update; main/V6 não alterada.
+
+REGISTRO 97 — VERIFICAÇÃO MANUAL DE ATUALIZAÇÕES E LIMITAÇÃO DO iOS (29/11/2026)
+- Adicionado em CONFIGURAÇÕES o botão VERIFICAR AGORA. Consulta version.json sob demanda, mostra toast quando já está atualizado e, quando há versão maior, abre o modal com número e changelog antes de seguir para atualização.
+- Modal agora não fecha ao tocar em atualização nativa sem URL; botão fica desabilitado quando não existe link configurado. Para web, recarrega a página com parâmetro de versão.
+- Versão web atualizada para 1.2.0 no HTML e no manifesto. Android e iOS no manifesto continuam 1.0.0; Android aponta para GitHub Releases/latest. iOS continua com url null.
+- Importante: iOS ainda NÃO está pronto para distribuir atualização: é necessário publicar a nova build IPA via App Store Connect/TestFlight e configurar o URL público/convite apropriado no campo ios.url e o número da versão no manifesto. Não foi enviada nem publicada nenhuma IPA, e não existe link iOS confirmado. O app iOS não atualiza silenciosamente pelo botão; o usuário confirma/instala pela App Store ou TestFlight.
+- Commit do HTML: 3556c6c71e845ef7509b009c031a7981c904236e. Commit do manifesto: ca3c655894ff0f9841a2319e2e0295d25728205e.
+- Sintaxe JavaScript validada; não houve teste em aparelho Android/iPhone nem teste de distribuição nativa.
