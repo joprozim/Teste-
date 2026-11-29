@@ -82,7 +82,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
 const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,3.8,8.4);camera.lookAt(0,1.25,-7);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xc8f5ff,0x25364c,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
@@ -301,6 +301,9 @@ function showHeroScreen(show){
  updateLobbyUI();
 }
 document.querySelector('#open-heroes').addEventListener('click',()=>showHeroScreen(true));
+document.querySelector('#open-missions').addEventListener('click',()=>toast('Missões: em breve!'));
+document.querySelector('#open-shop').addEventListener('click',()=>toast('Loja: em breve!'));
+document.querySelector('#open-settings').addEventListener('click',()=>toast('Configurações: em breve!'));
 document.querySelector('#close-heroes').addEventListener('click',()=>showHeroScreen(false));
 document.querySelector('#equip-hero').addEventListener('click',()=>{
  if(!heroProgress.unlocked.includes(selectedHeroId))return;
@@ -314,6 +317,70 @@ function awardHeroCoin(){
  saveHeroProgress();updateLobbyUI();
 }
 applyHeroVisual(heroProgress.unlocked.includes(heroProgress.active)?heroProgress.active:'rex');
+/* Cenário de lobby 3D: estação urbana, trem, letreiros e plataforma de apresentação. */
+const lobbyWorld=new THREE.Group();scene.add(lobbyWorld);
+cityGroup.visible=false;tunnelGroup.visible=false;
+const lobbyMetal=mat(0x1c3548,.35,.72),lobbyDark=mat(0x0b1b2a,.5,.3),lobbyGlass=mat(0x3d9ab5,.2,.65),lobbyGold=mat(0xffc65a,.3,.55);
+const lobbyCyan=new THREE.MeshStandardMaterial({color:0x58eaff,emissive:0x12bde8,emissiveIntensity:2.2,metalness:.35,roughness:.25});
+const lobbyPink=new THREE.MeshStandardMaterial({color:0xff4f9c,emissive:0xd51d72,emissiveIntensity:1.7});
+const lobbySet=new THREE.Group();lobbyWorld.add(lobbySet);
+// Plataforma circular sob o corredor, integrada aos trilhos.
+const heroDeck=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.35,.28,64),mat(0x102c40,.32,.7));heroDeck.position.set(0,-.02,1.15);heroDeck.receiveShadow=true;heroDeck.castShadow=true;lobbySet.add(heroDeck);
+const deckRing=new THREE.Mesh(new THREE.TorusGeometry(2.12,.055,10,64),lobbyCyan);deckRing.rotation.x=Math.PI/2;deckRing.position.set(0,.14,1.15);lobbySet.add(deckRing);
+const deckRing2=new THREE.Mesh(new THREE.TorusGeometry(1.72,.025,8,64),lobbyGold);deckRing2.rotation.x=Math.PI/2;deckRing2.position.set(0,.145,1.15);lobbySet.add(deckRing2);
+// Trem estacionado em perspectiva, à esquerda do personagem.
+const lobbyTrain=new THREE.Group();lobbyTrain.position.set(-5.25,0,-10);lobbyTrain.rotation.y=.16;lobbySet.add(lobbyTrain);
+box(3.25,3.05,11.5,lobbyMetal,0,1.62,0,lobbyTrain);
+box(3.32,.22,11.35,lobbyCyan,0,3.17,0,lobbyTrain);
+box(3.28,.24,11.4,lobbyDark,0,.22,0,lobbyTrain);
+for(let z=-4.5;z<=4.6;z+=2.25){
+ box(1.12,1.18,.1,lobbyGlass,-.48,2.05,z,lobbyTrain);
+ box(1.12,1.18,.1,lobbyGlass,.78,2.05,z,lobbyTrain);
+ box(.08,1.3,.12,lobbyDark,.15,2.05,z,lobbyTrain);
+}
+box(2.1,.15,.12,lobbyPink,0,1.25,5.78,lobbyTrain);
+for(const x of [-1.15,1.15])for(const z of [-3.8,3.8]){
+ const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),lobbyDark);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);lobbyTrain.add(wheel);
+}
+const trainHeadlight=new THREE.PointLight(0x55eaff,1.8,9);trainHeadlight.position.set(0,1.5,5.9);lobbyTrain.add(trainHeadlight);
+// Prédios de fundo em camadas para dar profundidade real ao cenário.
+for(let i=0;i<9;i++){
+ const side=i%2===0?-1:1,depth=Math.floor(i/2),x=side*(8.3+depth*.8),z=-18-(i%3)*5;
+ const height=5.5+(i%4)*1.6,width=2.7+(i%3)*.55;
+ const building=new THREE.Group();building.position.set(x,0,z);lobbySet.add(building);
+ box(width,height,2.6,mat([0x18384d,0x27445b,0x30334f,0x174454][i%4]),0,height/2,0,building);
+ for(let y=1.4;y<height-.4;y+=1.25)for(let xx=-width*.28;xx<=width*.28;xx+=width*.55)box(.48,.62,.045,lobbyGlass,xx,y,1.33,building);
+ box(width+.2,.12,2.8,lobbyCyan,0,height,0,building);
+}
+// Pórtico da estação e vigas aéreas.
+for(const x of [-7.5,7.5]){
+ box(.28,7,.32,lobbyMetal,x,3.5,-13);
+ box(.34,.2,17,lobbyMetal,x*.5,6.9,-14);
+ const beacon=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),lobbyCyan);beacon.position.set(x,6.4,-13);lobbySet.add(beacon);
+}
+const portal=new THREE.Mesh(new THREE.TorusGeometry(3.1,.13,12,64),lobbyCyan);portal.position.set(0,3.25,-15.2);portal.scale.set(1.35,1.08,1);lobbySet.add(portal);
+const portalInner=new THREE.Mesh(new THREE.TorusGeometry(2.65,.045,8,64),lobbyPink);portalInner.position.set(0,3.25,-15.05);portalInner.scale.set(1.35,1.08,1);lobbySet.add(portalInner);
+// Letreiro volumétrico em uma placa no fundo, com textura original gerada no próprio jogo.
+const signCanvas=document.createElement('canvas');signCanvas.width=1200;signCanvas.height=300;
+const signCtx=signCanvas.getContext('2d');signCtx.clearRect(0,0,1200,300);signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.font='1000 150px system-ui,Arial';signCtx.lineJoin='round';signCtx.strokeStyle='#062237';signCtx.lineWidth=28;signCtx.strokeText('NEON RUNNER',600,145);const signGradient=signCtx.createLinearGradient(0,55,0,240);signGradient.addColorStop(0,'#ffffff');signGradient.addColorStop(.45,'#8ff5ff');signGradient.addColorStop(1,'#21aee8');signCtx.fillStyle=signGradient;signCtx.fillText('NEON RUNNER',600,145);signCtx.font='900 34px system-ui,Arial';signCtx.fillStyle='#ffd77b';signCtx.letterSpacing='12px';signCtx.fillText('MEGA EDITION',600,250);
+const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(9.2,2.3),new THREE.MeshBasicMaterial({map:signTexture,transparent:true,side:THREE.DoubleSide}));signMesh.position.set(0,6.1,-17.5);lobbySet.add(signMesh);
+const lobbyGlow=new THREE.PointLight(0x36dfff,3.2,28);lobbyGlow.position.set(0,5,-7);lobbySet.add(lobbyGlow);
+const lobbyWarm=new THREE.PointLight(0xffb65b,1.7,18);lobbyWarm.position.set(-6,4,-9);lobbySet.add(lobbyWarm);
+const lobbyFloaters=[];
+for(let i=0;i<24;i++){
+ const color=i%3===0?0xffd36c:i%3===1?0x55eaff:0xff5b9e;
+ const particle=new THREE.Mesh(new THREE.SphereGeometry(.035+(i%3)*.018,8,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.7}));
+ particle.position.set((Math.random()-.5)*17,1+Math.random()*5,-3-Math.random()*17);lobbySet.add(particle);
+ lobbyFloaters.push({mesh:particle,baseY:particle.position.y,phase:Math.random()*6,speed:.45+Math.random()*.65});
+}
+lobbyWorld.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+function showLobbyWorld(){
+ lobbyWorld.visible=true;cityGroup.visible=false;tunnelGroup.visible=false;
+ camera.position.set(0,3.8,8.4);camera.lookAt(0,1.25,-7);
+}
+showLobbyWorld();
+
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x06101b,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;scene.add(shadow);
 let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,powerClock=5,jumpV=0,jumpY=0,slideT=0,elapsed=0,magnetT=0,doubleT=0,shieldActive=false,powerIndex=0;
 function makeTrain(l,z){const g=new THREE.Group(),x=lanes[l];box(1.65,2.9,5.4,mat(0x23445b,.3,.5),x,1.55,0,g);box(1.48,.72,.08,mat(0x071522,.2,.6),x,2.1,2.73,g);box(1.7,.14,5.35,accent,x,2.98,0,g);for(let k=-1;k<=1;k++)box(.12,.42,.08,mat(0x9befff,.2),x+k*.48,2.1,2.79,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'train',hit:false})}
@@ -323,8 +390,8 @@ function makeHurdle(l,z){const g=new THREE.Group(),x=lanes[l];box(1.42,.58,.52,m
 function makeCoin(l,z){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,22),goldMat);m.position.set(lanes[l],1.35,z);scene.add(m);pickups.push({mesh:m,z,lane:l,taken:false})}
 function makePowerup(l,z,type){const g=new THREE.Group(),color=type==='magnet'?0x39dcff:type==='shield'?0x8dff9a:0xffcf55;const core=new THREE.Mesh(type==='double'?new THREE.TorusKnotGeometry(.34,.13,48,8):new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.2}));g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,8,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(lanes[l],1.45,z);scene.add(g);powerups.push({group:g,mesh:core,z,lane:l,type,taken:false,phase:Math.random()*6});}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}
-function reset(){for(const o of obstacles)scene.remove(o.group);for(const c of pickups)scene.remove(c.mesh);for(const p of powerups)scene.remove(p.group);obstacles.length=pickups.length=powerups.length=0;lane=1;targetX=0;runner.position.set(0,0,0);distance=coinCount=elapsed=0;speed=19;spawnClock=5;coinClock=1.2;powerClock=7;magnetT=0;doubleT=0;shieldActive=false;powerIndex=0;jumpV=jumpY=slideT=0;document.querySelector('#magnet-status').classList.remove('active');document.querySelector('#shield-status').classList.remove('active');document.querySelector('#double-status').classList.remove('active');dead=false;run=true;overlay.style.display='none';toast('Boa corrida!')}
-function endRun(){if(dead)return;dead=true;run=false;document.querySelector('#lobby-home').hidden=false;document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').textContent='CORRIDA FINALIZADA · '+Math.floor(distance)+' METROS · '+coinCount+' MOEDAS COLETADAS';document.querySelector('#lobby-result').hidden=false;startBtn.textContent='↻ CORRER NOVAMENTE';overlay.style.display='grid';updateLobbyUI()}
+function reset(){for(const o of obstacles)scene.remove(o.group);for(const c of pickups)scene.remove(c.mesh);for(const p of powerups)scene.remove(p.group);obstacles.length=pickups.length=powerups.length=0;lane=1;targetX=0;runner.position.set(0,0,0);distance=coinCount=elapsed=0;speed=19;spawnClock=5;coinClock=1.2;powerClock=7;magnetT=0;doubleT=0;shieldActive=false;powerIndex=0;jumpV=jumpY=slideT=0;document.querySelector('#magnet-status').classList.remove('active');document.querySelector('#shield-status').classList.remove('active');document.querySelector('#double-status').classList.remove('active');dead=false;run=true;lobbyWorld.visible=false;cityGroup.visible=true;tunnelGroup.visible=false;camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);overlay.style.display='none';toast('Boa corrida!')}
+function endRun(){if(dead)return;dead=true;run=false;document.querySelector('#lobby-home').hidden=false;document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').textContent='CORRIDA FINALIZADA · '+Math.floor(distance)+' METROS · '+coinCount+' MOEDAS COLETADAS';document.querySelector('#lobby-result').hidden=false;startBtn.textContent='↻ CORRER NOVAMENTE';overlay.style.display='grid';showLobbyWorld();updateLobbyUI()}
 function move(a){if(!run)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);targetX=lanes[lane];if(a==='jump'&&jumpY<.03&&slideT<=0)jumpV=8.4;if(a==='slide'&&jumpY<.1)slideT=.72}
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.action)}));
 addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
@@ -367,6 +434,6 @@ for(const p of powerups){p.z+=speed*dt;p.group.position.z=p.z;p.group.rotation.y
 for(let i=powerups.length-1;i>=0;i--)if(powerups[i].taken||powerups[i].z>13){scene.remove(powerups[i].group);powerups.splice(i,1)}
 for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
 document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
-else for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.lookAt(runner.position.x*.15,1.1,-8)}
+else{for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);runner.position.y=Math.sin(performance.now()*.0015)*.035;for(const f of lobbyFloaters){f.mesh.position.y=f.baseY+Math.sin(performance.now()*.001*f.speed+f.phase)*.22;f.mesh.rotation.y+=dt*.35}}if(run){camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.lookAt(runner.position.x*.15,1.1,-8)}}
 function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 </script></body></html>
