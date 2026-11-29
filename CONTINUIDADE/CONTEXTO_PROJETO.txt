@@ -3425,3 +3425,45 @@ PRÓXIMOS PASSOS:
 - Usuário deve testar o lobby e o botão JOGAR nas versões publicadas; se houver erro, corrigir apenas o ponto observado.
 
 FIM DA CONTINUIDADE 88.
+
+
+============================================================
+CONTINUIDADE 89 — README DA NOVA VERSÃO 3D (2026-11-29)
+============================================================
+
+PEDIDO:
+- Melhorar a apresentação da página principal do repositório, deixando a explicação do NEON RUNNER MEGA mais completa, clara e visualmente organizada.
+- A apresentação deve refletir a nova versão 3D, não as descrições antigas da V5/V7 monolítica.
+- Trabalhar exclusivamente na branch v7-mega-update. Não alterar main/V6.
+- Esta etapa é documentação; não modificar mecânicas nem arquivos do jogo.
+
+ANÁLISE:
+- O README anterior ainda se apresentava como "Neon Runner Mega — V5 Ascension".
+- Descrevia uma arquitetura antiga (index.html, css/style.css, js/) e funcionalidades antigas como modo online/ghost/ranking que não representam a apresentação atual da versão 3D.
+- A versão 3D ativa está em rebuild/prototype-3d/index.html.
+- A página correta para jogar é https://joprozim.github.io/Teste-/rebuild/prototype-3d/.
+- Foram conferidos no código 3D o lobby, Cidade Neon, personagens, loja, passe de batalha de 50 níveis, missões, evento sazonal, configurações e aviso de atualização mobile.
+- O manifesto atual indica versão 1.0.0; Android aponta para a página Releases, ainda dependendo de uma publicação real do APK. iOS permanece sem URL de distribuição.
+- O estado mobile deve ser descrito com transparência: Android possui pipeline de APK de depuração; iOS possui build experimental ainda sem assinatura compatível para instalação.
+
+ALTERAÇÃO:
+- README.md reescrito em português com apresentação do jogo 3D e link correto para a página jogável.
+- Incluídas seções: mundo do jogo, funcionamento, corredores/coleção, loja/equipamentos, passe de batalha, missões, eventos/temporadas, configurações, progresso/saves, plataformas, verificação de atualizações e informações do projeto.
+- Removidas descrições antigas que não correspondiam à versão 3D atual.
+- Nenhum arquivo do jogo ou sistema de gameplay foi alterado nesta etapa.
+
+COMMIT:
+- e6de3a9def0f3df5bb144102c9426bc7a88c2a3e — Rewrite README for the 3D NEON RUNNER MEGA project.
+
+VALIDAÇÃO / LIMITES:
+- A atualização do README foi confirmada pelo GitHub.
+- A página principal do repositório agora tem a nova apresentação na branch v7-mega-update.
+- Não foi feito teste visual do README em diferentes tamanhos de tela.
+- A documentação não significa que APK/IPA já estejam publicados ou instaláveis.
+- main/V6 permaneceu intacta.
+
+PRÓXIMO PASSO:
+- Usuário deve abrir https://github.com/joprozim/Teste-/tree/v7-mega-update e conferir o README.
+- Se desejar, fazer uma segunda rodada de refinamento visual e adicionar capturas reais do jogo, sem inventar imagens ou alterar o jogo.
+
+FIM DA CONTINUIDADE 89.
