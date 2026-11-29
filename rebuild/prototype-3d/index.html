@@ -205,12 +205,12 @@ function applyVisualQuality(){renderer.setPixelRatio(visualQuality==='lite'?Math
 applyVisualQuality();
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
 const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
-const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],eventTokens=[],powerups=[],tunnelSegments=[];
+const lanes=[-2.35,0,2.35],track=[],scenery=[],obstacles=[],pickups=[],eventTokens=[],powerups=[],tunnelSegments=[];
 const cityGroup=new THREE.Group(),tunnelGroup=new THREE.Group();
 scene.add(cityGroup,tunnelGroup);
 const TUNNEL_LENGTH=8.7,TUNNEL_GAP=0.035,TUNNEL_STEP=TUNNEL_LENGTH-TUNNEL_GAP,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_STEP*TUNNEL_COUNT;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
-for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
+for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.72,.72])track.push({mesh:box(.14,.17,150,railMat,x+dx,.055,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(2.45,.14,.38,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.12,1.12])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
 // Cidade viva: blocos variados agrupados para manter fachadas e detalhes juntos ao reciclar o cenário.
 const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280),mat(0x66516f),mat(0x3d665f)];
 const windowMats=[mat(0x7feaff,.3),mat(0xffd98a,.3),mat(0x9bb8ff,.35)];
