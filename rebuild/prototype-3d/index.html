@@ -364,6 +364,51 @@ for(let i=0;i<6;i++){
  segment.visible=false;scene.add(segment);runnerTrail.push(segment);
 }
 let limbs=[],head=null,heroModel=null;
+// Primeiro corredor externo de teste: modelo CC0 do Gobkit.
+// O modelo é carregado sob demanda; se a rede falhar, o Rex procedural continua funcionando.
+const GOBKIT_REX_MODEL_URL='https://gobkit.com/freebies/human023/NeonBiker.glb';
+let externalHeroRoot=null,externalHeroMixer=null,externalHeroActions={},externalHeroAction=null,externalHeroActionName='',externalHeroLoadStarted=false;
+function playExternalHeroAnimation(name){
+ if(!externalHeroMixer)return;
+ const key=Object.keys(externalHeroActions).find(k=>k.toLowerCase()===name.toLowerCase());
+ const next=key?externalHeroActions[key]:externalHeroActions[Object.keys(externalHeroActions).find(k=>k.toLowerCase()==='idle')];
+ if(!next||next===externalHeroAction)return;
+ next.reset().play();
+ if(externalHeroAction)externalHeroAction.crossFadeTo(next,.18,false);
+ externalHeroAction=next;externalHeroActionName=key||'Idle';
+}
+function loadExternalRexModel(){
+ if(externalHeroLoadStarted||externalHeroRoot)return;
+ externalHeroLoadStarted=true;
+ const loader=new GLTFLoader();
+ loader.load(GOBKIT_REX_MODEL_URL,gltf=>{
+  const model=gltf.scene;model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  const scale=size.y>0?2.34/size.y:1;
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
+  const root=new THREE.Group();root.add(model);root.visible=activeHeroId==='rex';runner.add(root);externalHeroRoot=root;
+  externalHeroMixer=new THREE.AnimationMixer(model);externalHeroActions={};
+  for(const clip of gltf.animations){externalHeroActions[clip.name]=externalHeroMixer.clipAction(clip)}
+  if(heroModel)heroModel.visible=activeHeroId!=='rex';
+  playExternalHeroAnimation(run?'Run':'Idle');
+  console.info('Modelo CC0 do Gobkit carregado para o Rex.',gltf.animations.map(a=>a.name));
+ },undefined,error=>{
+  console.warn('Modelo externo do Rex indisponível; mantendo o personagem original.',error);
+  externalHeroLoadStarted=false;
+  if(heroModel)heroModel.visible=true;
+ });
+}
+function syncExternalHeroModel(id){
+ if(id==='rex'){
+  if(externalHeroRoot){externalHeroRoot.visible=true;if(heroModel)heroModel.visible=false;playExternalHeroAnimation(run?'Run':'Idle')}
+  else{if(heroModel)heroModel.visible=true;loadExternalRexModel()}
+ }else{
+  if(externalHeroRoot)externalHeroRoot.visible=false;
+  if(heroModel)heroModel.visible=true;
+ }
+}
 function heroMesh(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function heroMat(color,roughness=.72,metalness=.08){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 function buildHeroModel(h){
@@ -557,7 +602,7 @@ function applyTrailSkin(){const colors={cyan:[0x55f2ff,0x168dff],purple:[0xd68af
 applyTrailSkin();
 function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringify(heroProgress))}catch{}}
 function applyHeroVisual(id){
- const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG.find(item=>item.id==='rex')||HERO_CATALOG[0];activeHeroId=h.id;buildHeroModel(h);
+ const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG.find(item=>item.id==='rex')||HERO_CATALOG[0];activeHeroId=h.id;buildHeroModel(h);syncExternalHeroModel(h.id);
 }
 
 let PASS_SAVE_KEY='neon-runner-battlepass-season-'+activeSeason.id;
@@ -783,7 +828,7 @@ startBtn.addEventListener('click',async()=>{
  startBtn.disabled=false;
  startRunFromLobby();
 });document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();setInterval(()=>{const previousSeason=activeSeason.id;refreshSeasonLabels();if(previousSeason!==activeSeason.id){updateBattlePassUI();renderSeasonRewards();updateLobbyUI()}},60000);const clock=new THREE.Clock();
-function update(dt){if(run){elapsed+=dt;const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;distance+=runSpeed*dt*.55;missionAdd('distance',runSpeed*dt*.55,false);speed=Math.min(37,23+distance*.008);headstartT=Math.max(0,headstartT-dt);sneakersT=Math.max(0,sneakersT-dt);document.querySelector('#sneakers-time').textContent=Math.ceil(sneakersT);document.querySelector('#sneakers-status').classList.toggle('active',sneakersT>0);document.querySelector('#headstart-time').textContent=Math.ceil(headstartT);document.querySelector('#headstart-status').classList.toggle('active',headstartT>0);
+function update(dt){if(externalHeroMixer){const wanted=run?'Run':'Idle';if(externalHeroActionName!==wanted)playExternalHeroAnimation(wanted);externalHeroMixer.update(dt)}if(run){elapsed+=dt;const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;distance+=runSpeed*dt*.55;missionAdd('distance',runSpeed*dt*.55,false);speed=Math.min(37,23+distance*.008);headstartT=Math.max(0,headstartT-dt);sneakersT=Math.max(0,sneakersT-dt);document.querySelector('#sneakers-time').textContent=Math.ceil(sneakersT);document.querySelector('#sneakers-status').classList.toggle('active',sneakersT>0);document.querySelector('#headstart-time').textContent=Math.ceil(headstartT);document.querySelector('#headstart-status').classList.toggle('active',headstartT>0);
 // Transições graduais entre cidade e túnel.
 // A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
 const smoothstep=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
