@@ -1776,3 +1776,35 @@ Verificação estática após a correção:
 Próximo passo:
 - Pedir ao usuário que recarregue a versão da branch v7-mega-update e teste.
 - Não iniciar novas funcionalidades até confirmar que o lobby aparece, personagem está visível, botões estão no lugar e JOGAR inicia a corrida.
+
+
+============================================================
+49. CORREÇÃO DOS BOTÕES DURANTE A CORRIDA E ROTAÇÃO DO PERSONAGEM — 2026-11-28
+============================================================
+
+Pedido do usuário:
+- Ao tocar em JOGAR, o jogo inicia e o personagem pode ser controlado, mas os botões/elementos do lobby continuavam visíveis.
+- No lobby, o personagem deve olhar para o cenário/trilhos, e não para a câmera.
+
+Causa do primeiro bug:
+- O overlay do lobby tem a regra CSS #overlay.lobby-overlay com display:block!important.
+- O reset() tentava esconder o overlay via style.display='none', mas a regra !important continuava vencendo a propriedade inline normal.
+- Resultado: os controles do lobby permaneciam visíveis durante a corrida.
+
+Correção enviada:
+- Commit do jogo: 4db232049b55bf8b761621656e8f99c54f117246.
+- Adicionada regra CSS de estado body.in-run #overlay.lobby-overlay { display:none!important; visibility:hidden!important; pointer-events:none!important; }.
+- A classe in-run já é ativada ao iniciar a corrida e removida ao retornar ao lobby; a regra agora oculta o overlay inteiro durante gameplay.
+- No showLobbyWorld(), runner.rotation.y=Math.PI gira o personagem para o lado oposto da câmera, olhando para o cenário.
+- No reset(), runner.rotation.y=0 restaura a orientação normal para correr.
+
+Verificação estática:
+- Confirmada a regra CSS para ocultar o overlay.
+- Confirmada ativação e remoção da classe in-run.
+- Confirmada rotação de 180 graus no lobby e restauração de 0 na corrida.
+- Confirmados handler do botão JOGAR e loop renderer.render.
+- Não houve teste visual no Safari/iPhone; solicitar ao usuário que teste e relatar que a validação é estática, não execução real.
+
+Próximo passo:
+- Usuário deve verificar: botões do lobby somem ao iniciar; personagem fica virado para os trilhos no lobby; controles de corrida continuam funcionando; lobby reaparece no fim.
+- Não adicionar funcionalidades novas antes dessa confirmação.
