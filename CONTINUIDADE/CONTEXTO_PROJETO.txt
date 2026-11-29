@@ -3186,3 +3186,33 @@ PENDÊNCIA PRIORITÁRIA (NÃO IMPLEMENTAR AGORA SEM NOVO PEDIDO):
 - Esta é uma ideia futura; não começar a conversão agora.
 
 FIM DA CONTINUIDADE 82.
+
+
+============================================================
+CONTINUIDADE 83 — REFINAMENTO VISUAL DOS PERSONAGENS CLÁSSICOS (2026-11-29)
+============================================================
+
+PEDIDO:
+- Melhorar a aparência dos personagens que já existem no jogo, deixando Volt (personagem do Passe de Batalha) exatamente como estava.
+- Prioridade máxima: evitar bugs e preservar as animações e o funcionamento dos personagens.
+
+ALTERAÇÃO APLICADA:
+- Arquivo: rebuild/prototype-3d/index.html
+- Branch: v7-mega-update
+- Adicionados detalhes visuais decorativos aos personagens diferentes de Volt: painel frontal do uniforme, pequenos acabamentos, proteções de joelho, punhos e solas/detalhes dos calçados.
+- As peças novas são filhas dos grupos já existentes dos membros/torso; não foram alterados pivôs, grupos animados, dimensões gerais do corredor, colisões, movimento ou seleção de personagens.
+- Volt foi explicitamente excluído do novo bloco de refinamento e seu visual existente foi preservado.
+
+COMMIT:
+- f2fe22e190b2b53fb3b02d2a03c4ab3ccc8b16b1 — Polish classic runner character details without changing rig.
+
+VALIDAÇÃO:
+- Conferido que o bloco novo é aplicado somente quando h.id !== 'volt'.
+- Verificada a sintaxe JavaScript isolada da função buildHeroModel após a alteração.
+- Não foi realizado teste visual em navegador nem gameplay real no Safari/iPhone. Portanto, não declarar os personagens livres de bugs até o usuário testar.
+
+PRÓXIMO PASSO:
+- Usuário deve abrir o jogo e conferir visualmente os personagens clássicos e executar uma corrida curta para verificar animações e troca de personagem.
+- Se notar qualquer peça desalinhada, corrigir somente o detalhe específico sem mexer no rig.
+
+FIM DA CONTINUIDADE 83.
