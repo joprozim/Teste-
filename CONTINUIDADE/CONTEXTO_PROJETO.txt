@@ -3066,3 +3066,41 @@ PRÓXIMO PASSO:
 - Não alterar main/V6.
 
 FIM DA CONTINUIDADE 77.
+
+
+
+============================================================
+CONTINUIDADE 78 — CORREÇÃO DO MATERIAL DO PORTÃO E ALTURA DO CONTAINER (2026-11-29)
+============================================================
+
+PISTA APRESENTADA PELO USUÁRIO:
+- Outra IA identificou uma referência à variável "accent" dentro de makeGate(), fora do escopo em que ela era definida.
+- A função é executada quando portões são criados durante a corrida. Uma ReferenceError ali pode interromper o update e fazer a renderização deixar de avançar.
+- Também foi apontado que #game não tinha width/height explícitos.
+
+VERIFICAÇÃO DIRETA NO ARQUIVO:
+- Confirmado em rebuild/prototype-3d/index.html que makeGate() usava accent no material do topo do portão.
+- Confirmado que cyanMat já é declarado antes da função e já é usado em elementos neon do cenário.
+- Confirmado que a regra CSS original de #game era apenas position:fixed;inset:0.
+
+CORREÇÕES APLICADAS:
+1. makeGate(): substituído accent por cyanMat no material do topo do portão.
+2. CSS #game: adicionados width:100%;height:100%.
+3. Mantido o isolamento temporário do motor de áudio iniciado na Continuidade 77 para que o teste continue isolando essa variável. Áudio permanece desativado temporariamente; chamadas audioSfx/startGameMusic continuam como funções vazias.
+4. Nenhum outro sistema de gameplay foi intencionalmente alterado.
+
+COMMIT:
+- 1c7e32076de137160701b877cfde191a36922900 — Fix undefined gate material and mobile game container sizing.
+
+VALIDAÇÃO ESTÁTICA:
+- Confirmado makeGate usa cyanMat.
+- Confirmado que makeGate não contém mais a referência accent.
+- Confirmada regra CSS #game com largura e altura explícitas.
+- Confirmado que o áudio continua isolado.
+- Não foi possível executar Safari/iPhone real; correção precisa de confirmação do usuário.
+
+PRÓXIMO PASSO:
+- Recarregar a página do jogo e testar se o lobby aparece e se a corrida continua funcionando quando os portões surgem.
+- Se funcionar, reavaliar a reintrodução do áudio em etapas, sem misturar alterações.
+
+FIM DA CONTINUIDADE 78.
