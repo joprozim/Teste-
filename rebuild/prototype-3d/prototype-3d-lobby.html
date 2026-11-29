@@ -1,0 +1,431 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07111f"><title>Neon Runner Mega</title>
+<style>
+
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:space-between;align-items:flex-start;opacity:0;transition:opacity .25s;z-index:15}
+body.playing #hud{opacity:1}
+.stat{background:#071827c9;border:1px solid #58dcff55;border-radius:14px;padding:9px 13px;backdrop-filter:blur(10px)}
+.stat small{display:block;color:#8eb6c9;font-size:10px;font-weight:800;letter-spacing:.12em}
+.stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+#brand{position:absolute;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-weight:1000;letter-spacing:-.06em;font-size:clamp(18px,4vw,28px);text-shadow:0 0 20px #28dfff88;white-space:nowrap}
+#brand span{color:#4ce4ff}
+#controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;opacity:0;z-index:15}
+body.playing #controls{opacity:1}
+.pad{display:flex;gap:9px;pointer-events:auto}
+.pad button{width:58px;height:54px;padding:0;border-radius:15px;font-size:20px;background:#09243bd9;color:#d9f8ff;border:1px solid #60dfff88;box-shadow:0 4px 0 #03101d;cursor:pointer}
+#power-status{position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:7px;white-space:nowrap;pointer-events:none;z-index:15}
+.power{display:none;padding:6px 10px;border-radius:20px;background:#071827dc;border:1px solid #58dcff88;color:#d9f8ff;font-size:11px;font-weight:900;text-shadow:0 0 10px #42dcff}
+.power.active{display:block}
+#toast{position:absolute;top:calc(90px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#071827d9;border:1px solid #56dfff66;padding:8px 14px;border-radius:20px;font-size:12px;color:#c9f6ff;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+
+/* LOBBY cyber — 3D aparece atrás */
+#overlay{
+  position:absolute;inset:0;display:block;padding:0;overflow:hidden;z-index:20;
+  background:
+    linear-gradient(90deg,#020814f2 0%,#02081488 18%,transparent 40%,transparent 58%,#02081477 78%,#020814f5 100%),
+    linear-gradient(180deg,#050d18cc 0%,transparent 30%,transparent 68%,#020814ee 100%);
+}
+.lobby-shell{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:transparent;border:0;box-shadow:none;overflow:hidden}
+.lobby-shell:before{display:none}
+.lobby-top{height:auto;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 8px;border:0}
+.lobby-brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;border:1px solid #5be8ff88;background:linear-gradient(145deg,#1a6b8a,#09243a);font-weight:1000;font-size:18px;color:#baf8ff;box-shadow:0 0 20px #21cfff44}
+.lobby-brand strong{display:block;font-size:14px;letter-spacing:.04em}
+.lobby-brand i{font-style:normal;color:#55e7ff}
+.lobby-brand small,.lobby-wallet small{display:block;font-size:8px;letter-spacing:.18em;color:#729caf;font-weight:900;margin-top:2px}
+.lobby-wallet{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #5be8ff55;border-radius:999px;background:#071827bb;backdrop-filter:blur(10px);box-shadow:0 0 24px #1acfff22}
+.lobby-wallet>span{font-size:16px;color:#7cf0ff}
+.lobby-wallet strong{font-size:16px;color:#e8fbff;font-variant-numeric:tabular-nums}
+
+.lobby-home{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(200px,270px);align-items:center;padding:6px 16px 16px;gap:10px;overflow:hidden;position:relative}
+.lobby-copy{display:none}
+
+.lobby-menu{justify-self:end;align-self:center;display:flex;flex-direction:column;gap:11px;width:min(270px,92vw);z-index:5}
+.menu-btn{appearance:none;width:100%;min-height:52px;padding:14px 18px;border-radius:14px;cursor:pointer;font:900 13px/1 system-ui,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d9f8ff;background:linear-gradient(180deg,#0c304ecc,#061a2cf0);border:1.5px solid #4adfffaa;box-shadow:0 0 0 1px #4adfff22,0 0 22px #1ad0ff40,inset 0 1px #ffffff18;text-shadow:0 0 12px #5befff66;transition:transform .12s,box-shadow .12s,border-color .12s;touch-action:manipulation}
+.menu-btn:hover,.menu-btn:focus-visible{border-color:#9af6ff;box-shadow:0 0 0 1px #7ef0ff55,0 0 28px #2ad8ff55,inset 0 1px #ffffff22;outline:none}
+.menu-btn:active{transform:scale(.98)}
+.menu-btn.primary{color:#041820;background:linear-gradient(180deg,#b8fbff,#3fd0f5 55%,#1aa8d4);border-color:#c9ffff;box-shadow:0 4px 0 #0a6e8c,0 0 30px #2ad8ff55;text-shadow:none}
+.menu-btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #0a6e8c}
+.menu-btn.ghost{background:#06101899;border-color:#4adfff44;color:#9fd8ea;box-shadow:none;min-height:44px;font-size:12px}
+
+.featured-hero{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:4;pointer-events:none}
+.hero-glow,.hero-orbit,.hero-platform,.featured-label{display:none}
+.featured-info{position:static;transform:none;text-align:left;padding:10px 14px;border-radius:14px;background:#071827c4;border:1px solid #5be8ff44;backdrop-filter:blur(12px)}
+.featured-info small{display:block;color:#77a9bd;font-size:8px;letter-spacing:.2em;font-weight:900}
+.featured-info strong{display:block;font-size:22px;letter-spacing:.04em;color:#e8fbff;margin-top:2px}
+.featured-info>span{color:#5be5ff;font-size:9px;font-weight:900;letter-spacing:.13em}
+.featured-level{position:static;width:min(200px,70vw);padding:8px 12px;border-radius:12px;background:#071a2bcc;border:1px solid #70e8ff25}
+.featured-level>span{display:block;font-size:7px;letter-spacing:.14em;color:#77a9bd;font-weight:900}
+.featured-level>b{display:block;margin:4px 0;color:#dffaff;font-size:11px}
+.progress-track{height:5px;border-radius:10px;background:#18384b;overflow:hidden}
+.progress-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#2bc7f4,#b7fbff);box-shadow:0 0 12px #44dfff;transition:width .25s}
+.lobby-footer{display:none}
+.lobby-result{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;margin:0;max-width:min(520px,92vw);padding:10px 16px;border:1px solid #ffcf7655;border-radius:12px;background:#372b1acc;color:#ffe4a0;text-align:center;font-size:12px;font-weight:900;backdrop-filter:blur(10px)}
+
+.hero-screen{position:absolute;inset:0;z-index:8;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#030914f2;backdrop-filter:blur(10px);overflow:auto}
+.screen-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.screen-heading small{font-size:8px;color:#5dddf5;font-weight:1000;letter-spacing:.22em}
+.screen-heading h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.06em;margin:5px 0}
+.screen-heading h2 em{font-style:normal;color:#55e5ff}
+.screen-heading p{margin:0;color:#8fb1c2;font-size:11px}
+.close-screen{min-height:40px;padding:0 14px;font-size:9px;white-space:nowrap;cursor:pointer;background:#102c40;color:#c5f5ff;border:1px solid #5ce4ff55;border-radius:12px;font-weight:900;letter-spacing:.08em}
+.roster-summary{display:flex;justify-content:space-between;gap:12px;margin:16px 0 12px;padding:11px 14px;border:1px solid #5ce4ff25;border-radius:10px;background:#0a263a;color:#80a9bb;font-size:8px;letter-spacing:.12em;font-weight:900}
+.roster-summary b{color:#e2faff;margin-left:5px}
+.hero-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:2px 3px 12px}
+.hero-card{position:relative;min-width:0;min-height:112px;padding:12px 8px 10px;border:1px solid #3c6578;border-radius:13px;background:linear-gradient(155deg,#12344a,#0a1d30);color:#e9faff;box-shadow:inset 0 1px #fff1;text-align:left;cursor:pointer}
+.hero-card.selected{border-color:#6beaff;box-shadow:0 0 0 1px #6beaff66,0 0 22px #2acfff20}
+.hero-card.locked{opacity:.58;filter:saturate(.5)}
+.hero-avatar{width:38px;height:38px;display:grid;place-items:center;margin-bottom:8px;border-radius:12px;background:var(--hero-color);color:#071827;font-size:17px;font-weight:1000}
+.hero-card strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-card small{display:block;margin-top:3px;color:#83aabb;font-size:8px}
+.hero-card .lock-mark,.hero-card .owned-mark{position:absolute;top:8px;right:8px;font-size:12px}
+.hero-card .owned-mark{color:#69f1c2}
+.selection-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:10px;padding-top:15px;border-top:1px solid #6fe7ff24}
+.selection-footer small{display:block;color:#6e9caf;font-size:8px;letter-spacing:.17em}
+.selection-footer strong{display:block;color:#e7fbff;font-size:17px;margin-top:3px}
+.selection-footer .play-cta,.play-cta{min-height:44px;padding:0 18px;border:0;border-radius:12px;cursor:pointer;font:900 11px/1 system-ui;letter-spacing:.08em;background:linear-gradient(110deg,#c7fbff,#4adcf7 55%,#2aaedc);color:#042035;box-shadow:0 4px 0 #08779b}
+[hidden]{display:none!important}
+@media(max-width:720px){
+  .lobby-home{grid-template-columns:1fr;padding:6px 12px 12px}
+  .lobby-menu{width:100%;justify-self:stretch;align-self:end}
+  .menu-btn{min-height:48px;font-size:12px}
+  .featured-hero{left:12px;bottom:calc(220px + env(safe-area-inset-bottom))}
+  .hero-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay">
+ <section class="lobby-shell">
+  <header class="lobby-top">
+   <div class="lobby-brand"><span class="brand-mark">N</span><div><strong>NEON <i>RUNNER</i></strong><small>MEGA EDITION</small></div></div>
+   <div class="lobby-wallet"><span>✦</span><div><small>CARTEIRA</small><strong id="lobby-coins">0</strong></div></div>
+  </header>
+  <div id="lobby-home" class="lobby-home">
+   <div class="lobby-copy" hidden>
+    <div class="season-tag"><span></span> TEMPORADA ZERO</div>
+    <div class="lobby-actions"></div>
+   </div>
+   <nav class="lobby-menu" aria-label="Menu principal">
+    <button type="button" id="start" class="menu-btn primary">COMEÇAR</button>
+    <button type="button" id="btn-battle" class="menu-btn">PASTA DE BATALHA</button>
+    <button type="button" id="open-heroes" class="menu-btn">PERSONAGENS</button>
+    <button type="button" id="btn-settings" class="menu-btn">CONFIGURAÇÕES</button>
+    <button type="button" id="btn-exit" class="menu-btn ghost">SAIR</button>
+   </nav>
+   <div class="featured-hero">
+    <div class="featured-info"><small>SEU PERSONAGEM</small><strong id="featured-name">REX</strong><span id="featured-rarity">COMUM · INICIAL</span></div>
+    <div class="featured-level"><span>PROGRESSO DE DESBLOQUEIO</span><b id="hero-progress-label">0 / 35</b><div class="progress-track"><i id="hero-progress-bar"></i></div></div>
+   </div>
+  </div>
+  <section id="hero-screen" class="hero-screen" hidden>
+   <div class="screen-heading"><div><small>COLECIONE · DESBLOQUEIE · EQUIPE</small><h2>SEUS <em>CORREDORES</em></h2><p>Ganhe moedas nas corridas para liberar novos personagens.</p></div><button id="close-heroes" class="close-screen">← VOLTAR</button></div>
+   <div class="roster-summary"><span>✦ <b id="owned-count">1</b>/11 DESBLOQUEADOS</span><span>MOEDAS ACUMULADAS <b id="roster-coins">0</b></span></div>
+   <div id="hero-grid" class="hero-grid"></div>
+   <div class="selection-footer"><div><small>SELECIONADO</small><strong id="selected-hero-name">REX</strong></div><button id="equip-hero" class="play-cta">EQUIPAR PERSONAGEM</button></div>
+  </section>
+  <div id="lobby-result" class="lobby-result" hidden></div>
+  <footer class="lobby-footer" hidden><span>NEON RUNNER MEGA</span></footer>
+ </section>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
+const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xc8f5ff,0x25364c,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
+const box=(w,h,d,ma,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+const lanes=[-2.15,0,2.15],track=[],scenery=[],obstacles=[],pickups=[],powerups=[],tunnelSegments=[];
+const cityGroup=new THREE.Group(),tunnelGroup=new THREE.Group();
+scene.add(cityGroup,tunnelGroup);
+const TUNNEL_LENGTH=8.7,TUNNEL_GAP=0.035,TUNNEL_STEP=TUNNEL_LENGTH-TUNNEL_GAP,TUNNEL_COUNT=16,TUNNEL_LOOP=TUNNEL_STEP*TUNNEL_COUNT;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),groundMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.12,-40);floor.receiveShadow=true;scene.add(floor);
+for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mesh:box(.13,.16,150,railMat,x+dx,.05,-48),kind:'rail'});for(let i=0;i<34;i++)track.push({mesh:box(1.65,.13,.34,sleeperMat,x,.02,-i*4-5),kind:'sleeper'});for(const dx of [-1.02,1.02])track.push({mesh:box(.035,.025,150,cyanMat,x+dx,.17,-48),kind:'line'})}
+// Cidade viva: blocos variados agrupados para manter fachadas e detalhes juntos ao reciclar o cenário.
+const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280),mat(0x66516f),mat(0x3d665f)];
+const windowMats=[mat(0x7feaff,.3),mat(0xffd98a,.3),mat(0x9bb8ff,.35)];
+const signMats=[mat(0x123e59,.35,.25),mat(0x542b62,.35,.25),mat(0x80502b,.35,.2)];
+function makeCityBlock(side,index){
+ const g=new THREE.Group(),variant=index%6;
+ const baseX=side*(7.6+(index%3)*.65);
+ const buildingCount=variant===2||variant===5?2:1;
+ for(let b=0;b<buildingCount;b++){
+  const w=variant===1?3.1:2.5+(b%2)*.65,h=variant===3?7+((index*3)%5):8+((index*7+b*4)%11);
+  const x=(b-(buildingCount-1)/2)*3.05;
+  const depth=variant===4?3.8:3.1;
+  const body=box(w,h,depth,cityMats[(index+b*2)%cityMats.length],x,h/2-.1,0,g);
+  if(variant===1||variant===4)box(w+.12,.22,depth+.12,mat(0x172d42),x,h-.1,0,g);
+  const floors=Math.max(2,Math.floor((h-1.8)/2.15));
+  for(let floor=0;floor<floors;floor++){
+   const count=Math.max(2,Math.floor(w/.85));
+   for(let col=0;col<count;col++){
+    const wx=x-w/2+.48+col*((w-.75)/Math.max(1,count-1));
+    const wy=1.35+floor*2.05;
+    box(.38,.62,.055,windowMats[(index+floor+col)%windowMats.length],wx,wy,depth/2+.035,g);
+   }
+  }
+  if(variant===0||variant===2||variant===5){
+   const shopY=1.25;
+   box(w*.92,1.25,.12,mat(0x102538,.45),x,shopY,depth/2+.08,g);
+   box(w*1.04,.22,.2,signMats[(index+b)%3],x,2.05,depth/2+.13,g);
+   box(w*.72,.08,.22,cyanMat,x,2.06,depth/2+.25,g);
+   if(variant===5)box(w*.9,.18,.35,mat(0xffa34d),x,2.85,depth/2+.08,g);
+  }
+  if(variant===3||variant===4){
+   box(w*.82,.9,.14,signMats[index%3],x,h*.68,depth/2+.1,g);
+   box(w*.62,.1,.17,goldMat,x,h*.68,depth/2+.2,g);
+  }
+ }
+ // Placa/outdoor independente em alguns quarteirões.
+ if(index%3===0){
+  const signX=side===1?-1.8:1.8;
+  box(1.9,1.05,.16,mat(0x142b45),signX,5.1,2,g);
+  box(1.55,.12,.2,cyanMat,signX,5.42,2.1,g);
+  box(.95,.1,.2,goldMat,signX,4.82,2.1,g);
+  box(.12,2.4,.12,railMat,signX,3.55,2,g);
+ }
+ // Poste de iluminação em quarteirões alternados.
+ if(index%2===0){
+  const px=side===1?-3.1:3.1;
+  box(.13,4.6,.13,railMat,px,2.3,2.8,g);
+  box(1.15,.12,.14,railMat,px-side*.42,4.52,2.8,g);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshBasicMaterial({color:0xffe5a0}));
+  lamp.position.set(px-side*.88,4.42,2.8);g.add(lamp);
+ }
+ // Semáforo urbano em alguns cruzamentos cenográficos.
+ if(index%4===1){
+  const sx=side===1?-2.5:2.5;
+  box(.12,3.2,.12,darkMat,sx,1.6,3.3,g);
+  box(.42,.95,.3,mat(0x17212c),sx,3.35,3.3,g);
+  for(let k=0;k<3;k++){
+   const colors=[0xff514d,0xffd45e,0x57ed91];
+   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),new THREE.MeshBasicMaterial({color:colors[k]}));
+   lamp.position.set(sx,3.65-k*.3,3.48);g.add(lamp);
+  }
+ }
+ g.position.set(baseX,0,-index*12-12);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ cityGroup.add(g);scenery.push(g);
+}
+const darkMat=mat(0x101b29);
+for(const side of [-1,1])for(let i=0;i<12;i++)makeCityBlock(side,i);
+// Túnel real em GLB, baixado de vinish.dev (CC BY 4.0).
+// O modelo é repetido em segmentos para formar uma passagem contínua.
+const tunnelLoader=new GLTFLoader();
+tunnelLoader.load('./subway-tunnel-curve.glb',gltf=>{
+ const tunnelTemplate=gltf.scene;
+ tunnelTemplate.traverse(obj=>{if(obj.isMesh){obj.castShadow=false;obj.receiveShadow=false}});
+ for(let i=0;i<TUNNEL_COUNT;i++){
+  const segment=tunnelTemplate.clone(true);
+  segment.position.set(0,0,-340-i*TUNNEL_STEP);
+  tunnelGroup.add(segment);tunnelSegments.push(segment);
+ }
+},undefined,error=>{console.error('Falha ao carregar subway-tunnel-curve.glb',error);toast('Não foi possível carregar o túnel 3D')});
+// Elementos de cenário: postes luminosos e placas laterais para dar mais identidade à pista.
+for(const side of [-1,1])for(let i=0;i<6;i++){
+ const prop=new THREE.Group(),z=-i*22-18,x=side*6.55;
+ box(.16,4.8,.16,railMat,0,2.4,0,prop);
+ box(.95,.13,.13,railMat,-side*.42,4.65,0,prop);
+ box(.34,.2,.34,cyanMat,-side*.82,4.48,0,prop);
+ box(1.15,1.05,.14,mat(i%2?0x153d59:0x382b59,.35,.35),side*.12,2.65,.08,prop);
+ box(.88,.12,.17,cyanMat,side*.12,3.08,.17,prop);
+ box(.62,.08,.17,goldMat,side*.12,2.27,.17,prop);
+ prop.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});prop.position.set(x,0,z);cityGroup.add(prop);scenery.push(prop);
+}
+// Estações urbanas com plataformas, cobertura, placas, bancos e trens estacionados.
+function makeStation(side,index){
+ const g=new THREE.Group(),px=side*4.45,tx=side*6.55;
+ const platformMat=mat(0x536b79,.82),roofMat=mat(0x263d52,.48,.35),pillarMat=mat(0x8ba6b5,.38,.55);
+ // Plataforma elevada paralela à pista.
+ box(2.35,.34,29,platformMat,px,.02,0,g);
+ box(2.38,.12,29,cyanMat,px-side*1.08,.25,0,g);
+ // Cobertura da estação com suportes espaçados.
+ box(3.05,.22,27,roofMat,px,4.15,0,g);
+ for(const z of [-12,-6,0,6,12]){
+  box(.16,3.95,.16,pillarMat,px-side*1.35,2.05,z,g);
+  box(.16,3.95,.16,pillarMat,px+side*1.35,2.05,z,g);
+ }
+ // Placa grande de identificação e letreiro luminoso.
+ box(2.5,.9,.16,mat(0x10283d,.4,.35),px,3.35,-13.7,g);
+ box(1.9,.12,.2,cyanMat,px,3.52,-13.58,g);
+ box(1.25,.1,.2,goldMat,px,3.18,-13.58,g);
+ // Bancos e luminárias na plataforma.
+ for(const z of [-7,7]){
+  box(1.25,.16,.42,mat(0x1b2b38),px,.72,z,g);
+  box(.12,.62,.12,pillarMat,px-side*.48,.42,z,g);
+  box(.12,.62,.12,pillarMat,px+side*.48,.42,z,g);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe4a0}));
+  lamp.position.set(px,3.78,z);g.add(lamp);
+ }
+ // Trem estacionado em via lateral cenográfica, fora das três faixas jogáveis.
+ const trainMat=mat(index%2?0x28516b:0x34465f,.32,.48),windowMat=mat(0x77dfff,.22,.45);
+ box(2.05,2.55,20,trainMat,tx,1.48,0,g);
+ box(2.1,.16,19.8,cyanMat,tx,2.78,0,g);
+ for(let z=-8;z<=8;z+=2.7){
+  box(.055,1.02,.08,mat(0x13283b),tx,1.78,z,g);
+  box(.055,.78,.09,windowMat,tx-side*.0,1.92,z-.12,g);
+ }
+ box(2.08,.22,1.1,mat(0x172c40),tx,1.35,10.05,g);
+ for(const z of [-7,-2,3,8]){
+  for(const dx of [-.78,.78]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.12,12),mat(0x111a25));
+   wheel.rotation.z=Math.PI/2;wheel.position.set(tx+dx,.45,z);g.add(wheel);
+  }
+ }
+ g.position.set(0,0,-145);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+ cityGroup.add(g);scenery.push(g);
+}
+makeStation(-1,0);makeStation(1,1);
+const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
+box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
+const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
+const heroGear=new THREE.Group();runner.add(heroGear);
+const HERO_CATALOG=[
+ {id:'rex',name:'Rex',unlock:0,suit:0x172b42,accent:0x4be5ff,dark:0x101b29,hair:0x26344a,gear:'cap'},
+ {id:'luna',name:'Luna',unlock:35,suit:0x4b2947,accent:0xff5fa2,dark:0x24172e,hair:0x552c50,gear:'ponytail'},
+ {id:'kai',name:'Kai',unlock:90,suit:0x174638,accent:0x3ddc84,dark:0x102c27,hair:0x242b35,gear:'headband'},
+ {id:'mec',name:'Mecânico',unlock:160,suit:0x6b4927,accent:0xe8a33d,dark:0x28394a,hair:0x4a3528,gear:'goggles'},
+ {id:'pixel',name:'Pixel',unlock:250,suit:0x172c4b,accent:0x00e5ff,dark:0x101c36,hair:0x243d58,gear:'visor'},
+ {id:'zed',name:'Zed',unlock:360,suit:0x39314f,accent:0xb36bff,dark:0x171426,hair:0x171426,gear:'hood'},
+ {id:'ninja',name:'Ninja',unlock:500,suit:0x252b3b,accent:0xa7b0c7,dark:0x111724,hair:0x111724,gear:'mask'},
+ {id:'atl',name:'Atleta',unlock:680,suit:0x174b50,accent:0x2fd0c0,dark:0x12383d,hair:0x54372b,gear:'headband'},
+ {id:'blaze',name:'Blaze',unlock:880,suit:0x4b2630,accent:0xff5722,dark:0x291b2b,hair:0x3a2022,gear:'flame'},
+ {id:'nova',name:'Nova',unlock:1120,suit:0x304d76,accent:0xffb020,dark:0x1c3457,hair:0xd9e5f4,gear:'antenna'},
+ {id:'echo',name:'Echo',unlock:1400,suit:0x28536a,accent:0x9ef0ff,dark:0x16394b,hair:0xd6ffff,gear:'visor'}
+];
+const HERO_SAVE_KEY='neon-runner-3d-heroes-v1';
+function loadHeroProgress(){
+ try{const data=JSON.parse(localStorage.getItem(HERO_SAVE_KEY)||'{}');return{totalCoins:Math.max(0,Math.floor(Number(data.totalCoins)||0)),unlocked:Array.isArray(data.unlocked)?[...new Set(['rex',...data.unlocked.filter(id=>HERO_CATALOG.some(h=>h.id===id))])]:['rex'],active:typeof data.active==='string'&&HERO_CATALOG.some(h=>h.id===data.active)?data.active:'rex'};}
+ catch{return{totalCoins:0,unlocked:['rex'],active:'rex'}}
+}
+let heroProgress=loadHeroProgress(),activeHeroId='rex';
+function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringify(heroProgress))}catch{}}
+function applyHeroVisual(id){
+ const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;
+ suit.color.setHex(h.suit);accent.color.setHex(h.accent);accent.emissive.setHex(h.accent);dark.color.setHex(h.dark);hair.material=mat(h.hair,.65);
+ while(heroGear.children.length)heroGear.remove(heroGear.children[0])
+ const gearMat=new THREE.MeshStandardMaterial({color:h.accent,emissive:h.accent,emissiveIntensity:.65,metalness:.25,roughness:.35});
+ const addGear=(geometry,x,y,z,scaleX=1,scaleY=1,scaleZ=1)=>{const mesh=new THREE.Mesh(geometry,gearMat);mesh.position.set(x,y,z);mesh.scale.set(scaleX,scaleY,scaleZ);heroGear.add(mesh)};
+ if(h.gear==='cap'||h.gear==='headband')addGear(new THREE.BoxGeometry(.62,.12,.42),0,2.22,0);
+ if(h.gear==='visor')addGear(new THREE.BoxGeometry(.58,.16,.22),0,2.02,.22);
+ if(h.gear==='goggles')addGear(new THREE.TorusGeometry(.22,.055,7,16),0,1.98,.25,1.35,.55,.7);
+ if(h.gear==='hood')addGear(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI*.55),0,2.02,0,1.1,1,1);
+ if(h.gear==='mask')addGear(new THREE.BoxGeometry(.48,.16,.12),0,1.86,.23);
+ if(h.gear==='ponytail')addGear(new THREE.ConeGeometry(.12,.55,8),.28,1.88,-.08,1,1,1);
+ if(h.gear==='flame'){for(let i=-1;i<=1;i++)addGear(new THREE.ConeGeometry(.1,.42,7),i*.16,2.28,0,1,1,1)}
+ if(h.gear==='antenna'){addGear(new THREE.CylinderGeometry(.025,.035,.38,8),.12,2.28,0);addGear(new THREE.SphereGeometry(.1,8,8),.12,2.5,0)}
+}
+let selectedHeroId=heroProgress.active;
+function updateLobbyUI(){
+ const active=HERO_CATALOG.find(h=>h.id===heroProgress.active)||HERO_CATALOG[0];
+ const unlocked=heroProgress.unlocked;
+ document.querySelector('#lobby-coins').textContent=heroProgress.totalCoins.toLocaleString('pt-BR');
+ document.querySelector('#featured-name').textContent=active.name.toUpperCase();
+ document.querySelector('#featured-rarity').textContent=active.unlock===0?'COMUM · INICIAL':(unlocked.includes(active.id)?'CORREDOR DESBLOQUEADO':'CORREDOR');
+ const next=HERO_CATALOG.find(h=>!unlocked.includes(h.id));
+ const progressLabel=document.querySelector('#hero-progress-label'),bar=document.querySelector('#hero-progress-bar');
+ if(next){const previous=HERO_CATALOG[HERO_CATALOG.indexOf(next)-1]?.unlock||0;progressLabel.textContent=heroProgress.totalCoins+' / '+next.unlock;bar.style.width=Math.max(0,Math.min(100,(heroProgress.totalCoins-previous)/(next.unlock-previous)*100))+'%'}
+ else{progressLabel.textContent='ELENCO COMPLETO';bar.style.width='100%'}
+ document.querySelector('#owned-count').textContent=unlocked.length;
+ document.querySelector('#roster-coins').textContent=heroProgress.totalCoins.toLocaleString('pt-BR');
+ selectedHeroId=unlocked.includes(selectedHeroId)?selectedHeroId:heroProgress.active;
+ document.querySelector('#selected-hero-name').textContent=(HERO_CATALOG.find(h=>h.id===selectedHeroId)||HERO_CATALOG[0]).name.toUpperCase();
+ const grid=document.querySelector('#hero-grid');
+ grid.innerHTML=HERO_CATALOG.map(h=>{
+  const owned=unlocked.includes(h.id),selected=h.id===selectedHeroId;
+  const color='#'+h.accent.toString(16).padStart(6,'0');
+  const status=owned?(h.id===heroProgress.active?'EQUIPADO':'DESBLOQUEADO'):(heroProgress.totalCoins+'/'+h.unlock+' moedas');
+  return '<button class="hero-card '+(owned?'':'locked')+' '+(selected?'selected':'')+'" data-hero="'+h.id+'" '+(owned?'':'disabled')+' style="--hero-color:'+color+'"><span class="hero-avatar">'+h.name.charAt(0)+'</span><strong>'+h.name+'</strong><small>'+status+'</small><span class="'+(owned?'owned-mark':'lock-mark')+'">'+(owned?'✓':'🔒')+'</span></button>';
+ }).join('');
+ grid.querySelectorAll('[data-hero]').forEach(button=>button.addEventListener('click',()=>{
+  selectedHeroId=button.dataset.hero;updateLobbyUI();
+ }));
+}
+function showHeroScreen(show){
+ document.querySelector('#lobby-home').hidden=show;
+ document.querySelector('#hero-screen').hidden=!show;
+ document.querySelector('#lobby-result').hidden=true;
+ updateLobbyUI();
+}
+document.querySelector('#open-heroes').addEventListener('click',()=>showHeroScreen(true));
+document.querySelector('#close-heroes').addEventListener('click',()=>showHeroScreen(false));
+document.querySelector('#equip-hero').addEventListener('click',()=>{
+ if(!heroProgress.unlocked.includes(selectedHeroId))return;
+ heroProgress.active=selectedHeroId;applyHeroVisual(selectedHeroId);saveHeroProgress();updateLobbyUI();toast('✦ '+(HERO_CATALOG.find(h=>h.id===selectedHeroId)?.name||'Personagem')+' equipado!');
+});
+function awardHeroCoin(){
+ heroProgress.totalCoins++;
+ let unlockedNow=null;
+ for(const hero of HERO_CATALOG){if(heroProgress.totalCoins>=hero.unlock&&!heroProgress.unlocked.includes(hero.id)){heroProgress.unlocked.push(hero.id);unlockedNow=hero}}
+ if(unlockedNow){heroProgress.active=unlockedNow.id;applyHeroVisual(unlockedNow.id);toast('🎉 '+unlockedNow.name+' desbloqueado!')}
+ saveHeroProgress();updateLobbyUI();
+}
+applyHeroVisual(heroProgress.unlocked.includes(heroProgress.active)?heroProgress.active:'rex');
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,24),new THREE.MeshBasicMaterial({color:0x06101b,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;scene.add(shadow);
+let lane=1,targetX=0,run=false,dead=false,distance=0,coinCount=0,speed=19,spawnClock=0,coinClock=0,powerClock=5,jumpV=0,jumpY=0,slideT=0,elapsed=0,magnetT=0,doubleT=0,shieldActive=false,powerIndex=0;
+function makeTrain(l,z){const g=new THREE.Group(),x=lanes[l];box(1.65,2.9,5.4,mat(0x23445b,.3,.5),x,1.55,0,g);box(1.48,.72,.08,mat(0x071522,.2,.6),x,2.1,2.73,g);box(1.7,.14,5.35,accent,x,2.98,0,g);for(let k=-1;k<=1;k++)box(.12,.42,.08,mat(0x9befff,.2),x+k*.48,2.1,2.79,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'train',hit:false})}
+function makeBarrier(l,z){const g=new THREE.Group(),x=lanes[l];box(1.45,.72,.55,mat(0xff9d42,.38),x,.43,0,g);box(1.5,.12,.62,mat(0xffe0a2),x,.82,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'barrier',hit:false})}
+function makeGate(l,z){const g=new THREE.Group(),x=lanes[l],frame=mat(0x273e55,.32,.55);box(.18,2.2,.38,frame,x-.82,1.1,0,g);box(.18,2.2,.38,frame,x+.82,1.1,0,g);box(1.82,.28,.48,accent,x,1.92,0,g);box(.42,.12,.52,goldMat,x,1.72,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'gate',hit:false});}
+function makeHurdle(l,z){const g=new THREE.Group(),x=lanes[l];box(1.42,.58,.52,mat(0xff8b48,.38),x,.38,0,g);box(1.5,.12,.58,goldMat,x,.72,0,g);g.position.z=z;scene.add(g);obstacles.push({group:g,lane:l,z,type:'hurdle',hit:false});}
+function makeCoin(l,z){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,22),goldMat);m.position.set(lanes[l],1.35,z);scene.add(m);pickups.push({mesh:m,z,lane:l,taken:false})}
+function makePowerup(l,z,type){const g=new THREE.Group(),color=type==='magnet'?0x39dcff:type==='shield'?0x8dff9a:0xffcf55;const core=new THREE.Mesh(type==='double'?new THREE.TorusKnotGeometry(.34,.13,48,8):new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.2}));g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,8,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(lanes[l],1.45,z);scene.add(g);powerups.push({group:g,mesh:core,z,lane:l,type,taken:false,phase:Math.random()*6});}
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}
+function reset(){for(const o of obstacles)scene.remove(o.group);for(const c of pickups)scene.remove(c.mesh);for(const p of powerups)scene.remove(p.group);obstacles.length=pickups.length=powerups.length=0;lane=1;targetX=0;runner.position.set(0,0,0);distance=coinCount=elapsed=0;speed=19;spawnClock=5;coinClock=1.2;powerClock=7;magnetT=0;doubleT=0;shieldActive=false;powerIndex=0;jumpV=jumpY=slideT=0;document.querySelector('#magnet-status').classList.remove('active');document.querySelector('#shield-status').classList.remove('active');document.querySelector('#double-status').classList.remove('active');dead=false;run=true;document.body.classList.add('playing');overlay.style.display='none';toast('Boa corrida!')}
+function endRun(){if(dead)return;dead=true;run=false;document.body.classList.remove('playing');document.querySelector('#lobby-home').hidden=false;document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').textContent='CORRIDA FINALIZADA · '+Math.floor(distance)+' METROS · '+coinCount+' MOEDAS COLETADAS';document.querySelector('#lobby-result').hidden=false;startBtn.textContent='COMEÇAR';overlay.style.display='grid';updateLobbyUI()}
+function move(a){if(!run)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);targetX=lanes[lane];if(a==='jump'&&jumpY<.03&&slideT<=0)jumpV=8.4;if(a==='slide'&&jumpY<.1)slideT=.72}
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.action)}));
+addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
+let tx=0,ty=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))},{passive:true});
+startBtn.addEventListener('click',()=>{document.querySelector('#lobby-result').hidden=true;startBtn.textContent='COMEÇAR';reset()});
+document.querySelector('#btn-battle')?.addEventListener('click',()=>toast('Pasta de Batalha em breve'));
+document.querySelector('#btn-settings')?.addEventListener('click',()=>toast('Configurações em breve'));
+document.querySelector('#btn-exit')?.addEventListener('click',()=>toast('Feche a aba para sair'));
+document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();const clock=new THREE.Clock();
+function update(dt){if(!run){runner.rotation.y=Math.PI;runner.position.x=0;runner.position.y=0}else{runner.rotation.y=0}if(run){elapsed+=dt;distance+=speed*dt*.55;speed=Math.min(30,19+distance*.006);
+// Transições graduais entre cidade e túnel.
+// A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
+const smoothstep=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const enteringTunnel=smoothstep(132,190,distance);
+const leavingTunnel=smoothstep(660,730,distance);
+const tunnelBlend=enteringTunnel*(1-leavingTunnel);
+const fogColor=cityFogColor.clone().lerp(tunnelFogColor,tunnelBlend);
+scene.fog.color.copy(fogColor);
+scene.background.copy(fogColor);
+scene.fog.near=THREE.MathUtils.lerp(34,7,tunnelBlend);
+scene.fog.far=THREE.MathUtils.lerp(155,43,tunnelBlend);
+hemi.intensity=THREE.MathUtils.lerp(2,1.15,tunnelBlend);
+sun.intensity=THREE.MathUtils.lerp(2.4,1.25,tunnelBlend);
+// Pequena sobreposição: as trocas acontecem escondidas pela névoa, nunca no campo limpo.
+cityGroup.visible=distance<180||distance>=700;
+tunnelGroup.visible=distance>=155&&distance<740;spawnClock-=dt;coinClock-=dt;powerClock-=dt;magnetT=Math.max(0,magnetT-dt);doubleT=Math.max(0,doubleT-dt);document.querySelector('#magnet-time').textContent=Math.ceil(magnetT);document.querySelector('#double-time').textContent=Math.ceil(doubleT);document.querySelector('#magnet-status').classList.toggle('active',magnetT>0);document.querySelector('#double-status').classList.toggle('active',doubleT>0);if(powerClock<=0){const l=Math.floor(Math.random()*3),types=['magnet','shield','double'],type=types[powerIndex%types.length];powerIndex++;makePowerup(l,-76,type);powerClock=8+Math.random()*3}if(spawnClock<=0){const l=Math.floor(Math.random()*3);const roll=Math.random();if(roll<.43)makeTrain(l,-88);else if(roll<.68)makeBarrier(l,-88);else if(roll<.84)makeGate(l,-88);else makeHurdle(l,-88);spawnClock=Math.max(1.25,2.05-(speed-19)*.055)+Math.random()*.45}if(coinClock<=0){const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)makeCoin(l,-65-i*2.5);coinClock=3.1+Math.random()*1.5}
+jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.max(0,slideT-dt);runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt);runner.position.y=jumpY;runner.scale.y=slideT>0?.58:1;shadow.position.x=runner.position.x;shadow.material.opacity=.38-jumpY*.09;
+for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
+runner.children[0].position.y=1.2+Math.abs(Math.sin(elapsed*13))*.055;head.position.y=1.9+Math.abs(Math.sin(elapsed*13))*.06;
+for(const p of track){p.mesh.position.z+=speed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=speed*dt;if(b.position.z>14)b.position.z-=144}for(const t of tunnelSegments){t.position.z+=speed*dt;if(t.position.z>14)t.position.z-=TUNNEL_LOOP}
+for(const o of obstacles){o.z+=speed*dt;o.group.position.z=o.z;
+// Hitboxes seguem as dimensões reais dos modelos (BoxGeometry).
+// Personagem: largura visual máxima ~1.16 e profundidade ~0.56.
+// Usa os limites reais dos meshes em coordenadas de mundo.
+const playerBounds=new THREE.Box3().setFromObject(runner);
+const obstacleBounds=new THREE.Box3().setFromObject(o.group);
+if(!o.hit&&playerBounds.intersectsBox(obstacleBounds)){
+const safe=(o.type==='train'||o.type==='hurdle')?jumpY>1.25:slideT>0;
+if(!safe){o.hit=true;if(shieldActive){shieldActive=false;document.querySelector('#shield-status').classList.remove('active');toast('🛡️ Escudo bloqueou a colisão!')}else endRun()}
+}}
+for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>13){scene.remove(obstacles[i].group);obstacles.splice(i,1)}
+for(const c of pickups){c.z+=speed*dt;c.mesh.position.z=c.z;c.mesh.rotation.y+=dt*3.5;const magnetPull=magnetT>0&&c.z>-12&&c.z<1.2;if(!c.taken&&((c.z>-.8&&c.z<1.2&&c.lane===lane&&jumpY<2.2)||magnetPull)){c.taken=true;const earned=doubleT>0?2:1;coinCount+=earned;for(let n=0;n<earned;n++)awardHeroCoin();scene.remove(c.mesh)}}
+for(const p of powerups){p.z+=speed*dt;p.group.position.z=p.z;p.group.rotation.y+=dt*1.8;p.group.position.y=1.45+Math.sin(elapsed*3+p.phase)*.16;if(!p.taken&&p.z>-.9&&p.z<1.1&&p.lane===lane){p.taken=true;scene.remove(p.group);if(p.type==='magnet'){magnetT=10;toast('🧲 Ímã ativado!')}else if(p.type==='double'){doubleT=10;toast('🪙 Moedas em dobro!')}else{shieldActive=true;document.querySelector('#shield-status').classList.add('active');toast('🛡️ Escudo ativado!')}}}
+for(let i=powerups.length-1;i>=0;i--)if(powerups[i].taken||powerups[i].z>13){scene.remove(powerups[i].group);powerups.splice(i,1)}
+for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
+document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
+else for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.lookAt(runner.position.x*.15,1.1,-8)}
+function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+</script></body></html>
