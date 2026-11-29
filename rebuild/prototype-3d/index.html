@@ -385,8 +385,8 @@ function loadExternalRexModel(){
   const model=gltf.scene;model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const scale=size.y>0?2.18/size.y:1;
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  model.scale.set(scale*.92,scale,scale*.92);
+  model.position.set(-center.x*scale*.92,-bounds.min.y*scale,-center.z*scale*.92);
   model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
   const root=new THREE.Group();root.add(model);root.visible=activeHeroId==='rex';runner.add(root);externalHeroRoot=root;
   externalHeroMixer=new THREE.AnimationMixer(model);externalHeroActions={};
