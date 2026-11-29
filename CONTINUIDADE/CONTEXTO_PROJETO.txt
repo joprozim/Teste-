@@ -2018,3 +2018,32 @@ Validação/limitações:
 Próximo passo:
 - Usuário testar a corrida e relatar se consegue identificar o trem pequeno, o grande e o vagão com rampa; confirmar se sobe no teto e retorna ao trilho sem travar.
 - Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
+
+
+============================================================
+59. CORREÇÃO DA ESCADA DO TREM ESCALÁVEL — 2026-11-28
+============================================================
+
+Problema relatado:
+- Usuário tentou subir no trem com rampa, mas o personagem morria ao tentar embarcar.
+- Escada/rampa estava pequena e pouco clara; faltava identificação visual de que aquele trem permite subir.
+
+Correções em rebuild/prototype-3d/index.html:
+- Substituída a rampa lisa por uma escadaria visual com 9 degraus largos, amarelos, com corrimãos laterais ciano.
+- Escadaria mais comprida, posicionada nas duas extremidades do vagão para permitir embarque e saída.
+- Adicionada placa grande e legível "SUBA AQUI ↑" e um marcador luminoso amarelo acima da entrada, diferenciando o trem escalável dos demais.
+- Janela de embarque ampliada: começa antes de a frente do trem alcançar o personagem; subida e descida são mais graduais.
+- Durante a travessia válida do trem escalável na mesma faixa, a colisão com esse vagão é ignorada, para não matar o jogador enquanto sobe/atravessa/desce.
+- Movimento vertical do personagem é controlado pela travessia do vagão e o impulso de pulo é zerado enquanto está embarcando, evitando conflito com a física de salto.
+- Outros trens e obstáculos mantêm suas regras de colisão.
+
+Commit mais recente do jogo: af34f1a60de674f19a271a7bc1b3b829696712b5
+
+Validação/limitações:
+- Inspeção estática confirmou a placa "SUBA AQUI", 9 degraus, corrimãos, janela de embarque ampliada e bypass de colisão durante a travessia.
+- Não houve teste visual nem gameplay no Safari/iPhone. Ainda é necessário o usuário confirmar que a escada está visível e que o personagem sobe, atravessa o teto e desce sem morrer.
+- Se continuar morrendo, investigar colisões de outros obstáculos que possam coincidir com o trem; não afrouxar colisões dos outros trens.
+
+Próximo passo:
+- Testar a escadaria no Safari, confirmar embarque e descida e observar se a placa ajuda a identificar o trem escalável.
+- Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
