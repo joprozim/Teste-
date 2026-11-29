@@ -1,0 +1,77 @@
+name: Build iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v7-mega-update
+    paths:
+      - "android-app/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    name: Generate iOS IPA package
+    runs-on: macos-26
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install Capacitor dependencies
+        working-directory: android-app
+        run: npm install --no-audit --no-fund
+
+      - name: Generate native iOS project
+        working-directory: android-app
+        run: npx cap add ios
+
+      - name: Copy game files into iOS project
+        working-directory: android-app
+        run: npx cap sync ios
+
+      - name: Archive iOS app without Apple signing
+        working-directory: android-app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/NEON-RUNNER-MEGA.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$(find "$RUNNER_TEMP/NEON-RUNNER-MEGA.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "The archived iOS .app bundle was not found."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ipa-package/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa-package/Payload/"
+          mkdir -p output
+          cd "$RUNNER_TEMP/ipa-package"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/output/NEON-RUNNER-MEGA-unsigned.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-runner-mega-unsigned-ipa
+          path: output/NEON-RUNNER-MEGA-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
