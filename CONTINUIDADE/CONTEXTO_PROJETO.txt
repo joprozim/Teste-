@@ -2350,3 +2350,71 @@ REGRAS PARA TODAS AS FUTURAS IMPLEMENTAÇÕES:
 - Referências são inspiração de design; todos os assets e a implementação do NEON RUNNER MEGA devem ser originais.
 
 FIM DA PESQUISA — CONTINUIDADE 62.
+
+============================================================
+63. PRIMEIRA IDEIA FÁCIL IMPLEMENTADA — RASTRO NEON (2026-11-28)
+============================================================
+
+O usuário autorizou escolher ideias simples da pesquisa 62, implementar uma por vez e manter uma lista visual de concluído / pendente no arquivo de continuidade.
+
+IMPLEMENTADO AGORA:
+- Ideia 11 — Rastro cosmético atrás do personagem.
+- Adicionados três pequenos pontos luminosos ciano reutilizados, posicionados atrás do corredor durante a partida.
+- O rastro acompanha a posição lateral e a altura do personagem, com pulsação discreta.
+- Os três meshes são criados uma única vez e reutilizados; não são criadas partículas novas a cada quadro.
+- O rastro fica escondido no lobby.
+- Arquivo: rebuild/prototype-3d/index.html
+- Branch: v7-mega-update
+- Commit: 9abd2c38514fa37e6722640e0912268436a30e1e
+
+VALIDAÇÃO:
+- Inspeção estática confirmou os três meshes reutilizados, atualização de posição/opacidade durante a corrida e ocultação no lobby.
+- Não houve teste visual nem gameplay real no Safari/iPhone. O usuário deve confirmar aparência e desempenho.
+- Esta é uma melhoria cosmética pequena; não altera colisões, movimento, geração de obstáculos ou economia.
+
+CHECKLIST DAS 30 IDEIAS DA PESQUISA 62:
+Legenda: [x] concluído; [ ] ainda não feito; [~] parcialmente existente, precisa evoluir.
+
+IDEIAS APROVADAS:
+[x] 11. Rastros cosméticos — primeira versão de rastro neon implementada nesta atualização.
+[ ] 1. Hoverboard/prancha temporária com proteção.
+[ ] 2. Jetpack com rota aérea e moedas.
+[ ] 3. Super tênis / pulo especial.
+[ ] 4. Headstart / impulso inicial.
+[ ] 5. Missões diárias e semanais.
+[ ] 6. Estatísticas de carreira e conquistas.
+[ ] 7. Tokens especiais de evento.
+[~] 8. Novas rotas especiais — já existem túnel e teto do trem escalável; outras rotas (ponte, containers e plataformas) ainda não foram feitas.
+[ ] 9. Novos distritos completos (porto, parque, área industrial etc.).
+[ ] 10. Padrões de obstáculos combinados e planejados com garantia de rota segura.
+[ ] 12. Bônus equilibrados por personagem.
+[ ] 13. Desafio de recorde / modo de uma corrida.
+[ ] 14. Carrinho, tobogã ou segmento especial.
+
+IDEIAS PARA DEPOIS / EXIGEM MAIS TESTES:
+[ ] 15. Hoverboard com vários poderes.
+[ ] 16. Multiplicador permanente complexo.
+[ ] 17. Grandes coleções de artefatos e conjuntos.
+[ ] 18. Ranking online/global.
+[ ] 19. Eventos sazonais automáticos.
+[ ] 20. Obstáculos parcialmente ocultos.
+[ ] 21. Vários poderes simultâneos por prancha/personagem.
+[ ] 22. Grandes mudanças de câmera, física ou estrutura da pista.
+
+NÃO PRIORIZAR / NÃO RECOMENDADO:
+[ ] 23. Copiar assets, personagens, mapas, interface ou sons de outros jogos.
+[ ] 24. Adicionar dezenas de obstáculos de uma vez.
+[ ] 25. Gerar obstáculos aleatórios sem validar rota de fuga.
+[ ] 26. Exagerar em partículas, luzes e sombras pesadas.
+[ ] 27. Loja com recompensas aleatórias pagas ou economia confusa.
+[ ] 28. Ranking online antes de estabilizar o jogo local.
+[ ] 29. Implementar vários sistemas grandes na mesma atualização.
+[ ] 30. Refazer movimento, câmera e colisões apenas por estética, sem testes.
+
+PRÓXIMA ORDEM DE TRABALHO:
+1. Usuário testar o rastro neon no iPhone e dizer se está visível e leve.
+2. Corrigir apenas qualquer problema confirmado.
+3. Depois escolher outra melhoria simples e isolada. Não começar hoverboard/jetpack até o usuário aprovar a próxima etapa.
+4. Atualizar este checklist sempre que uma ideia for realmente implementada; não marcar como concluída só por estar planejada.
+
+FIM DA CONTINUIDADE 63.
