@@ -3519,3 +3519,10 @@ REGISTRO 91 — TESTE DE PERSONAGEM MENOR (29/11/2026)
 - Ajustada a altura-alvo de normalização de 2.34 para 2.18 unidades para o teste ficar um pouco menor na tela.
 - Alteração aplicada somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: 34b1fe861ef11ed03f1cc56b93e27d3d69329020.
 - Ainda precisa de teste visual no navegador pelo usuário; não afirmar que o modelo carregou corretamente nem que a animação/colisão está validada. O modelo procedural original permanece como fallback se o GLB falhar.
+
+
+REGISTRO 92 — AJUSTE DE LARGURA DO BACKPACKPUPIL (29/11/2026)
+- A pedido do usuário, o modelo de teste do Rex (BackpackPupil) ficou um pouco mais fino, sem reduzir sua altura: escala horizontal X/Z ajustada para 92% da escala calculada; eixo Y preservado.
+- Centralização X/Z recalculada para manter o modelo alinhado.
+- Alteração somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: b998b698b1833e663e60d91e586772002929ba02.
+- Teste visual ainda depende da conferência do usuário no navegador.
