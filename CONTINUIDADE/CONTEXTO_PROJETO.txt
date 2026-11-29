@@ -1694,3 +1694,42 @@ Próximo passo:
 - Usuário deve abrir a versão mais recente do protótipo e testar o lobby, principalmente iniciar corrida, abrir/fechar personagens, equipar um personagem desbloqueado e confirmar que a escolha permanece após recarregar.
 - Corrigir qualquer problema observado antes de acrescentar novas telas ou sistemas.
 - Continuar somente na branch v7-mega-update e preservar main/V6.
+
+
+============================================================
+47. RECONSTRUÇÃO DO LOBBY COMO CENA 3D REAL — 2026-11-28
+============================================================
+
+Motivo:
+- O usuário rejeitou corretamente a primeira versão do lobby, que era essencialmente um painel CSS sobre o jogo e não entregava a experiência 3D pedida.
+- O usuário autorizou reconstruir o lobby com inspiração estrutural no menu de Subway Surfers, sem copiar identidade visual ou assets.
+
+Pesquisa de referência:
+- Consultadas referências do menu/home screen de Subway Surfers: personagem selecionado no centro do cenário, trilhos, trem, edifícios, elementos de navegação e ação clara para começar.
+- A nova proposta prioriza o cenário 3D como protagonista e mantém a interface como HUD leve, sem painel central opaco.
+
+Implementado em rebuild/prototype-3d/index.html:
+- Substituída a antiga composição de cartão central por HUD flutuante sobre o cenário.
+- Criado lobbyWorld em Three.js, com plataforma de apresentação, trilhos já existentes em primeiro plano, trem estacionado detalhado, edifícios de fundo, pórtico/portal neon, letreiro NEON RUNNER com textura gerada em canvas, luzes pontuais e partículas flutuantes.
+- Personagem selecionado permanece no centro da cena 3D; os materiais/acessórios seguem o personagem equipado.
+- Animações ambientais no lobby: partículas flutuantes, portal girando suavemente, variação da iluminação e movimento sutil do trem.
+- Menus HUD: Missões, Personagens, Loja e Configurações. Missões/Loja/Configurações exibem aviso 'em breve' (não fingir que esses sistemas já existem).
+- Botão JOGAR troca do lobby para a corrida, reativa HUD/controles de gameplay e oculta o cenário do lobby.
+- Ao terminar a corrida, retorna ao cenário 3D do lobby e restaura a câmera.
+- Mantida a tela de catálogo e seleção/equipamento dos 11 personagens desbloqueáveis.
+- Layout adaptado para telas pequenas/mobile.
+- GLTFLoader, import map e sistemas de corrida foram preservados.
+
+Commits:
+- Novo HUD e markup: e1e8efc0693d81a1796a3648b77d4255a4c6b132.
+- Cena 3D Three.js: 60161d936b31fa55447c11165ad828be6f184035.
+- Ajustes de câmera/visibilidade/animações: b110219adc5b8fe8860cfab9d6bcd14211b4c1c6.
+- Testes estáticos adicionados: 8a1834028c9f033737bb05786b59c634027ba8b3.
+- Arquivos: rebuild/prototype-3d/index.html, rebuild/tests/core.test.js.
+
+Validação:
+- Conferência estática confirmou presença do grupo Three.js, trem, plataforma, portal, letreiro, partículas/animações, botões, seleção de personagens, alternância lobby/corrida e preservação do GLTFLoader.
+- Foram adicionados testes automatizados para a cena 3D e suas transições, mas não foram executados nesta sessão.
+- Não houve execução visual no Safari/iPhone. A aparência, escala, sobreposição de UI e desempenho ainda precisam ser conferidos no aparelho antes de declarar a etapa aprovada.
+- Não modificar main/V6; continuar na branch v7-mega-update.
+- Próximo passo: usuário testar o lobby. Se houver erro, corrigir com base no sintoma antes de avançar com novas funcionalidades.
