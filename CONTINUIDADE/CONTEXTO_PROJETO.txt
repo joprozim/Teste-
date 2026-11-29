@@ -1837,3 +1837,28 @@ Validação/limitações:
 Próximo passo:
 - Usuário testar o protótipo e abrir a seleção de personagens para comparar as silhuetas. Se algum personagem estiver deformado, pequeno, grande ou com acessório fora do lugar, corrigir esse personagem sem alterar os sistemas de desbloqueio ou o lobby.
 - Continuar exclusivamente em v7-mega-update; preservar main/V6.
+
+
+============================================================
+51. CORREÇÃO DA ORIENTAÇÃO E REFINO DOS 11 PERSONAGENS — 2026-11-28
+============================================================
+
+Correção do pedido:
+- No lobby, o personagem deve olhar diretamente para a câmera.
+- Ao iniciar a corrida, deve virar para a rua/trilhos e manter o olhar no sentido do percurso.
+
+Causa encontrada:
+- A rotação de 180 graus estava aplicada no lobby e removida no início da corrida, exatamente ao contrário do desejado.
+- Corrigido: lobby usa rotação Y = 0; corrida usa rotação Y = Math.PI. Isso considera a câmera posicionada no lado +Z e a direção da pista no sentido -Z.
+
+Refino visual:
+- Adicionadas camadas de roupa, gola, cinto, detalhes frontais, ombreiras, punhos e acessórios específicos para os 11 modelos.
+- Reforçadas as diferenças visuais individuais de Rex, Luna, Kai, Mecânico, Pixel, Zed, Ninja, Atleta, Blaze, Nova e Echo.
+- Preservados IDs, preços de desbloqueio, salvamento, seleção e animação dos membros.
+
+Commit do jogo: c736564d78bd6b0864b1ab7cb648ccd6500cef35
+
+Validação:
+- Alterações verificadas por inspeção estática do código.
+- Não houve execução visual no Safari/iPhone; portanto ainda não declarar a aparência final aprovada.
+- Próximo passo: usuário testar lobby e corrida, verificando orientação e aparência. Corrigir apenas o que for reportado, sem mexer nos sistemas de progresso.
