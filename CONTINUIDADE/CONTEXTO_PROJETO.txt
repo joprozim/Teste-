@@ -2752,3 +2752,34 @@ ESTADO DA FAXINA:
 - Continuar com correções pequenas e registrar cada etapa; não alterar main/V6.
 
 FIM DA CONTINUIDADE 70.
+
+
+
+============================================================
+71. COLETA ALINHADA À POSIÇÃO VISUAL DO CORREDOR (2026-11-29)
+============================================================
+
+Durante a auditoria de glitches, foi identificado um problema de sincronização:
+- A troca de pista altera imediatamente o índice lógico lane, mas o modelo do corredor desliza gradualmente até a pista de destino.
+- Moedas, fichas de evento e power-ups verificavam apenas o índice lógico lane.
+- Isso permitia coletar itens antes de o personagem visualmente alcançar a pista, causando sensação de coleta antecipada/desalinhada.
+
+CORREÇÃO:
+- Coleta direta de fichas de evento agora compara runner.position.x com a coordenada real da pista do item.
+- Coleta direta de moedas usa o mesmo critério de proximidade visual.
+- Coleta de power-ups também exige que o corredor alcance visualmente a pista.
+- Foi usada uma tolerância horizontal de 0,78 unidades, preservando o magnetismo como caminho separado de atração.
+- Não foram alterados os comandos de troca de pista, a velocidade de movimento nem a geração dos itens.
+
+ARQUIVO:
+- rebuild/prototype-3d/index.html
+
+COMMIT:
+- 27d23d01f5b9d9cc226bd33b106eb0c1972d11ad
+
+VALIDAÇÃO:
+- Verificação sintática estática do JavaScript: OK.
+- Inspeção do arquivo atualizado confirmou as três condições de proximidade visual.
+- Não houve gameplay real nem teste visual no Safari/iPhone. O usuário deve testar especialmente pegar moedas, fichas e power-ups enquanto troca de pista.
+
+FIM DA CONTINUIDADE 71.
