@@ -74,6 +74,18 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 .settings-option button{min-width:112px;padding:10px;border:1px solid #61e8ff77;border-radius:9px;background:#123d55;color:#eaffff;font-weight:900;font-size:10px}
 .settings-help{padding:14px;border:1px solid #4e819455;border-radius:12px;background:#0a2235}
 @media(max-width:520px){.settings-option{align-items:flex-start;flex-direction:column}.settings-option button{width:100%}}
+
+/* Versão do aplicativo e aviso de atualização mobile */
+#game-version-label{position:absolute;right:12px;bottom:8px;z-index:20;color:#8fb8c9;font-size:8px;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 8px #000;pointer-events:none}
+#mobile-update-dialog{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#020914d9;backdrop-filter:blur(8px);pointer-events:auto}
+#mobile-update-dialog[hidden]{display:none!important}
+.mobile-update-card{width:min(420px,100%);padding:26px 22px;border:1px solid #65eaff88;border-radius:20px;background:linear-gradient(145deg,#102c43,#071725);box-shadow:0 24px 90px #000b;text-align:center}
+.mobile-update-card small{color:#62eaff;font-size:9px;font-weight:1000;letter-spacing:.2em}
+.mobile-update-card h2{margin:10px 0;color:#effcff;font-size:22px}
+.mobile-update-card p{margin:0 auto 18px;color:#a9c8d8;font-size:13px;line-height:1.55}
+.mobile-update-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.mobile-update-actions button{min-height:44px;padding:0 18px;font-size:11px}
+.mobile-update-actions .update-later{background:#102c40;color:#c5f5ff;border:1px solid #5ce4ff55;box-shadow:0 4px 0 #06111d}
 </style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div><div id="objective">MISSÃO: DESVIE DE 3 TRENS <b id="objective-count">0/3</b></div></div><div id="event-counter">🎟️ FICHAS <b id="event-token-count">0</b></div><div id="score-stat"><small>PONTUAÇÃO</small><strong id="score-value">0</strong><span id="score-multiplier">×1</span></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span><span class="power" id="score-multiplier-status">⭐ PONTOS 2X <b id="score-multiplier-time">0</b>s</span><span class="power" id="jetpack-status">🚀 JETPACK <b id="jetpack-time">0</b>s</span><span class="power" id="sneakers-status">👟 SUPER TÊNIS <b id="sneakers-time">0</b>s</span><span class="power" id="headstart-status">🚀 HEADSTART <b id="headstart-time">0</b>s</span><span class="power" id="hoverboard-status">🛹 SKATE <b id="hoverboard-time">0</b>s · TOQUE DUPLO</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay" class="lobby-overlay">
  <header class="game-topbar">
   <div class="game-brand"><span class="brand-symbol">N</span><div><b>NEON <i>RUNNER</i></b><small>MEGA EDITION</small></div></div>
@@ -93,6 +105,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
    <div class="lobby-prompt"><span class="prompt-dot"></span> PRONTO PARA A CORRIDA?</div>
    <button id="start" class="world-play"><span>▶</span><b>JOGAR</b><small>TOQUE PARA COMEÇAR</small></button>
    <div class="lobby-controls-hint">DESLIZE PARA MOVER · PULE · DESLIZE POR BAIXO</div>
+   <div id="game-version-label">VERSÃO 1.0.0</div>
   </div>
  </div>
  <section id="hero-screen" class="hero-screen" hidden>
@@ -117,6 +130,17 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
   <div class="settings-help"><b>CONTROLES</b><br>Deslize para os lados para trocar de pista. Deslize para cima para pular e para baixo para abaixar. Também pode usar as setas ou os botões na tela. Dois toques rápidos ativam o hoverboard comprado.</div>
  </section>
  <div id="lobby-result" class="lobby-result" hidden></div>
+<div id="mobile-update-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="mobile-update-title">
+ <div class="mobile-update-card">
+  <small>NEON RUNNER MEGA · ATUALIZAÇÃO</small>
+  <h2 id="mobile-update-title">NOVA VERSÃO DISPONÍVEL</h2>
+  <p id="mobile-update-message">Uma nova versão do jogo está pronta.</p>
+  <div class="mobile-update-actions">
+   <button id="mobile-update-download" type="button">ATUALIZAR</button>
+   <button id="mobile-update-later" class="update-later" type="button">DEPOIS</button>
+  </div>
+ </div>
+</div>
 </div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -125,6 +149,53 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
+const GAME_VERSION='1.0.0';
+const UPDATE_MANIFEST_URL='https://joprozim.github.io/Teste-/rebuild/prototype-3d/version.json';
+const gameVersionLabel=document.querySelector('#game-version-label');
+if(gameVersionLabel)gameVersionLabel.textContent='VERSÃO '+GAME_VERSION;
+const mobileUpdateDialog=document.querySelector('#mobile-update-dialog');
+const mobileUpdateMessage=document.querySelector('#mobile-update-message');
+const mobileUpdateDownload=document.querySelector('#mobile-update-download');
+const mobileUpdateLater=document.querySelector('#mobile-update-later');
+let pendingMobileUpdateUrl='';
+let playButtonPreviousLabel='▶ JOGAR';
+function compareGameVersions(a,b){
+ const aa=String(a||'0').split('.').map(v=>parseInt(v,10)||0);
+ const bb=String(b||'0').split('.').map(v=>parseInt(v,10)||0);
+ for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x>y?1:-1}
+ return 0;
+}
+async function checkMobileGameUpdate(){
+ const capacitor=window.Capacitor;
+ if(!capacitor?.isNativePlatform?.())return null;
+ const platform=capacitor.getPlatform?.();
+ if(platform!=='android'&&platform!=='ios')return null;
+ const response=await fetch(UPDATE_MANIFEST_URL+'?t='+Date.now(),{cache:'no-store'});
+ if(!response.ok)throw new Error('Não foi possível consultar a versão.');
+ const manifest=await response.json();
+ const release=manifest?.[platform];
+ if(!release||!release.version||!release.url)return null;
+ if(compareGameVersions(release.version,GAME_VERSION)<=0)return null;
+ return {platform,version:String(release.version),changelog:String(release.changelog||'Melhorias e correções.'),url:String(release.url)};
+}
+function startRunFromLobby(){
+ document.querySelector('#lobby-result').hidden=true;
+ startBtn.textContent='▶ INICIAR CORRIDA';
+ reset();
+}
+mobileUpdateLater.addEventListener('click',()=>{
+ mobileUpdateDialog.hidden=true;
+ startBtn.disabled=false;
+ startBtn.textContent=playButtonPreviousLabel;
+});
+mobileUpdateDownload.addEventListener('click',()=>{
+ if(!pendingMobileUpdateUrl)return;
+ const url=pendingMobileUpdateUrl;
+ mobileUpdateDialog.hidden=true;
+ const opened=window.open(url,'_blank');
+ if(!opened)window.location.href=url;
+});
+
 const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
 let visualQuality='normal';try{visualQuality=localStorage.getItem('neon-runner-quality-v1')==='lite'?'lite':'normal'}catch{}
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,3.8,8.4);camera.lookAt(0,1.25,-7);
@@ -690,7 +761,28 @@ addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'
 let tx=0,ty=0,lastTapAt=0;renderer.domElement.addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))>28){lastTapAt=0;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'jump':'slide'))}else if(run){const now=performance.now();if(now-lastTapAt<330){lastTapAt=0;activateHoverboard()}else lastTapAt=now;}},{passive:true});
 function activateHoverboard(){if(!run)return;if(hoverboardT>0){toast('Hoverboard já está ativo!');return}if(hoverboardCooldownT>0){toast('🛹 Aguarde '+Math.ceil(hoverboardCooldownT)+'s para usar outro skate!');return}if(shopInventory.hoverboardCount<=0){toast('🛹 Você está sem skates! Compre mais na loja.');return}shopInventory.hoverboardCount=Math.max(0,shopInventory.hoverboardCount-1);saveShopInventory();hoverboardT=10;hoverboardVisual.visible=true;document.querySelector('#hoverboard-status').classList.add('active');audioSfx('hover');toast('🛹 HOVERBOARD ATIVADO! Restam '+shopInventory.hoverboardCount+' skates.');}
 renderer.domElement.addEventListener('dblclick',activateHoverboard);
-startBtn.addEventListener('click',()=>{document.querySelector('#lobby-result').hidden=true;startBtn.textContent='▶ INICIAR CORRIDA';reset()});document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();setInterval(()=>{const previousSeason=activeSeason.id;refreshSeasonLabels();if(previousSeason!==activeSeason.id){updateBattlePassUI();renderSeasonRewards();updateLobbyUI()}},60000);const clock=new THREE.Clock();
+startBtn.addEventListener('click',async()=>{
+ if(startBtn.disabled)return;
+ playButtonPreviousLabel=startBtn.textContent.trim()||'▶ JOGAR';
+ const nativePlatform=window.Capacitor?.isNativePlatform?.()?window.Capacitor.getPlatform?.():'web';
+ if(nativePlatform!=='android'&&nativePlatform!=='ios'){startRunFromLobby();return}
+ startBtn.disabled=true;
+ startBtn.textContent='VERIFICANDO...';
+ try{
+  const update=await checkMobileGameUpdate();
+  if(update){
+   pendingMobileUpdateUrl=update.url;
+   mobileUpdateMessage.textContent='Nova versão '+update.version+' disponível para '+(update.platform==='android'?'Android':'iOS')+'. '+update.changelog;
+   mobileUpdateDownload.textContent='ABRIR DOWNLOAD';
+   mobileUpdateDialog.hidden=false;
+   startBtn.disabled=false;
+   startBtn.textContent=playButtonPreviousLabel;
+   return;
+  }
+ }catch(error){console.warn('Verificação de atualização indisponível; iniciando normalmente.',error)}
+ startBtn.disabled=false;
+ startRunFromLobby();
+});document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();setInterval(()=>{const previousSeason=activeSeason.id;refreshSeasonLabels();if(previousSeason!==activeSeason.id){updateBattlePassUI();renderSeasonRewards();updateLobbyUI()}},60000);const clock=new THREE.Clock();
 function update(dt){if(run){elapsed+=dt;const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;distance+=runSpeed*dt*.55;missionAdd('distance',runSpeed*dt*.55,false);speed=Math.min(37,23+distance*.008);headstartT=Math.max(0,headstartT-dt);sneakersT=Math.max(0,sneakersT-dt);document.querySelector('#sneakers-time').textContent=Math.ceil(sneakersT);document.querySelector('#sneakers-status').classList.toggle('active',sneakersT>0);document.querySelector('#headstart-time').textContent=Math.ceil(headstartT);document.querySelector('#headstart-status').classList.toggle('active',headstartT>0);
 // Transições graduais entre cidade e túnel.
 // A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
