@@ -2783,3 +2783,31 @@ VALIDAÇÃO:
 - Não houve gameplay real nem teste visual no Safari/iPhone. O usuário deve testar especialmente pegar moedas, fichas e power-ups enquanto troca de pista.
 
 FIM DA CONTINUIDADE 71.
+
+
+
+============================================================
+72. TESTES DE REGRESSÃO ESPECÍFICOS DO PROTÓTIPO 3D (2026-11-29)
+============================================================
+
+Foram acrescentados cinco testes estáticos em rebuild/tests/core.test.js para proteger as correções recentes:
+1. Extrair o script principal do protótipo 3D, remover apenas imports externos e verificar se a sintaxe JavaScript compila.
+2. Verificar IDs HTML únicos e seletores literais com correspondência no HTML.
+3. Verificar limpeza de obstáculos, moedas, fichas, power-ups, hoverboard e Jetpack ao terminar a corrida.
+4. Verificar que moedas, fichas e power-ups usam a posição visual do corredor na coleta direta.
+5. Verificar a tela de configurações, persistência do modo leve e ajuste de pixel ratio no resize.
+
+ARQUIVO:
+- rebuild/tests/core.test.js
+
+COMMITS:
+- 4618f78168a4bc17873c05d67f4670d2ae1d29c4 — inclusão dos cinco testes.
+- 9cba4e9119ebfb17da6ee048cc9158e9f00a720b — correção do escape das expressões regulares nos testes.
+
+VALIDAÇÃO:
+- O arquivo de testes passou por verificação sintática estática após retirar imports e substituir import.meta.url por uma URL de teste.
+- O script do protótipo 3D continua passando pela verificação sintática estática.
+- Os testes de regressão foram adicionados, mas o comando npm test ainda NÃO foi executado em um ambiente Node nesta sessão.
+- Nenhum teste visual ou gameplay no Safari/iPhone foi realizado.
+
+FIM DA CONTINUIDADE 72.
