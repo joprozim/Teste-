@@ -377,6 +377,8 @@ for(let i=0;i<24;i++){
 lobbyWorld.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
 function showLobbyWorld(){
  lobbyWorld.visible=true;cityGroup.visible=false;tunnelGroup.visible=false;
+ scene.fog.color.copy(cityFogColor);scene.background.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;
+ runner.position.set(0,0,0);runner.scale.y=1;targetX=0;lane=1;jumpY=0;slideT=0;
  camera.position.set(0,3.8,8.4);camera.lookAt(0,1.25,-7);
 }
 showLobbyWorld();
