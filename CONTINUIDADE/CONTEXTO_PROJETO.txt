@@ -1882,3 +1882,28 @@ Commit do jogo: 99953cf9234f84a9c4b9b13802f0a3d0fda3fd1b
 Validação:
 - Inspeção estática confirmou que a animação agora não soma deslocamento extra ao grupo do tronco.
 - Não houve execução visual no Safari/iPhone nesta sessão. Usuário precisa testar a corrida para confirmar a correção.
+
+
+============================================================
+53. PASSE DE BATALHA GRATUITO — 2026-11-28
+============================================================
+
+Pedido:
+- Adicionar um Passe de Batalha ao lobby, com recompensas e progressão.
+- Manter personagens desbloqueáveis com créditos/moedas do próprio jogo; sem exigir dinheiro real.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Novo botão PASSE no menu principal e tela própria com visual neon, temporada gratuita e barra de progresso.
+- Temporada 01 com 20 níveis; cada nível libera créditos do jogo (recompensas crescentes de 25 a 120 créditos).
+- XP é concedido ao finalizar cada corrida, calculado pela distância percorrida e moedas coletadas: floor(distância * 1,5 + moedas * 15).
+- Cada recompensa pode ser resgatada uma única vez; níveis ainda bloqueados não podem ser resgatados.
+- XP e níveis resgatados ficam salvos no localStorage em chave separada, sem apagar o progresso anterior de personagens/moedas.
+- Créditos resgatados são somados à carteira atual e também contam para os requisitos de desbloqueio dos personagens existentes.
+- Não foi alterado o catálogo de personagens, seus modelos, controles ou a lógica de corrida.
+
+Commit do jogo: 264a4e4198fe792c67047b5a4331a9e6a196a423
+
+Validação/limitações:
+- Conferida a inserção das estruturas HTML/CSS/JS e os pontos de integração no fluxo de fim de corrida.
+- Não houve execução real no Safari/iPhone; a tela, rolagem, cliques de resgate, salvamento e cálculo de XP ainda precisam ser testados no aparelho.
+- Próximo passo: usuário abrir o botão PASSE no lobby, concluir uma corrida, verificar o XP recebido e resgatar o primeiro nível quando alcançar 250 XP. Relatar qualquer erro visual ou de interação antes de ampliar o sistema.
