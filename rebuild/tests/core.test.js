@@ -275,3 +275,26 @@ test("colisão calcula os limites do jogador uma vez por quadro",()=>{
   assert.match(prototype3dSource,/const playerBounds=new THREE\.Box3\(\)\.setFromObject\(runner\);for\(const o of obstacles\)/);
   assert.doesNotMatch(prototype3dSource,/for\(const o of obstacles\)\{[\s\S]{0,900}const playerBounds=new THREE\.Box3/);
 });
+
+test("protótipo 3D possui música procedural e efeitos sonoros principais",()=>{
+  assert.match(prototype3dSource,/function initGameAudio/);
+  assert.match(prototype3dSource,/function startGameMusic/);
+  assert.match(prototype3dSource,/function audioSfx/);
+  assert.match(prototype3dSource,/case'coin'/);
+  assert.match(prototype3dSource,/case'train'/);
+  assert.match(prototype3dSource,/case'crash'/);
+  assert.match(prototype3dSource,/startGameMusic\('game'\)/);
+  assert.match(prototype3dSource,/startGameMusic\('lobby'\)/);
+});
+test("configurações permitem ativar e desativar o som com preferência salva",()=>{
+  assert.match(prototype3dSource,/id="audio-toggle"/);
+  assert.match(prototype3dSource,/neon-runner-audio-v1/);
+  assert.match(prototype3dSource,/setGameAudioEnabled\(!audioEnabled\)/);
+});
+test("coletas, controles, trens e colisões acionam efeitos sonoros",()=>{
+  assert.match(prototype3dSource,/audioSfx\('coin'\)/);
+  assert.match(prototype3dSource,/audioSfx\('token'\)/);
+  assert.match(prototype3dSource,/audioSfx\('jump'\)/);
+  assert.match(prototype3dSource,/audioSfx\('train'\)/);
+  assert.match(prototype3dSource,/audioSfx\(hoverboardT>0\|\|shieldActive\?'shield':'crash'\)/);
+});
