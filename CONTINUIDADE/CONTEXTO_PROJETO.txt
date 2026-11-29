@@ -1981,3 +1981,40 @@ Validação:
 
 
 57. Trens mais rápidos e corrida mais desafiadora (28/11/2026): trens agora avançam a 1,4x da velocidade normal dos obstáculos, com rodas sincronizadas à velocidade própria do trem. Dificuldade geral ajustada moderadamente: velocidade inicial 21 (antes 19), progressão .007 (antes .006), limite 34 (antes 30), intervalo de obstáculos um pouco menor (mínimo .9s, antes 1.05s). Regras de colisão e desvio preservadas. Alterações feitas em código; não houve teste visual no Safari/iPhone.
+
+
+============================================================
+58. VARIEDADE DE TRENS E VAGÃO COM RAMPA PARA O TETO — 2026-11-28
+============================================================
+
+Pedido:
+- Aumentar um pouco a velocidade dos trens, pois ainda estava fácil desviar.
+- Criar modelos variados: trem pequeno, trem maior e trem estacionado com escadinhas/rampas que permitam subir no teto, inspirado na mecânica geral de endless runners como Subway Surfers.
+
+Pesquisa de referência:
+- Foi consultada a descrição geral dos obstáculos de Subway Surfers. A mecânica relevante é a combinação de trens em movimento, trens parados e vagões com rampas de acesso ao teto. O NEON RUNNER MEGA usa modelos e implementação próprios, sem copiar os assets do jogo de referência.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Trem normal agora avança a 1,65x da velocidade-base.
+- Trem pequeno usa escala vertical/comprimento reduzidos e avança a 1,7x.
+- Trem grande usa escala vertical/comprimento ampliados e avança a 1,8x.
+- Foi criado o tipo climbTrain: vagão estacionado no cenário (desloca-se com o avanço normal da pista), com rampas inclinadas e corrimãos luminosos nas duas extremidades.
+- Quando o jogador está na mesma faixa e alcança a rampa, o personagem sobe automaticamente, percorre o teto e desce pela rampa oposta. A colisão com o vagão é ignorada somente durante essa travessia válida; se estiver em outra faixa, o vagão continua sendo obstáculo.
+- Os quatro tipos de trem contam para a missão existente de desviar de três trens.
+- A geração continua garantindo um trem a cada três spawns de obstáculos; a variante é sorteada entre pequena, grande, com rampa e normal.
+- Corrigida a escala dos modelos pequeno/grande para manter o trem alinhado à faixa selecionada.
+- Trem com rampa mantém as rodas paradas, reforçando que está estacionado; trens móveis mantêm rodas girando sincronizadas à velocidade.
+- Preservados os outros obstáculos, moedas, power-ups, personagens, Passe e controles.
+
+Commits do jogo:
+- Implementação inicial: 0b474a355ac11816e2047a2d7e1c5969d08ff507
+- Correção de centralização das variantes: 4f2bc0a186b3a93b9c997f0295d5f61685aeb51b
+
+Validação/limitações:
+- Inspeção estática confirmou os quatro tipos de trem, sorteio no spawn, velocidades específicas, rampas/corrimãos, subida e descida automáticas, regra de colisão durante a travessia e contador da missão.
+- Não houve execução visual no Safari/iPhone nem teste de gameplay nesta sessão. O usuário precisa verificar se as rampas estão visíveis, se a subida/descida ocorre no tempo correto e se o personagem permanece alinhado no teto.
+- Se houver bug, corrigir primeiro a mecânica de embarque/saída antes de acrescentar mais tipos de trem.
+
+Próximo passo:
+- Usuário testar a corrida e relatar se consegue identificar o trem pequeno, o grande e o vagão com rampa; confirmar se sobe no teto e retorna ao trilho sem travar.
+- Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
