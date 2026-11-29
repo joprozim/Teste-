@@ -2892,3 +2892,67 @@ PENDÊNCIAS DE VALIDAÇÃO:
 - Continuar auditoria após feedback de gameplay; esta etapa não garante ausência total de bugs.
 
 FIM DA CONTINUIDADE 73.
+
+
+============================================================
+74. SISTEMA DE ÁUDIO DO NEON RUNNER MEGA (2026-11-29)
+============================================================
+
+O usuário percebeu que o protótipo estava completamente sem som e pediu música no lobby, efeitos de coleta, trem e sons gerais. Foi implementado um sistema de áudio original usando Web Audio API, sem arquivos de músicas comerciais ou conteúdo protegido.
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+
+1. MÚSICA
+- Música procedural original para o lobby, com sequência melódica eletrônica suave.
+- Música procedural original para a corrida, com andamento mais rápido e linha de baixo.
+- A música troca para o tema de corrida ao iniciar e volta ao tema do lobby ao terminar.
+- A música começa após a primeira interação do usuário, respeitando a política de autoplay dos navegadores móveis.
+
+2. EFEITOS SONOROS
+- Moeda: som curto de coleta com duas notas.
+- Ficha de temporada: efeito ascendente próprio.
+- Pulo, deslize e troca de faixa.
+- Power-up e hoverboard.
+- Trem: aviso sonoro de aproximação com ruído filtrado e grave.
+- Colisão: impacto; som de proteção quando escudo/hoverboard absorve.
+- Fim de corrida e cliques nos botões.
+
+3. CONFIGURAÇÕES
+- Adicionado botão SOM DO JOGO na tela de configurações.
+- Preferência salva em localStorage na chave neon-runner-audio-v1.
+- Som pode ser ativado/desativado; ao reativar, o volume mestre volta ao nível padrão.
+- Áudio é sintetizado em tempo real via AudioContext; não depende de downloads de áudio.
+
+4. COMPATIBILIDADE
+- O AudioContext é criado/resumido após gesto do usuário (toque/clique/tecla), para respeitar bloqueios de autoplay do Safari/iOS.
+- O motor de áudio usa osciladores, envelope de ganho e ruído filtrado para os efeitos.
+- O agendador musical é interrompido ao desativar o som e reiniciado ao ativá-lo.
+
+ARQUIVOS:
+- rebuild/prototype-3d/index.html
+- rebuild/tests/core.test.js
+
+COMMITS:
+- 3dd23201852becc1f32cc72ac3c75dc7f50a9ed0 — sistema inicial de música, efeitos e controle de áudio.
+- 1b99616c78a8476df742b7d69e0e56d18666adc9 — correção de inicialização do áudio e restauração do volume ao reativar.
+- 47f6ee57e7e04a24a05ea3f49436df2f68522fcf — testes estáticos para música e efeitos.
+
+VALIDAÇÃO:
+- Sintaxe do módulo JavaScript: OK.
+- Sintaxe do arquivo de testes: OK.
+- IDs HTML duplicados: nenhum.
+- Seletores literais sem elemento correspondente: nenhum.
+- Verificada presença de música lobby/corrida, efeitos de moedas, fichas, trem, controles e colisões, e botão de áudio.
+- Testes npm não foram executados.
+- Não foi possível testar o volume real, a mixagem ou a reprodução no Safari/iPhone nesta sessão.
+- Em iPhone, o som só deve iniciar depois do primeiro toque na página, por exigência do navegador.
+
+PENDENTE DE TESTE NO DISPOSITIVO:
+- Abrir o lobby e tocar uma vez para desbloquear o áudio.
+- Confirmar a música do lobby.
+- Iniciar corrida e confirmar a troca para a música rápida.
+- Coletar moedas e fichas; testar pulos, power-ups, trem e colisões.
+- Abrir Configurações e testar SOM DO JOGO ligado/desligado.
+- Ajustar os volumes caso a mixagem esteja alta/baixa demais.
+
+FIM DA CONTINUIDADE 74.
