@@ -3260,3 +3260,43 @@ PRÓXIMA ETAPA:
 6. Antes de qualquer alteração no jogo principal, avaliar a cópia dos recursos e o carregamento de Three.js no WebView.
 
 FIM DA CONTINUIDADE 84.
+
+
+============================================================
+CONTINUIDADE 85 — BUILD AUTOMÁTICO DO APK NA NUVEM (2026-11-29)
+============================================================
+
+PEDIDO:
+- O usuário autorizou continuar a próxima etapa da estrutura Android.
+- Manter todo o trabalho exclusivamente em v7-mega-update; não tocar em main/V6.
+- Preservar o jogo web e não alterar rebuild/prototype-3d/index.html.
+- Áudio permanece isolado.
+
+IMPLEMENTAÇÃO:
+- Criado .github/workflows/android-debug-apk.yml.
+- O workflow roda em push para v7-mega-update quando há alterações em android-app/** ou no próprio workflow.
+- Configura Node.js 22, Java 21 e Android SDK API 36.
+- Instala dependências npm dentro de android-app/.
+- Gera o projeto nativo com npx cap add android.
+- Copia os arquivos do jogo com npx cap sync android.
+- Compila app-debug.apk com Gradle e publica o arquivo como artifact neon-runner-mega-debug-apk por 14 dias.
+- Atualizado android-app/README.md com instruções para localizar e baixar o artifact na aba Actions.
+
+COMMITS:
+- 5492cadba9624d0e38e896007ed4d69b7c78d7f7 — Add cloud workflow to build Android debug APK.
+- 4b7af755e95dec61cf56640af494682e51f5bb30 — Document cloud Android APK build workflow.
+
+LIMITES E VALIDAÇÃO:
+- A configuração do workflow foi adicionada ao repositório, mas a compilação ainda precisa ser executada pelo GitHub Actions.
+- Não afirmar que o APK existe até uma execução terminar com sucesso e o artifact ser confirmado.
+- Nenhum APK foi baixado, instalado ou testado em aparelho.
+- Nenhum arquivo do jogo web foi alterado.
+- O APK gerado será debug, não assinado para publicação na Play Store.
+- A compilação ainda depende de baixar pacotes npm e dependências Android; o jogo ainda carrega Three.js do CDN e requer internet inicialmente.
+- A versão web continua separada e intacta.
+
+PRÓXIMO PASSO:
+- Verificar a execução do workflow na aba Actions. Se falhar, corrigir apenas a etapa que falhou, sem alterar a versão web.
+- Se compilar, confirmar o artifact e depois planejar o primeiro teste no Android.
+
+FIM DA CONTINUIDADE 85.
