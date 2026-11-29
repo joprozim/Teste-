@@ -3526,3 +3526,13 @@ REGISTRO 92 — AJUSTE DE LARGURA DO BACKPACKPUPIL (29/11/2026)
 - Centralização X/Z recalculada para manter o modelo alinhado.
 - Alteração somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: b998b698b1833e663e60d91e586772002929ba02.
 - Teste visual ainda depende da conferência do usuário no navegador.
+
+
+REGISTRO 93 — PISTA MAIS LARGA NO ESTILO SUBWAY SURFERS (29/11/2026)
+- Com base nas três imagens enviadas pelo usuário, ampliar visualmente a pista ferroviária para parecer um corredor contínuo e mais espaçoso, mantendo três faixas.
+- Centros das faixas alterados de [-2.15, 0, 2.15] para [-2.35, 0, 2.35], aumentando o espaçamento lateral.
+- Trilhos metálicos ajustados de ±0.68 para ±0.72; dormentes ampliados de 1.65 para 2.45 unidades e ligeiramente mais espessos/compridos, aproximando visualmente as três linhas numa pista mais integrada.
+- Marcações externas ajustadas de ±1.02 para ±1.12.
+- Alterações somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: 4963121fcaee56a53e008b8a5fadf674c6057254.
+- Não houve teste visual em navegador nesta sessão. É necessário conferir na página publicada se a largura ficou proporcional, se obstáculos/trens continuam alinhados e se a câmera enquadra a pista bem.
+- main/V6, áudio, Volt e demais arquivos do jogo não foram alterados.
