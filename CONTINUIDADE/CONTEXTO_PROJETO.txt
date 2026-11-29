@@ -3216,3 +3216,47 @@ PRÓXIMO PASSO:
 - Se notar qualquer peça desalinhada, corrigir somente o detalhe específico sem mexer no rig.
 
 FIM DA CONTINUIDADE 83.
+
+
+============================================================
+CONTINUIDADE 84 — ESTRUTURA INICIAL DO APK ANDROID (2026-11-29)
+============================================================
+
+AUTORIZAÇÃO:
+- O usuário autorizou iniciar a criação da estrutura Android separada para transformar o NEON RUNNER MEGA em APK, mantendo a versão web funcionando.
+- Trabalhar exclusivamente na branch v7-mega-update. Não alterar main/V6.
+- A fonte do jogo permanece rebuild/prototype-3d/. O arquivo principal do jogo não deve ser modificado nesta etapa.
+- O áudio continua isolado.
+
+IMPLEMENTAÇÃO INICIAL:
+Criada a pasta android-app/ com:
+- android-app/package.json: dependências Capacitor Core, Android e CLI na linha 8.6.3; scripts para adicionar/sincronizar/abrir/executar Android e diagnosticar; requisito Node >=22.
+- android-app/capacitor.config.json: appId com.zimplay.neonrunnermega, nome NEON RUNNER MEGA e webDir apontando para ../rebuild/prototype-3d.
+- android-app/README.md: arquitetura, requisitos, comandos de preparação e limitações atuais.
+- android-app/.gitignore: ignora node_modules, arquivos locais do Android Studio/SDK, builds e arquivos de assinatura.
+- O webDir aponta diretamente para a pasta atual do jogo 3D. O Capacitor copiará esses recursos para o projeto nativo durante a sincronização; a origem web permanece separada.
+
+COMMITS SEQUENCIAIS:
+- 293617d5cd41c362867cc49a3e541eb969acf569 — Scaffold separate Android app with Capacitor.
+- 6ea58fa6816ee406f7cebae3156baa9d4fe5548b — Configure Capacitor to use the current 3D game as web source.
+- dcfda75f2ecc4dd1db2788c0b2db7ea5cbf8dbad — Document the isolated Android app setup.
+- c1203b5a4863c30eff3e518a0eb60d225dcbd745 — Ignore generated Android build files and local secrets.
+
+O QUE NÃO FOI FEITO:
+- Não foi executado npm install.
+- Não foi gerado package-lock.json.
+- Não foi executado npx cap add android; portanto, a pasta android/ nativa ainda não existe.
+- Nenhum APK foi compilado ou testado.
+- Nenhum arquivo em rebuild/prototype-3d/ foi alterado.
+- Three.js ainda é carregado do CDN; tornar essa biblioteca local será uma etapa posterior.
+- Os saves do navegador e do APK ainda não foram migrados ou sincronizados.
+
+PRÓXIMA ETAPA:
+1. Em um ambiente com Node.js e Android Studio/SDK, entrar em android-app/ e executar npm install.
+2. Executar npm run android:add para gerar o projeto nativo Android.
+3. Executar npm run android:sync e abrir com npm run android:open.
+4. Fazer a primeira compilação/teste em dispositivo ou emulador Android.
+5. Se o ambiente de build não estiver disponível nesta sessão, não afirmar que o APK foi gerado; continuar preparando os arquivos e orientar a execução local.
+6. Antes de qualquer alteração no jogo principal, avaliar a cópia dos recursos e o carregamento de Three.js no WebView.
+
+FIM DA CONTINUIDADE 84.
