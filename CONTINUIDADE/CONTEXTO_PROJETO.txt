@@ -3554,3 +3554,12 @@ REGISTRO 95 — PROTEÇÃO DE INICIALIZAÇÃO DO SELETOR DE MAPAS (29/11/2026)
 - Reforcei applySelectedMap com tratamento de erro e fallback para Cidade Neon, incluindo reposicionamento seguro dos trilhos/dormentes e proteção de referências opcionais.
 - Arquivo alterado: rebuild/prototype-3d/index.html, branch v7-mega-update. Commit: d01f0496b820264ef2e6141fded717d7c6b50bdc.
 - Ainda não houve execução em navegador real nem leitura do console do dispositivo; não declarar a tela branca resolvida até o usuário testar.
+
+REGISTRO 96 — AVISO DE ATUALIZAÇÃO TAMBÉM NA VERSÃO WEB (29/11/2026)
+- Confirmado que o checker anterior só consultava Android/iOS nativos e só fazia a verificação ao clicar em JOGAR; navegador web não recebia aviso.
+- Atualizado rebuild/prototype-3d/index.html para versão 1.1.0 e checker multiplataforma (web, Android e iOS), consultando version.json sem cache ao iniciar o jogo.
+- Na web, se o manifesto indicar versão superior à versão do jogo, exibe o modal NOVA VERSÃO DISPONÍVEL com changelog e botão ATUALIZAR AGORA; o botão recarrega a página com parâmetro de versão. No nativo, mantém o fluxo de abrir o link de distribuição.
+- Atualizado rebuild/prototype-3d/version.json com web.version 1.1.0 e changelog: menu MAPAS no lobby, Terminal Boreal com pista mais larga, seleção de cenário salva e melhorias de inicialização/troca de mapas. Android/iOS permanecem 1.0.0.
+- Commit do código: e2fc9d5c09b4e00e4423b7e3bd25b3a48d2f824f. Commit do manifesto: 256221026581d8f85b5133a59e46ee74ec2876ac.
+- Validação de sintaxe JavaScript passou; não foi possível testar o popup num navegador publicado nesta sessão. O aviso web aparece quando a versão carregada é menor que a versão no manifesto. Para futuras atualizações, incrementar GAME_VERSION no HTML e a versão/changelog web em version.json, mantendo o manifesto com versão nova publicada.
+- Alterações somente na branch v7-mega-update; main/V6 não alterada.
