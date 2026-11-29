@@ -2383,7 +2383,7 @@ IDEIAS APROVADAS:
 [ ] 4. Headstart / impulso inicial.
 [ ] 5. Missões diárias e semanais.
 [ ] 6. Estatísticas de carreira e conquistas.
-[ ] 7. Tokens especiais de evento.
+[x] 7. Tokens especiais de evento — fichas NEON da Temporada 01 coletáveis durante as corridas e salvas localmente (continuidade 67).
 [~] 8. Novas rotas especiais — já existem túnel e teto do trem escalável; outras rotas (ponte, containers e plataformas) ainda não foram feitas.
 [ ] 9. Novos distritos completos (porto, parque, área industrial etc.).
 [ ] 10. Padrões de obstáculos combinados e planejados com garantia de rota segura.
@@ -2544,3 +2544,63 @@ PRÓXIMO PASSO:
 - Não iniciar outra melhoria antes do retorno do usuário.
 
 FIM DA CONTINUIDADE 66.
+
+
+============================================================
+67. FICHAS NEON DE EVENTO + MULTIPLICADOR DE PONTUAÇÃO (2026-11-28)
+============================================================
+
+O usuário pediu fichas de evento e o sistema de multiplicador inspirado em endless runners clássicos. Foi pesquisado o funcionamento oficial do Subway Surfers:
+- Fichas sazonais aparecem durante as corridas, acumulam e são usadas em recompensas de temporada.
+- O multiplicador permanente do Subway Surfers progride ao completar conjuntos de missões.
+- Também existe um bônus temporário de pontuação x2 coletado durante a corrida.
+Fontes consultadas: Central de Ajuda Subway Surfers — Season Hunt, Score Multiplier e Missions:
+https://sybo.helpshift.com/hc/pt/5-subway-surfers/faq/133-season-hunt/
+https://sybo.helpshift.com/hc/pt/5-subway-surfers/faq/211-score-multiplier/
+https://sybo.helpshift.com/hc/en/5-subway-surfers/faq/143-missions/
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+
+FICHAS NEON — TEMPORADA 01:
+- Novo coletável especial com visual próprio rosa/ciano e animação.
+- Aparece periodicamente em uma das três pistas durante a corrida.
+- É coletado ao passar pela mesma pista, em altura normal de corrida.
+- Contador de fichas no HUD.
+- Total persistido em localStorage na chave neon-runner-event-season-01.
+- A tela final mostra quantas fichas foram coletadas naquela corrida.
+- Fichas ficam separadas das moedas normais e dos créditos.
+- Ainda não existe tela de evento ou resgate de recompensas; isso fica para a próxima etapa do sistema de eventos.
+
+MULTIPLICADOR DE PONTUAÇÃO:
+- Novo indicador de pontuação no HUD.
+- Pontuação atual calculada pela distância multiplicada pelo multiplicador ativo.
+- Novo power-up de pontuação x2, com duração de 10 segundos.
+- O item entra no ciclo existente de power-ups.
+- O multiplicador de pontuação é separado do power-up de moedas em dobro já existente.
+- Pontuação final exibida no resumo da corrida.
+- O multiplicador base atual é x1; durante o bônus temporário passa a x2.
+- O multiplicador permanente que evolui ao completar conjuntos de missões ainda não foi implementado. O botão MISSÕES existente ainda é provisório; implementar a progressão permanente exige criar primeiro um sistema real de conjuntos de missões, para não simular progresso ou conceder níveis sem critério.
+
+ARQUIVO ALTERADO:
+- rebuild/prototype-3d/index.html
+
+COMMITS DO JOGO:
+- Fichas + HUD de pontuação + power-up x2: 65550b2fb67e9c6d61cdea309f9370cb8d656371
+- Ajuste da pontuação final quando o bônus está ativo: dbb7590f04b49c5ffddf421add2131abbe407dd4
+
+VALIDAÇÃO:
+- Inspeção estática confirmou criação/armazenamento das fichas, contador, coleta, remoção de objetos coletados, novo power-up x2, duração, cálculo de pontuação e pontuação final.
+- Não houve teste real de gameplay nem teste visual no Safari/iPhone.
+- Usuário deve testar: coletar fichas em pistas diferentes, recarregar a página e conferir persistência; pegar o power-up de pontuação x2 e observar o contador e a pontuação final.
+- O item de pontuação x2 é temporário; não altera o bônus de moedas em dobro.
+
+PENDÊNCIAS:
+- Criar a tela de evento e recompensas que podem ser trocadas pelas fichas NEON.
+- Criar conjuntos reais de missões e, depois, conectar a eles a evolução do multiplicador permanente (x1 até um limite equilibrado).
+- Não implementar calendário sazonal automático ainda.
+
+PRÓXIMO PASSO:
+- Usuário testar as fichas e o multiplicador temporário.
+- Não iniciar outra melhoria até receber o retorno do usuário.
+
+FIM DA CONTINUIDADE 67.
