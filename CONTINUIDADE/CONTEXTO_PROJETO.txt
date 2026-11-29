@@ -2079,3 +2079,39 @@ Validação/limitações:
 Próximo passo:
 - Usuário testar a nova versão e informar se o embarque, a travessia do teto, as moedas e a velocidade ficaram corretos.
 - Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
+
+
+============================================================
+61. ÍMÃ COM ATRAÇÃO VISÍVEL E NOVOS OBSTÁCULOS — 2026-11-28
+============================================================
+
+Pedido:
+- O ímã não deve fazer as moedas desaparecerem instantaneamente; elas devem voar até o personagem e só serem coletadas ao tocá-lo.
+- Adicionar obstáculos perigosos novos, inspirados na variedade de desafios de endless runners, sem uma grande reformulação que aumente o risco de bugs.
+
+Referência de mecânicas:
+- A pesquisa sobre Subway Surfers confirmou obstáculos baixos que podem ser saltados, obstáculos suspensos que exigem deslizar, barreiras sólidas que exigem mudança de faixa e trens/rampas como rotas de risco e recompensa.
+- Foram usadas apenas ideias gerais de mecânica; modelos e código são próprios do NEON RUNNER MEGA.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Ímã agora atrai moedas próximas visualmente em direção à posição do personagem, usando movimento gradual.
+- A moeda só é marcada como coletada e removida quando chega perto do personagem; não desaparece simplesmente ao ativar o ímã.
+- A coleta normal sem ímã foi preservada.
+- Moedas no teto do trem continuam diferenciadas pela altura e também podem ser atraídas pelo ímã.
+- Novo obstáculo "wall": painel sólido ocupando a faixa, exige desviar para outra faixa; não pode ser saltado nem deslizado.
+- Novo obstáculo "overhead": estrutura suspensa com espaço inferior, exige deslizar.
+- Geração de obstáculos não relacionados a trem foi redistribuída para incluir os dois novos tipos, mantendo a geração garantida de trem a cada três obstáculos.
+- Regras dos obstáculos antigos e colisões dos trens foram preservadas.
+
+Commits do jogo:
+- Primeira implementação: 5a07b77df87bf13a2bc9340e43436f7a60a99def
+- Ajuste para o ímã só coletar ao alcançar o personagem: 6c4fedac403c43ec77b7ee2cace338cf441a43a4
+
+Validação/limitações:
+- Inspeção estática do código; não houve execução visual nem teste de gameplay no Safari/iPhone.
+- O usuário precisa confirmar visualmente que as moedas voam até o personagem e que os obstáculos wall/overhead têm leitura clara e colisão correta.
+- Se o ímã ainda coletar moedas de forma instantânea, verificar a distância de chegada e a posição visual da moeda antes de alterar o restante do sistema.
+
+Próximo passo:
+- Usuário testar o ímã e os dois novos obstáculos; corrigir qualquer comportamento relatado antes de adicionar mais conteúdo.
+- Continuar exclusivamente na branch v7-mega-update; preservar main/V6.
