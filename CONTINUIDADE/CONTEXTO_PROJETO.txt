@@ -1808,3 +1808,32 @@ Verificação estática:
 Próximo passo:
 - Usuário deve verificar: botões do lobby somem ao iniciar; personagem fica virado para os trilhos no lobby; controles de corrida continuam funcionando; lobby reaparece no fim.
 - Não adicionar funcionalidades novas antes dessa confirmação.
+
+
+============================================================
+50. RECONSTRUÇÃO VISUAL DOS 11 PERSONAGENS 3D — 2026-11-28
+============================================================
+
+Pedido do usuário:
+- Melhorar os 11 personagens, que estavam visualmente simples e muito parecidos.
+- Cada corredor precisa ter silhueta, roupa, cabelo/rosto e acessórios próprios; não basta trocar as cores.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Substituída a montagem genérica do personagem por uma função de construção 3D individualizada (buildHeroModel), com cabeça/rosto, olhos, cabelo, tronco, braços articulados, pernas e tênis.
+- Os 11 personagens agora usam combinações de geometria, roupas, acessórios, proporções e detalhes diferentes: Rex esportivo, Luna com rabo de cavalo, Kai com cabelo espetado, Mecânico com macacão/óculos, Pixel tecnológico, Zed encapuzado, Ninja mascarado, Atleta esportivo, Blaze com crista/chamas, Nova astronauta e Echo cibernético.
+- Preservados os IDs, custos de desbloqueio, progresso salvo, seleção/equipamento, moedas e catálogo.
+- Mantido o array de membros articulados para a animação de corrida; os pontos de animação idle/corrida foram ajustados para o novo grupo do modelo.
+- A atualização é feita com geometria procedural do Three.js, sem depender de downloads externos ou de geração paga de modelos. Isso mantém os personagens dentro do protótipo atual e evita novos arquivos de asset nesta etapa.
+
+Commits:
+- Reconstrução dos modelos: 92efc79c22d847f675b3290addb8eba4cf04bab1.
+- Correção dos pontos de animação: 2f4f67a187e99563c88bcc88daefcb6a49dfa527.
+
+Validação/limitações:
+- Inspeção estática confirmou que a função antiga baseada apenas em troca de materiais/acessórios foi substituída e que os 11 IDs/custos continuam no catálogo.
+- Não houve execução do jogo no Safari/iPhone nem inspeção visual 3D nesta sessão. A aparência real, proporções, orientação e performance precisam ser verificadas no dispositivo.
+- Não declarar os personagens aprovados antes do usuário conferir o resultado.
+
+Próximo passo:
+- Usuário testar o protótipo e abrir a seleção de personagens para comparar as silhuetas. Se algum personagem estiver deformado, pequeno, grande ou com acessório fora do lugar, corrigir esse personagem sem alterar os sistemas de desbloqueio ou o lobby.
+- Continuar exclusivamente em v7-mega-update; preservar main/V6.
