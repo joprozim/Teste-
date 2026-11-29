@@ -2378,7 +2378,7 @@ Legenda: [x] concluído; [ ] ainda não feito; [~] parcialmente existente, preci
 IDEIAS APROVADAS:
 [x] 11. Rastros cosméticos — rastro neon contínuo revisado na continuidade 64.
 [ ] 1. Hoverboard — adiado até existir loja; deve ser comprado com moedas do jogo e ativado com dois toques na tela durante a corrida.
-[ ] 2. Jetpack com rota aérea e moedas.
+[x] 2. Jetpack — power-up temporário com voo alto, proteção contra obstáculos do chão e sequência contínua de moedas aéreas (continuidade 65).
 [ ] 3. Super tênis / pulo especial.
 [ ] 4. Headstart / impulso inicial.
 [ ] 5. Missões diárias e semanais.
@@ -2451,3 +2451,44 @@ PRÓXIMO PASSO:
 - Hoverboard fica para depois da loja: compra com moedas do jogo e ativação por dois toques na tela.
 
 FIM DA CONTINUIDADE 64.
+
+
+============================================================
+65. JETPACK NEON — VOO TEMPORÁRIO E MOEDAS AÉREAS (2026-11-28)
+============================================================
+
+O usuário autorizou implementar o Jetpack inspirado na mecânica clássica de endless runners, com identidade visual própria para o NEON RUNNER MEGA.
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+- Jetpack adicionado ao ciclo de power-ups da corrida, sem criar loja ou sistema de compra antecipadamente.
+- Ao coletar o item, ativa voo temporário por 8 segundos.
+- O personagem sobe suavemente até uma rota aérea, em vez de teletransportar para a altura de voo.
+- Durante o voo, obstáculos e trens no chão não causam colisão; a descida também é suave.
+- A câmera acompanha parcialmente a altura do personagem para manter o corredor visível.
+- Surge uma sequência contínua de moedas douradas em altura, gerada enquanto o Jetpack está ativo.
+- As moedas aéreas são coletadas ao passar por elas na faixa correta; o controle de troca de faixa continua funcionando.
+- O HUD mostra o indicador JETPACK e a contagem regressiva.
+- Adicionada mochila propulsora original com dois motores e chamas ciano neon.
+- O visual e os efeitos do Jetpack são próprios; não foram copiados modelos ou assets do Subway Surfers.
+- Mantidos os outros power-ups e a lógica normal de moedas, obstáculos e corrida.
+
+ARQUIVO ALTERADO:
+- rebuild/prototype-3d/index.html
+
+COMMIT DO JOGO:
+- 4abfb87caf9cb19731a3d4a90d7b18b2f0055394
+
+VALIDAÇÃO:
+- Inspeção estática confirmou a presença do estado e temporizador do Jetpack, HUD, mochila visual, geração de moedas aéreas, coleta por altura e suspensão das colisões terrestres durante o voo.
+- Não houve teste real de gameplay nem teste visual no Safari/iPhone. O usuário precisa testar a coleta, a duração e a transição de subida/descida.
+- Se houver problema, corrigir somente o comportamento confirmado, sem mexer em sistemas não relacionados.
+
+CHECKLIST:
+- [x] 2. Jetpack — voo temporário, proteção contra obstáculos terrestres e moedas aéreas.
+- [ ] 1. Hoverboard — continua adiado até existir loja; compra com moedas do jogo e ativação por dois toques durante a corrida.
+
+PRÓXIMO PASSO:
+- Usuário testar o Jetpack no iPhone e informar se o voo, as moedas e o retorno ao chão estão funcionando como esperado.
+- Não iniciar outra melhoria antes do teste/avaliação do usuário.
+
+FIM DA CONTINUIDADE 65.
