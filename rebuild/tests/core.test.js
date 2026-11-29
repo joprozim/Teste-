@@ -199,3 +199,38 @@ test("lobby 3D preserva acesso aos personagens e o botão jogar",()=>{
   for(const id of ["start","open-heroes","hero-screen","hero-grid","equip-hero","open-missions","open-shop","open-settings"])assert.match(prototype3dSource,new RegExp('id="'+id+'"'));
   assert.match(prototype3dSource,/applyHeroVisual\(selectedHeroId\)/);
 });
+
+
+test("protótipo 3D mantém sintaxe JavaScript válida",()=>{
+  const match=prototype3dSource.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+  assert.ok(match,"script principal do protótipo deve existir");
+  const js=match[1].replace(/^\\s*import\\s+[\\s\\S]*?;\\s*$/gm,"");
+  assert.doesNotThrow(()=>new Function(js));
+});
+
+test("IDs do protótipo 3D são únicos e seletores literais existem",()=>{
+  const ids=[...prototype3dSource.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,"não deve haver IDs duplicados");
+  const idSet=new Set(ids);
+  const selectors=[...prototype3dSource.matchAll(/querySelector(?:All)?\\(['"]#([\\w-]+)['"]\\)/g)].map(m=>m[1]);
+  for(const id of selectors)assert.ok(idSet.has(id),"seletor sem elemento: "+id);
+});
+
+test("fim da corrida limpa obstáculos, moedas, fichas, power-ups e equipamentos visuais",()=>{
+  assert.match(prototype3dSource,/function endRun\\(\\)[\\s\\S]*?obstacles\\.length=pickups\\.length=eventTokens\\.length=powerups\\.length=0/);
+  assert.match(prototype3dSource,/hoverboardVisual\\.visible=false/);
+  assert.match(prototype3dSource,/jetpackVisual\\.visible=false/);
+});
+
+test("coletas diretas aguardam o corredor alcançar visualmente a pista",()=>{
+  assert.match(prototype3dSource,/Math\\.abs\\(runner\\.position\\.x-lanes\\[e\\.lane\\]\\)<\\.78/);
+  assert.match(prototype3dSource,/Math\\.abs\\(runner\\.position\\.x-lanes\\[c\\.lane\\]\\)<\\.78/);
+  assert.match(prototype3dSource,/Math\\.abs\\(runner\\.position\\.x-lanes\\[p\\.lane\\]\\)<\\.78/);
+});
+
+test("configurações possuem tela, modo leve persistente e ajuste no redimensionamento",()=>{
+  assert.match(prototype3dSource,/id="settings-screen"/);
+  assert.match(prototype3dSource,/neon-runner-quality-v1/);
+  assert.match(prototype3dSource,/visualQuality==='lite'\\?Math\\.min\\(devicePixelRatio,1\\)/);
+  assert.match(prototype3dSource,/id="close-settings"/);
+});
