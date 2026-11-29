@@ -3510,3 +3510,12 @@ PRÓXIMO PASSO:
 - Se o modelo ficar bom e carregar de forma confiável, considerar baixar/armazenar o GLB localmente antes de expandir para Luna, Kai, Mecânico e Pixel.
 
 FIM DA CONTINUIDADE 90.
+
+
+REGISTRO 91 — TESTE DE PERSONAGEM MENOR (29/11/2026)
+- A pedido do usuário, substituir o modelo externo de teste do Rex: NeonBiker por BackpackPupil, do pack humano024 do Gobkit.
+- URL: https://gobkit.com/freebies/human024/BackpackPupil.glb
+- O modelo é GLB, low-poly, rigged, com animações Idle, Walk, Run, Death, Hit, Attack e Special; licença CC0 1.0 conforme manifesto público do Gobkit.
+- Ajustada a altura-alvo de normalização de 2.34 para 2.18 unidades para o teste ficar um pouco menor na tela.
+- Alteração aplicada somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: 34b1fe861ef11ed03f1cc56b93e27d3d69329020.
+- Ainda precisa de teste visual no navegador pelo usuário; não afirmar que o modelo carregou corretamente nem que a animação/colisão está validada. O modelo procedural original permanece como fallback se o GLB falhar.
