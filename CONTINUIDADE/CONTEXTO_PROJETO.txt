@@ -1737,3 +1737,42 @@ Validação:
 
 Ajuste adicional após a primeira conferência estática:
 - Commit b20079f10e42b67cd026f0021e467aa984fab49d: ao retornar ao lobby, restaura iluminação/neblina da cidade, centraliza o personagem e limpa estado de pulo/deslize para evitar reaparecer deslocado após uma corrida.
+
+
+============================================================
+48. CORREÇÃO DO LOBBY PRETO E HUD DESLOCADO — 2026-11-28
+============================================================
+
+Relato do usuário:
+- Ao abrir a versão anterior, a tela aparecia preta, o lobby não ficava visível e os botões/elementos apareciam deslocados para cima.
+- Usuário ficou frustrado com regressões e pediu correção cuidadosa antes de qualquer nova adição.
+
+Causa identificada no código:
+1. Erro de inicialização por temporal dead zone:
+   - showLobbyWorld() era chamado imediatamente após sua definição.
+   - A função acessava runner, targetX, lane, jumpY e slideT.
+   - Embora runner já estivesse criado, lane/targetX/jumpY/slideT eram declarados em um let posterior.
+   - A chamada antecipada causava ReferenceError durante a inicialização do módulo; por isso o restante do script, incluindo loop de renderização e handlers, não era executado. Isso explica a tela preta.
+2. Posicionamento do HUD:
+   - O CSS antigo ainda definia #overlay como grid e .lobby-home como uma grade com altura mínima de 510px e position:relative.
+   - Os novos controles absolutos eram posicionados em relação a esse contêiner menor e centralizado, não à viewport completa. Isso explica os elementos aparecerem altos/deslocados.
+
+Correção enviada:
+- Commit: 1f957810b375ae17ffbeb77970c7da5f5d188097
+- Arquivo: rebuild/prototype-3d/index.html
+- A chamada inicial showLobbyWorld() foi movida para depois da declaração completa do estado de gameplay.
+- Foram adicionados overrides CSS com maior especificidade para #overlay.lobby-overlay e #lobby-home, fazendo o lobby ocupar a viewport inteira, sem herdar a antiga caixa de 510px.
+- Preservados personagem, botão iniciar, loop de renderização, GLTFLoader, sistema de corrida e transição de retorno ao lobby.
+
+Verificação estática após a correção:
+- runner criado antes da chamada inicial.
+- lane/targetX/jumpY/slideT declarados antes da chamada inicial.
+- HUD usa altura/largura de 100% da viewport.
+- startBtn.addEventListener('click', ...) continua presente.
+- renderer.render(scene,camera) e showLobbyWorld() no retorno continuam presentes.
+- GLTFLoader permanece importado.
+- Não foi possível executar o jogo no Safari/iPhone nesta sessão; ainda é necessário o teste visual do usuário. Não declarar o lobby aprovado até confirmação.
+
+Próximo passo:
+- Pedir ao usuário que recarregue a versão da branch v7-mega-update e teste.
+- Não iniciar novas funcionalidades até confirmar que o lobby aparece, personagem está visível, botões estão no lugar e JOGAR inicia a corrida.
