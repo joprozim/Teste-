@@ -2712,3 +2712,43 @@ PENDÊNCIAS IDENTIFICADAS PARA A FAXINA:
 8. Solicitar teste real no Safari/iPhone após cada conjunto de correções.
 
 FIM DA CONTINUIDADE 69.
+
+
+
+============================================================
+70. CONFIGURAÇÕES REAIS + MODO LEVE (2026-11-29)
+============================================================
+
+O usuário autorizou a faxina geral do jogo. Foi corrigido o botão provisório de configurações.
+
+IMPLEMENTADO:
+- O botão de engrenagem agora abre uma tela própria de CONFIGURAÇÕES.
+- A tela tem botão VOLTAR para retornar ao lobby.
+- Adicionado seletor entre MODO NORMAL e MODO LEVE.
+- Modo leve limita o pixel ratio a no máximo 1 e desativa sombras do renderer/luz direcional, reduzindo o custo gráfico em aparelhos modestos.
+- Modo normal restaura pixel ratio até 1.6 e sombras.
+- A preferência é salva em localStorage na chave neon-runner-quality-v1.
+- O redimensionamento da tela respeita a qualidade selecionada.
+- A tela também explica os controles por gesto, teclado e botões, incluindo o toque duplo do hoverboard.
+- Não foi adicionado controle de áudio porque o protótipo atual não possui sistema de áudio para configurar.
+
+ARQUIVO:
+- rebuild/prototype-3d/index.html
+
+COMMIT:
+- 58683fcfc7675cfdbc2ee3c96e90b80891dcc4d7
+
+VALIDAÇÃO:
+- Verificação sintática estática do JavaScript: OK.
+- IDs novos existem e não há IDs duplicados.
+- Regra [hidden] permanece ativa; a tela não força display quando escondida.
+- O redimensionamento mantém a qualidade selecionada.
+- Não houve teste visual nem gameplay real no Safari/iPhone. Usuário deve conferir abrir/fechar configurações e alternar modo leve/normal.
+
+ESTADO DA FAXINA:
+- Correção de limpeza ao terminar corrida: continuidade 69.
+- Configurações e modo leve: concluído em código, aguardando teste no dispositivo.
+- Missões diárias/semanais, estatísticas/conquistas, Super Tênis, Headstart e temas sazonais visuais continuam pendentes.
+- Continuar com correções pequenas e registrar cada etapa; não alterar main/V6.
+
+FIM DA CONTINUIDADE 70.
