@@ -1,0 +1,12 @@
+{
+  "android": {
+    "version": "1.0.0",
+    "changelog": "Versão inicial do aplicativo Android.",
+    "url": "https://github.com/joprozim/Teste-/releases/latest"
+  },
+  "ios": {
+    "version": "1.0.0",
+    "changelog": "Versão inicial do aplicativo iOS.",
+    "url": null
+  }
+}
