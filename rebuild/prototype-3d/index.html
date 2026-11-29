@@ -52,6 +52,11 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 #overlay.lobby-overlay{display:block!important;place-items:initial!important;padding:0!important;background:linear-gradient(180deg,#06101a22 0%,transparent 42%,#03091466 100%)!important}
 #overlay.lobby-overlay #lobby-home{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;display:block!important;padding:0!important;overflow:hidden!important;grid-template-columns:none!important;gap:0!important}
 #overlay.lobby-overlay .game-topbar{top:env(safe-area-inset-top,0px)!important}
+
+/* Passe de batalha — temporada gratuita */
+#battlepass-screen{position:absolute;z-index:11;inset:72px 0 0;padding:16px clamp(12px,3vw,34px) calc(18px + env(safe-area-inset-bottom));overflow:auto;background:linear-gradient(180deg,#071827f5,#061421f7);backdrop-filter:blur(12px);pointer-events:auto;color:#effcff}
+.bp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.bp-kicker{color:#69e8ff;font-size:8px;font-weight:1000;letter-spacing:.2em}.bp-head h2{margin:5px 0;font-size:clamp(24px,5vw,38px);letter-spacing:-.05em}.bp-head p{margin:0;color:#9fc3d4;font-size:10px}.bp-season{padding:9px 12px;border:1px solid #ffd47766;border-radius:10px;background:#382b18;color:#ffe5a0;font-size:9px;font-weight:1000;white-space:nowrap}.bp-progress{margin:17px 0 13px;padding:13px;border:1px solid #60ddff44;border-radius:13px;background:#0b2b40}.bp-progress-line{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:10px;font-weight:900}.bp-progress-line span:last-child{color:#9ddcf0}.bp-track{height:9px;overflow:hidden;border-radius:20px;background:#17394e}.bp-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22bde9,#a5f7ff);box-shadow:0 0 14px #35d8ff;transition:width .25s}.bp-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding-bottom:12px}.bp-tier{position:relative;min-height:105px;padding:10px 7px;border:1px solid #3c7188;border-radius:11px;background:linear-gradient(145deg,#123a52,#091f33);text-align:center}.bp-tier.done{border-color:#57e8b6;background:linear-gradient(145deg,#12483f,#0b2935)}.bp-tier.ready{border-color:#ffda79;box-shadow:0 0 13px #ffc95b25}.bp-tier b{display:block;color:#8bdcf2;font-size:8px;letter-spacing:.1em}.bp-tier strong{display:block;margin:9px 0 5px;color:#ffe5a0;font-size:19px}.bp-tier small{display:block;color:#b4d1de;font-size:8px}.bp-tier button{margin-top:8px;padding:7px 8px;border-radius:8px;font-size:8px;box-shadow:0 2px 0 #087da4}.bp-tier button:disabled{opacity:.4;filter:grayscale(1)}.bp-back{min-height:38px;padding:0 13px;border:1px solid #70eaff70;border-radius:9px;background:#0b2b40;color:#dffaff;font-size:9px;white-space:nowrap;box-shadow:0 3px 0 #020d17}
+@media(max-width:600px){#battlepass-screen{inset:62px 0 0;padding:12px 10px calc(14px + env(safe-area-inset-bottom))}.bp-levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bp-tier{min-height:100px;padding:9px 5px}.bp-season{font-size:7px;padding:8px}.bp-head p{max-width:210px}}
 </style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay" class="lobby-overlay">
  <header class="game-topbar">
   <div class="game-brand"><span class="brand-symbol">N</span><div><b>NEON <i>RUNNER</i></b><small>MEGA EDITION</small></div></div>
@@ -61,7 +66,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
  <div id="lobby-home" class="lobby-home">
   <div class="world-season"><span></span> CIDADE NEON · TEMPORADA 01</div>
   <aside class="world-menu">
-   <button id="open-missions" class="world-menu-button"><span>▤</span><b>MISSÕES</b></button>
+   <button id="open-pass" class="world-menu-button"><span>★</span><b>PASSE</b></button><button id="open-missions" class="world-menu-button"><span>▤</span><b>MISSÕES</b></button>
    <button id="open-heroes" class="world-menu-button"><span>♟</span><b>PERSONAGENS</b></button>
    <button id="open-shop" class="world-menu-button"><span>✦</span><b>LOJA</b></button>
   </aside>
@@ -78,6 +83,12 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
   <div class="roster-summary"><span>✦ <b id="owned-count">1</b>/11 LIBERADOS</span><span>TOTAL <b id="roster-coins">0</b> MOEDAS</span></div>
   <div id="hero-grid" class="hero-grid"></div>
   <div class="selection-footer"><div><small>PERSONAGEM ESCOLHIDO</small><strong id="selected-hero-name">REX</strong></div><button id="equip-hero" class="world-play equip-button">EQUIPAR</button></div>
+ </section>
+ <section id="battlepass-screen" hidden>
+  <div class="bp-head"><div><small class="bp-kicker">TEMPORADA GRATUITA · CIDADE NEON</small><h2>PASSE DE <em style="color:#55e5ff">BATALHA</em></h2><p>Corra, ganhe XP e resgate recompensas usando apenas seu progresso.</p></div><span class="bp-season">TEMPORADA 01</span></div>
+  <div class="bp-progress"><div class="bp-progress-line"><span id="bp-level-label">NÍVEL 1</span><span id="bp-xp-label">0 / 250 XP</span></div><div class="bp-track"><i id="bp-progress-bar"></i></div></div>
+  <div class="bp-levels" id="bp-levels"></div>
+  <button id="close-pass" class="bp-back">← VOLTAR AO LOBBY</button>
  </section>
  <div id="lobby-result" class="lobby-result" hidden></div>
 </div>
@@ -377,6 +388,28 @@ function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringif
 function applyHeroVisual(id){
  const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;buildHeroModel(h);
 }
+
+const PASS_SAVE_KEY='neon-runner-battlepass-season-01';
+const PASS_LEVEL_XP=250,PASS_MAX_LEVEL=20;
+function loadBattlePass(){try{const d=JSON.parse(localStorage.getItem(PASS_SAVE_KEY)||'{}');return{xp:Math.max(0,Math.floor(Number(d.xp)||0)),claimed:Array.isArray(d.claimed)?[...new Set(d.claimed.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:[]}}catch{return{xp:0,claimed:[]}}}
+let battlePass=loadBattlePass();
+function saveBattlePass(){try{localStorage.setItem(PASS_SAVE_KEY,JSON.stringify(battlePass))}catch{}}
+function passLevel(){return Math.min(PASS_MAX_LEVEL,Math.floor(battlePass.xp/PASS_LEVEL_XP))}
+function passReward(level){return 20+level*5}
+function updateBattlePassUI(){
+ const level=passLevel(),within=level>=PASS_MAX_LEVEL?PASS_LEVEL_XP:battlePass.xp%PASS_LEVEL_XP;
+ document.querySelector('#bp-level-label').textContent='NÍVEL '+(level>=PASS_MAX_LEVEL?PASS_MAX_LEVEL:level+1);
+ document.querySelector('#bp-xp-label').textContent=level>=PASS_MAX_LEVEL?'PASSE COMPLETO':within+' / '+PASS_LEVEL_XP+' XP';
+ document.querySelector('#bp-progress-bar').style.width=(within/PASS_LEVEL_XP*100)+'%';
+ const grid=document.querySelector('#bp-levels');
+ grid.innerHTML=Array.from({length:PASS_MAX_LEVEL},(_,i)=>{const n=i+1,unlocked=level>=n,claimed=battlePass.claimed.includes(n),reward=passReward(n);return '<article class="bp-tier '+(claimed?'done':unlocked?'ready':'')+'"><b>NÍVEL '+String(n).padStart(2,'0')+'</b><strong>✦ '+reward+'</strong><small>CRÉDITOS</small><button data-pass-claim="'+n+'" '+(!unlocked||claimed?'disabled':'')+'>'+(claimed?'RESGATADO':unlocked?'RESGATAR':'BLOQUEADO')+'</button></article>'}).join('');
+ grid.querySelectorAll('[data-pass-claim]').forEach(btn=>btn.addEventListener('click',()=>claimPassReward(Number(btn.dataset.passClaim))));
+}
+function claimPassReward(level){if(level>passLevel()||battlePass.claimed.includes(level))return;const reward=passReward(level);battlePass.claimed.push(level);heroProgress.totalCoins+=reward;let newlyUnlocked=[];for(const h of HERO_CATALOG){if(heroProgress.totalCoins>=h.unlock&&!heroProgress.unlocked.includes(h.id)){heroProgress.unlocked.push(h.id);newlyUnlocked.push(h.name)}}saveBattlePass();saveHeroProgress();updateLobbyUI();updateBattlePassUI();toast('✦ '+reward+' créditos resgatados!'+(newlyUnlocked.length?' Novo personagem: '+newlyUnlocked.join(', '):''));}
+function addBattlePassXP(amount){const before=passLevel();battlePass.xp=Math.min(PASS_MAX_LEVEL*PASS_LEVEL_XP,battlePass.xp+Math.max(0,Math.floor(amount)));saveBattlePass();updateBattlePassUI();const gained=passLevel()-before;if(gained>0)toast('★ Passe subiu para o nível '+passLevel()+'!');}
+function showBattlePass(show){document.querySelector('#lobby-home').hidden=show;document.querySelector('#hero-screen').hidden=true;document.querySelector('#battlepass-screen').hidden=!show;document.querySelector('#lobby-result').hidden=true;if(show)updateBattlePassUI()}
+document.querySelector('#open-pass').addEventListener('click',()=>showBattlePass(true));
+document.querySelector('#close-pass').addEventListener('click',()=>showBattlePass(false));
 let selectedHeroId=heroProgress.active;
 function updateLobbyUI(){
  const active=HERO_CATALOG.find(h=>h.id===heroProgress.active)||HERO_CATALOG[0];
@@ -503,7 +536,7 @@ function makeCoin(l,z){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,1
 function makePowerup(l,z,type){const g=new THREE.Group(),color=type==='magnet'?0x39dcff:type==='shield'?0x8dff9a:0xffcf55;const core=new THREE.Mesh(type==='double'?new THREE.TorusKnotGeometry(.34,.13,48,8):new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.2}));g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,8,24),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(lanes[l],1.45,z);scene.add(g);powerups.push({group:g,mesh:core,z,lane:l,type,taken:false,phase:Math.random()*6});}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}
 function reset(){for(const o of obstacles)scene.remove(o.group);for(const c of pickups)scene.remove(c.mesh);for(const p of powerups)scene.remove(p.group);obstacles.length=pickups.length=powerups.length=0;lane=1;targetX=0;runner.position.set(0,0,0);runner.rotation.y=Math.PI;distance=coinCount=elapsed=0;speed=19;spawnClock=5;coinClock=1.2;powerClock=7;magnetT=0;doubleT=0;shieldActive=false;powerIndex=0;jumpV=jumpY=slideT=0;document.querySelector('#magnet-status').classList.remove('active');document.querySelector('#shield-status').classList.remove('active');document.querySelector('#double-status').classList.remove('active');dead=false;run=true;document.body.classList.add('in-run');lobbyWorld.visible=false;cityGroup.visible=true;tunnelGroup.visible=false;camera.position.set(0,5.2,9.5);camera.lookAt(0,1,-8);overlay.style.display='none';document.querySelector('#hud').style.display='flex';document.querySelector('#controls').style.display='flex';toast('Boa corrida!')}
-function endRun(){if(dead)return;dead=true;run=false;document.querySelector('#lobby-home').hidden=false;document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').textContent='CORRIDA FINALIZADA · '+Math.floor(distance)+' METROS · '+coinCount+' MOEDAS COLETADAS';document.querySelector('#lobby-result').hidden=false;startBtn.textContent='↻ CORRER NOVAMENTE';overlay.style.display='grid';document.body.classList.remove('in-run');document.querySelector('#hud').style.display='none';document.querySelector('#controls').style.display='none';showLobbyWorld();updateLobbyUI()}
+function endRun(){if(dead)return;dead=true;run=false;addBattlePassXP(Math.floor(distance*1.5+coinCount*15));document.querySelector('#lobby-home').hidden=false;document.querySelector('#hero-screen').hidden=true;document.querySelector('#lobby-result').textContent='CORRIDA FINALIZADA · '+Math.floor(distance)+' METROS · '+coinCount+' MOEDAS COLETADAS';document.querySelector('#lobby-result').hidden=false;startBtn.textContent='↻ CORRER NOVAMENTE';overlay.style.display='grid';document.body.classList.remove('in-run');document.querySelector('#hud').style.display='none';document.querySelector('#controls').style.display='none';showLobbyWorld();updateLobbyUI()}
 function move(a){if(!run)return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);targetX=lanes[lane];if(a==='jump'&&jumpY<.03&&slideT<=0)jumpV=8.4;if(a==='slide'&&jumpY<.1)slideT=.72}
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.action)}));
 addEventListener('keydown',e=>{const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
