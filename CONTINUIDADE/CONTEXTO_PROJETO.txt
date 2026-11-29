@@ -2376,8 +2376,8 @@ CHECKLIST DAS 30 IDEIAS DA PESQUISA 62:
 Legenda: [x] concluído; [ ] ainda não feito; [~] parcialmente existente, precisa evoluir.
 
 IDEIAS APROVADAS:
-[x] 11. Rastros cosméticos — primeira versão de rastro neon implementada nesta atualização.
-[ ] 1. Hoverboard/prancha temporária com proteção.
+[x] 11. Rastros cosméticos — rastro neon contínuo revisado na continuidade 64.
+[x] 1. Hoverboard/prancha temporária com proteção — primeira versão implementada na continuidade 64.
 [ ] 2. Jetpack com rota aérea e moedas.
 [ ] 3. Super tênis / pulo especial.
 [ ] 4. Headstart / impulso inicial.
@@ -2418,3 +2418,34 @@ PRÓXIMA ORDEM DE TRABALHO:
 4. Atualizar este checklist sempre que uma ideia for realmente implementada; não marcar como concluída só por estar planejada.
 
 FIM DA CONTINUIDADE 63.
+
+============================================================
+64. HOVERBOARD TEMPORÁRIO + RASTRO NEON MELHORADO (2026-11-28)
+============================================================
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+- Adicionado novo power-up HOVERBOARD ao ciclo de itens da corrida.
+- O item aparece como coleta flutuante roxa, com formato próprio.
+- Ao coletar, ativa uma prancha neon visível sob os pés do personagem por 12 segundos.
+- A prancha absorve uma colisão: ao bater em um obstáculo, quebra/é consumida e a corrida continua. Se não houver colisão, o efeito termina após 12 segundos.
+- Adicionado indicador HOVERBOARD com contagem regressiva no HUD.
+- O hoverboard é um objeto visual separado do grupo de colisão do personagem, para não alargar nem alongar a hitbox usada pelos obstáculos.
+- O rastro anterior de três bolinhas foi substituído por seis segmentos neon largos e sobrepostos, com brilho ciano/azul e pulsação discreta, para parecer uma trilha contínua atrás do corredor.
+- Os segmentos do rastro são criados uma vez e reutilizados; não há criação de partículas por quadro.
+- Ambos os efeitos ficam ocultos no lobby.
+
+ARQUIVO: rebuild/prototype-3d/index.html
+COMMITS DO JOGO:
+- dce0c3cfb9f090ffbae5849a9869f03e6c70fdd4 — hoverboard temporário e rastro revisado.
+- 651761536853fd7cbdee60310c4fea500b623718 — hoverboard visual separado da hitbox do corredor.
+COMMIT DESTE ARQUIVO DE CONTINUIDADE: será registrado nesta atualização.
+
+VALIDAÇÃO E LIMITES:
+- Inspeção estática confirmou o novo tipo de power-up, temporizador, indicador, prancha visual, consumo ao colidir e trilha de seis segmentos reutilizados.
+- Não houve teste de gameplay nem teste visual no Safari/iPhone. É necessário testar no celular para confirmar aparência, coleta e colisão na prática.
+- O hoverboard é uma primeira versão simples: uma proteção por coleta, sem poderes extras ou loja própria.
+
+PRÓXIMO PASSO:
+- Usuário testar o rastro e o hoverboard no iPhone. Se houver bug, corrigir somente o comportamento relatado antes de adicionar outro sistema.
+
+FIM DA CONTINUIDADE 64.
