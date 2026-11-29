@@ -366,7 +366,7 @@ for(let i=0;i<6;i++){
 let limbs=[],head=null,heroModel=null;
 // Primeiro corredor externo de teste: modelo CC0 do Gobkit.
 // O modelo é carregado sob demanda; se a rede falhar, o Rex procedural continua funcionando.
-const GOBKIT_REX_MODEL_URL='https://gobkit.com/freebies/human023/NeonBiker.glb';
+const GOBKIT_REX_MODEL_URL='https://gobkit.com/freebies/human024/BackpackPupil.glb';
 let externalHeroRoot=null,externalHeroMixer=null,externalHeroActions={},externalHeroAction=null,externalHeroActionName='',externalHeroLoadStarted=false;
 function playExternalHeroAnimation(name){
  if(!externalHeroMixer)return;
@@ -384,7 +384,7 @@ function loadExternalRexModel(){
  loader.load(GOBKIT_REX_MODEL_URL,gltf=>{
   const model=gltf.scene;model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const scale=size.y>0?2.34/size.y:1;
+  const scale=size.y>0?2.18/size.y:1;
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
