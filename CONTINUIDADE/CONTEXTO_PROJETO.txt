@@ -1907,3 +1907,29 @@ Validação/limitações:
 - Conferida a inserção das estruturas HTML/CSS/JS e os pontos de integração no fluxo de fim de corrida.
 - Não houve execução real no Safari/iPhone; a tela, rolagem, cliques de resgate, salvamento e cálculo de XP ainda precisam ser testados no aparelho.
 - Próximo passo: usuário abrir o botão PASSE no lobby, concluir uma corrida, verificar o XP recebido e resgatar o primeiro nível quando alcançar 250 XP. Relatar qualquer erro visual ou de interação antes de ampliar o sistema.
+
+
+============================================================
+54. NOVOS ITENS DE CORRIDA — 2026-11-28
+============================================================
+
+Pedido:
+- Adicionar novidades/itens à corrida com cuidado para preservar sistemas existentes e evitar regressões.
+- A trilha paga do Passe continua planejada para depois; não foi implementada nesta etapa.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Novo cristal de créditos: visual próprio com geometria icosaédrica dourada; ao coletar, concede 15 créditos à carteira persistente.
+- Nova esfera de XP: visual próprio com geometria dodecaédrica roxa; ao coletar, concede 100 XP ao Passe de Batalha.
+- Os dois itens foram adicionados ao ciclo já existente de power-ups, junto de ímã, escudo e moedas em dobro.
+- Créditos bônus são salvos e atualizam a tela de personagens; também verificam requisitos de desbloqueio dos personagens, sem substituir a lógica existente de moedas coletadas.
+- A lógica existente dos três power-ups antigos foi preservada. Não foram alterados colisões, controles, cenários, personagens ou o fluxo de corrida.
+
+Commit do jogo: ec460f5e5eedf7888c23647b339d597e0fd853ec
+
+Validação/limitações:
+- Rebuscado o arquivo atualizado e conferidos os trechos de criação dos dois modelos, o ciclo de spawn, os efeitos de coleta e a manutenção dos três efeitos anteriores.
+- Não houve execução visual no Safari/iPhone; aparência, frequência de spawn e coleta precisam ser confirmadas pelo usuário no jogo.
+- Próximo teste: iniciar corrida, coletar cristal dourado e esfera roxa; conferir +15 créditos na carteira e +100 XP no Passe. Verificar também ímã, escudo e moedas em dobro continuam funcionando.
+
+Planejamento futuro preservado:
+- Passe com trilha gratuita e trilha paga comprada somente com créditos do próprio jogo. Não implementada nesta etapa.
