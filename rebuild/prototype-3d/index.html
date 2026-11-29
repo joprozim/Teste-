@@ -414,6 +414,30 @@ function buildHeroModel(h){
   heroMesh(torso,new THREE.BoxGeometry(.66,.12,.08),white,0,1.47,.27);
   heroMesh(heroModel,new THREE.BoxGeometry(.58,.58,.3),darkCloth,0,1.28,-.35);
  }
+ // Refinamento visual seguro dos corredores clássicos: apenas peças decorativas
+ // presas aos grupos existentes. Não altera pivôs, animações, colisões ou dimensões do runner.
+ if(h.id!=='volt'){
+  const detailMat=heroMat(h.accent,.42,.22),softDark=heroMat(h.dark,.66,.12),soleMat=heroMat(0x080f19,.82,.04);
+  // Painel central do uniforme e pequenos detalhes de acabamento.
+  heroMesh(torso,new THREE.BoxGeometry(.24,.34,.035),softDark,0,1.2,.274);
+  heroMesh(torso,new THREE.BoxGeometry(.045,.27,.025),detailMat,0,1.2,.296);
+  heroMesh(torso,new THREE.BoxGeometry(.13,.07,.028),white,0,1.38,.295);
+  // Proteções discretas nos joelhos, punhos e calçados, mantendo os mesmos grupos animados.
+  for(const side of [-1,1]){
+   const leg=limbs.find(part=>part.type==='leg'&&part.phase===(side===-1?Math.PI:0));
+   if(leg){
+    heroMesh(leg.mesh,new THREE.BoxGeometry(.22,.15,.045),softDark,0,-.34,.13);
+    heroMesh(leg.mesh,new THREE.BoxGeometry(.13,.035,.025),detailMat,0,-.34,.158);
+    heroMesh(leg.mesh,new THREE.BoxGeometry(.32,.045,.48),soleMat,0,-.69,.09);
+    heroMesh(leg.mesh,new THREE.BoxGeometry(.22,.035,.045),detailMat,0,-.565,.315);
+   }
+   const arm=limbs.find(part=>part.type==='arm'&&part.phase===(side===-1?0:Math.PI));
+   if(arm){
+    heroMesh(arm.mesh,new THREE.CylinderGeometry(.112,.112,.105,10),softDark,0,-.39,.01);
+    heroMesh(arm.mesh,new THREE.BoxGeometry(.19,.055,.035),detailMat,0,-.39,.115);
+   }
+  }
+ }
  heroModel.userData.torso=torso;heroModel.userData.head=headGroup;
 }
 
