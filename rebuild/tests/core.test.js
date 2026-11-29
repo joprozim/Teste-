@@ -267,3 +267,11 @@ test("novos power-ups e dados de carreira são limpos e salvos no ciclo correto"
   assert.match(prototype3dSource,/sneakersT=headstartT=0/);
   assert.match(prototype3dSource,/headstartT<=0&&!ridingThisTrain/);
 });
+
+test("modo leve continua respeitado depois de redimensionar a janela",()=>{
+  assert.match(prototype3dSource,/addEventListener\('resize',[\s\S]*?visualQuality==='lite'\?Math\.min\(devicePixelRatio,1\)/);
+});
+test("colisão calcula os limites do jogador uma vez por quadro",()=>{
+  assert.match(prototype3dSource,/const playerBounds=new THREE\.Box3\(\)\.setFromObject\(runner\);for\(const o of obstacles\)/);
+  assert.doesNotMatch(prototype3dSource,/for\(const o of obstacles\)\{[\s\S]{0,900}const playerBounds=new THREE\.Box3/);
+});
