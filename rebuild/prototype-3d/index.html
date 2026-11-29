@@ -466,20 +466,23 @@ function applyHeroVisual(id){
 }
 
 let PASS_SAVE_KEY='neon-runner-battlepass-season-'+activeSeason.id;
-const PASS_LEVEL_XP=250,PASS_MAX_LEVEL=50,PASS_PREMIUM_PRICE=7000;
-function loadBattlePass(){try{const d=JSON.parse(localStorage.getItem(PASS_SAVE_KEY)||'{}');return{xp:Math.max(0,Math.floor(Number(d.xp)||0)),claimedFree:Array.isArray(d.claimedFree)?[...new Set(d.claimedFree.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:(Array.isArray(d.claimed)?[...new Set(d.claimed.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:[]),claimedPremium:Array.isArray(d.claimedPremium)?[...new Set(d.claimedPremium.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:[],premiumOwned:!!d.premiumOwned}}catch{return{xp:0,claimedFree:[],claimedPremium:[],premiumOwned:false}}}
+const PASS_LEVEL_XP=250n,PASS_MAX_LEVEL=50,PASS_PREMIUM_PRICE=7000;
+function passLevelXP(level){return PASS_LEVEL_XP*(2n**BigInt(Math.max(0,level-1)))}
+function passTotalXP(level){return PASS_LEVEL_XP*((2n**BigInt(level))-1n)}
+function passXPValue(value){try{const n=BigInt(value??0);return n<0n?0n:n}catch{return 0n}}
+function loadBattlePass(){try{const d=JSON.parse(localStorage.getItem(PASS_SAVE_KEY)||'{}');return{xp:passXPValue(d.xp).toString(),claimedFree:Array.isArray(d.claimedFree)?[...new Set(d.claimedFree.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:(Array.isArray(d.claimed)?[...new Set(d.claimed.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:[]),claimedPremium:Array.isArray(d.claimedPremium)?[...new Set(d.claimedPremium.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX_LEVEL))]:[],premiumOwned:!!d.premiumOwned}}catch{return{xp:'0',claimedFree:[],claimedPremium:[],premiumOwned:false}}}
 let battlePass=loadBattlePass();
-function saveBattlePass(){try{localStorage.setItem(PASS_SAVE_KEY,JSON.stringify(battlePass))}catch{}}
-function passLevel(){return Math.min(PASS_MAX_LEVEL,Math.floor(battlePass.xp/PASS_LEVEL_XP))}
+function saveBattlePass(){try{battlePass.xp=passXPValue(battlePass.xp).toString();localStorage.setItem(PASS_SAVE_KEY,JSON.stringify(battlePass))}catch{}}
+function passLevel(){const xp=passXPValue(battlePass.xp);let level=0;while(level<PASS_MAX_LEVEL&&xp>=passTotalXP(level+1))level++;return level}
 const PASS_BOARD_SKINS=['pulse_pink','plasma_gold','void_violet','ice_blue'];
 function freePassReward(n){if(n===25)return{type:'board',id:'ice_blue',name:'SKIN GELO AZUL',icon:'🛹'};if(n%5===0)return{type:'boards',amount:1,name:'+1 HOVERBOARD',icon:'🛹'};return{type:'credits',amount:35+n*5,name:(35+n*5)+' CRÉDITOS',icon:'✦'}}
 function premiumPassReward(n){if(n===50)return{type:'hero',id:'volt',name:'VOLT · PERSONAGEM EXCLUSIVO',icon:'⚡'};if([10,20,30,40].includes(n)){const id=PASS_BOARD_SKINS[[10,20,30,40].indexOf(n)];return{type:'board',id,name:'SKIN '+({pulse_pink:'PULSO ROSA',plasma_gold:'PLASMA DOURADO',void_violet:'VÁCUO VIOLETA',ice_blue:'GELO AZUL'}[id]),icon:'🛹'}}if(n%5===0)return{type:'boards',amount:2,name:'+2 HOVERBOARDS',icon:'🛹'};return{type:'credits',amount:60+n*7,name:(60+n*7)+' CRÉDITOS',icon:'✦'}}
 function passRewardLabel(r){return r.icon+' '+r.name}
 function updateBattlePassUI(){
- const level=passLevel(),within=level>=PASS_MAX_LEVEL?PASS_LEVEL_XP:battlePass.xp%PASS_LEVEL_XP;
+ const level=passLevel(),xp=passXPValue(battlePass.xp),within=level>=PASS_MAX_LEVEL?0n:xp-passTotalXP(level),needed=level>=PASS_MAX_LEVEL?1n:passLevelXP(level+1);
  document.querySelector('#bp-level-label').textContent='NÍVEL '+(level>=PASS_MAX_LEVEL?PASS_MAX_LEVEL:level+1);
- document.querySelector('#bp-xp-label').textContent=level>=PASS_MAX_LEVEL?'PASSE COMPLETO':within+' / '+PASS_LEVEL_XP+' XP';
- document.querySelector('#bp-progress-bar').style.width=(within/PASS_LEVEL_XP*100)+'%';
+ document.querySelector('#bp-xp-label').textContent=level>=PASS_MAX_LEVEL?'PASSE COMPLETO':within.toString()+' / '+needed.toString()+' XP';
+ document.querySelector('#bp-progress-bar').style.width=(level>=PASS_MAX_LEVEL?100:Number(within*10000n/needed)/100)+'%';
  const premiumStatus=document.querySelector('#bp-premium-status'),buy=document.querySelector('#bp-buy-premium');
  premiumStatus.textContent=battlePass.premiumOwned?'PREMIUM DESBLOQUEADO · 50 RECOMPENSAS EXTRAS':'Desbloqueie as 50 recompensas premium por 7.000 créditos.';
  buy.textContent=battlePass.premiumOwned?'✓ PREMIUM ATIVO':'✦ 7.000 CRÉDITOS';
@@ -492,7 +495,7 @@ function grantPassReward(reward){if(reward.type==='credits'){heroProgress.totalC
 function claimPassReward(track,level){if(!Number.isInteger(level)||level<1||level>PASS_MAX_LEVEL||level>passLevel())return;const key=track==='premium'?'claimedPremium':'claimedFree';if(track==='premium'&&!battlePass.premiumOwned)return;if(track!=='premium'&&track!=='free')return;if(battlePass[key].includes(level))return;const reward=track==='premium'?premiumPassReward(level):freePassReward(level);battlePass[key].push(level);grantPassReward(reward);saveBattlePass();updateBattlePassUI();toast('🎁 Recompensa recebida: '+reward.name+'!')}
 function buyBattlePassPremium(){if(battlePass.premiumOwned)return;if(heroProgress.totalCoins<PASS_PREMIUM_PRICE){toast('Você precisa de 7.000 créditos para liberar o Passe Premium!');return}heroProgress.totalCoins-=PASS_PREMIUM_PRICE;battlePass.premiumOwned=true;saveHeroProgress();saveBattlePass();updateLobbyUI();updateBattlePassUI();toast('⭐ PASSE PREMIUM DESBLOQUEADO! Boa sorte nos 50 níveis!')}
 document.querySelector('#bp-buy-premium').addEventListener('click',buyBattlePassPremium);
-function addBattlePassXP(amount){const before=passLevel();battlePass.xp=Math.min(PASS_MAX_LEVEL*PASS_LEVEL_XP,battlePass.xp+Math.max(0,Math.floor(amount)));saveBattlePass();updateBattlePassUI();const gained=passLevel()-before;if(gained>0)toast('★ Passe subiu para o nível '+passLevel()+'!')}
+function addBattlePassXP(amount){const before=passLevel(),gain=passXPValue(Math.max(0,Math.floor(Number(amount)||0)));battlePass.xp=(passXPValue(battlePass.xp)+gain>passTotalXP(PASS_MAX_LEVEL)?passTotalXP(PASS_MAX_LEVEL):passXPValue(battlePass.xp)+gain).toString();saveBattlePass();updateBattlePassUI();const gained=passLevel()-before;if(gained>0)toast('★ Passe subiu '+gained+' nível(is), chegou ao nível '+passLevel()+'!')}
 function showBattlePass(show){document.querySelector('#lobby-home').hidden=show;document.querySelector('#hero-screen').hidden=true;document.querySelector('#battlepass-screen').hidden=!show;document.querySelector('#missions-screen').hidden=true;document.querySelector('#season-event-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;if(show){refreshSeasonLabels();updateBattlePassUI()}}
 document.querySelector('#open-pass').addEventListener('click',()=>showBattlePass(true));
 document.querySelector('#close-pass').addEventListener('click',()=>showBattlePass(false));
