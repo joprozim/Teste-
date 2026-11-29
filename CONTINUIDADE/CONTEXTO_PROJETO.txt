@@ -3467,3 +3467,46 @@ PRÓXIMO PASSO:
 - Se desejar, fazer uma segunda rodada de refinamento visual e adicionar capturas reais do jogo, sem inventar imagens ou alterar o jogo.
 
 FIM DA CONTINUIDADE 89.
+
+
+============================================================
+CONTINUIDADE 90 — TESTE DE MODELO 3D GRATUITO PARA O REX (2026-11-29)
+============================================================
+
+PEDIDO:
+- Procurar modelos 3D gratuitos e testar a integração de um deles no jogo.
+- Usuário autorizou testar primeiro um personagem na branch v7-mega-update.
+- Não alterar main/V6, não mexer no Volt e não reativar o áudio.
+
+FONTE / LICENÇA:
+- Biblioteca Gobkit: https://gobkit.com/freebies
+- Manifesto oficial: https://gobkit.com/api/free
+- Modelo escolhido para teste: NeonBiker.glb, URL https://gobkit.com/freebies/human023/NeonBiker.glb
+- O manifesto informa GLB, rig humanoide, animações Idle/Walk/Run/Death/Hit/Attack/Special e licença CC0 1.0.
+- O arquivo é carregado remotamente via GLTFLoader; ele ainda não foi baixado nem incluído localmente no repositório. O serviço informa CORS aberto e permite hotlink, mas uma dependência externa permanece.
+
+IMPLEMENTAÇÃO:
+- Arquivo alterado: rebuild/prototype-3d/index.html
+- Branch: v7-mega-update
+- O modelo externo é carregado sob demanda quando Rex está selecionado.
+- A escala é normalizada para aproximadamente 2,34 unidades de altura.
+- Usa as animações Idle no lobby e Run durante a corrida, com transição suave.
+- Os outros personagens continuam usando os modelos procedurais existentes.
+- Se o carregamento remoto falhar, o modelo procedural original do Rex permanece visível.
+- Não foram alterados o catálogo, os desbloqueios, colisões, movimento, controles, saves, áudio ou Volt.
+
+COMMIT:
+- 8ba297ed19ec48f162ec2e7dd03690e0a9090993 — Test Gobkit CC0 runner model for Rex with procedural fallback.
+
+VALIDAÇÃO / LIMITES:
+- Sintaxe do script JavaScript validada por análise estática com compilação de função.
+- Não foi possível realizar teste visual em navegador nem confirmar o carregamento real do GLB nesta sessão.
+- O modelo depende de conexão com gobkit.com; se o host estiver indisponível, o jogo volta ao Rex procedural.
+- Não declarar a integração visual concluída até o usuário testar a página publicada.
+- main/V6 e áudio permaneceram intactos.
+
+PRÓXIMO PASSO:
+- Abrir a versão publicada da V7, conferir o Rex no lobby e iniciar uma corrida curta para verificar a animação Run, escala, orientação e colisões.
+- Se o modelo ficar bom e carregar de forma confiável, considerar baixar/armazenar o GLB localmente antes de expandir para Luna, Kai, Mecânico e Pixel.
+
+FIM DA CONTINUIDADE 90.
