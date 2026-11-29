@@ -3536,3 +3536,13 @@ REGISTRO 93 — PISTA MAIS LARGA NO ESTILO SUBWAY SURFERS (29/11/2026)
 - Alterações somente em rebuild/prototype-3d/index.html na branch v7-mega-update. Commit: 4963121fcaee56a53e008b8a5fadf674c6057254.
 - Não houve teste visual em navegador nesta sessão. É necessário conferir na página publicada se a largura ficou proporcional, se obstáculos/trens continuam alinhados e se a câmera enquadra a pista bem.
 - main/V6, áudio, Volt e demais arquivos do jogo não foram alterados.
+
+
+REGISTRO 94 — SELETOR DE MAPAS E NOVO TERMINAL BOREAL (29/11/2026)
+- Adicionado botão MAPAS no menu do lobby e uma tela própria para escolher o cenário.
+- Mapas disponíveis: CIDADE NEON (cenário urbano atual, incluindo seu trecho de túnel importado) e TERMINAL BOREAL (novo cenário procedural criado no próprio jogo, sem usar o GLB subway-tunnel-curve.glb).
+- TERMINAL BOREAL possui estação coberta, colunas, cobertura, luminárias, fachadas frias e neve lateral; sua pista mantém três faixas com espaçamento maior: centros [-2.7, 0, 2.7], comparado a [-2.35, 0, 2.35] na CIDADE NEON.
+- A escolha do mapa é salva em localStorage (neon-runner-map-v1) e aplicada na próxima corrida. Os trilhos e dormentes reposicionam-se com as faixas; os obstáculos e itens continuam usando os centros de faixa ativos.
+- Alterações somente em rebuild/prototype-3d/index.html e CONTINUIDADE/CONTEXTO_PROJETO.txt na branch v7-mega-update. Commit do jogo: f350398b8be8bb681a8fbe06c3a3b7794db2c2d5.
+- Não houve teste visual no navegador nem validação de gameplay nesta sessão. Usuário precisa testar a abertura do menu MAPAS, troca entre mapas, enquadramento da pista, alinhamento de trens/obstáculos e comportamento do cenário durante a corrida.
+- Não alterar main/V6, áudio, Volt ou os demais sistemas fora do escopo.
