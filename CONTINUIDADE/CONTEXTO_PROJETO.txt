@@ -1933,3 +1933,28 @@ Validação/limitações:
 
 Planejamento futuro preservado:
 - Passe com trilha gratuita e trilha paga comprada somente com créditos do próprio jogo. Não implementada nesta etapa.
+
+
+
+============================================================
+55. TRENS EM MOVIMENTO E PRIMEIRA MISSÃO — 2026-11-28
+============================================================
+
+Pedido:
+- A corrida estava fácil e o usuário não estava percebendo trens/objetivos.
+- Prioridade: trens visíveis vindo em direção ao personagem e que obriguem a trocar de faixa; adicionar um objetivo real de corrida.
+
+Implementado em rebuild/prototype-3d/index.html, branch v7-mega-update:
+- Remodelado o trem de obstáculo: locomotiva mais comprida e larga, cabine frontal, janelas, rodas, faixa luminosa e faróis.
+- Trem agora é obstáculo de desvio lateral: pular não evita colisão com ele. É necessário mudar de faixa; escudo ainda pode bloquear uma colisão.
+- Trem garantido a cada três spawns de obstáculos, para o jogador não depender de sorte para encontrar um.
+- Obstáculos surgem um pouco mais perto e o intervalo diminui gradualmente conforme a velocidade aumenta.
+- Adicionado objetivo visível durante a corrida: “DESVIE DE 3 TRENS”, com contador 0/3 e aviso ao concluir.
+- Botão MISSÕES no lobby agora informa o objetivo da corrida, em vez de dizer “em breve”.
+- Demais tipos de obstáculos, controles, trilhos, power-ups, Passe e personagens foram mantidos.
+
+Commit do jogo: 70523433022d1b3a00b1d999c8ea768e71b415f6
+
+Validação/limitações:
+- Conferidos estaticamente os trechos de modelo do trem, spawn garantido, regra de colisão, contador da missão e progressão do intervalo.
+- Não foi possível executar visualmente no Safari/iPhone nesta etapa. O usuário precisa confirmar se os trens aparecem com clareza e se o desvio funciona durante a corrida.
