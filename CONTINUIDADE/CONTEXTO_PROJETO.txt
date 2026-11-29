@@ -3366,3 +3366,62 @@ PRÓXIMA ETAPA:
 - Se passar, confirmar o artifact e explicar claramente que ele é um IPA não assinado, sem prometer instalação no aparelho.
 
 FIM DA CONTINUIDADE 87.
+
+
+============================================================
+CONTINUIDADE 88 — VERIFICAÇÃO DE VERSÃO MOBILE NO BOTÃO JOGAR (2026-11-29)
+============================================================
+
+PEDIDO:
+- Ao abrir o app Android ou iOS, a checagem deve acontecer somente quando a pessoa tocar em JOGAR no lobby.
+- Se houver versão mais recente, mostrar um aviso com versão, changelog e botão para abrir o download correspondente à plataforma.
+- Se estiver atualizado ou a consulta falhar, iniciar o jogo normalmente.
+- A versão do navegador não precisa consultar o atualizador.
+- Exibir o número da versão discretamente no lobby.
+- Preservar saves, gameplay e isolamento do áudio.
+
+IMPLEMENTAÇÃO NA BRANCH v7-mega-update:
+1. rebuild/prototype-3d/index.html
+   - Versão atual do código definida como 1.0.0.
+   - Indicador discreto "VERSÃO 1.0.0" adicionado no canto inferior do lobby.
+   - Ao tocar em JOGAR, o código identifica se está rodando no Capacitor Android/iOS.
+   - Em app nativo, consulta o manifesto remoto com cache-busting e compara versões numericamente por partes.
+   - Se existir versão mais nova e houver URL configurada, mostra modal com número, changelog e botão para abrir a página/link de download.
+   - Botão DEPOIS fecha o aviso e permite iniciar novamente.
+   - Se estiver atualizado, sem URL, offline ou se a consulta falhar, o jogo inicia normalmente.
+   - No navegador, o botão JOGAR inicia diretamente, sem consulta de atualização.
+   - Não foram alterados os identificadores/chaves de localStorage nem os sistemas de progresso.
+   - Áudio permanece isolado.
+
+2. rebuild/prototype-3d/version.json
+   - Manifesto central separado por plataforma (android e ios).
+   - Android: versão 1.0.0 e URL da página de Releases do GitHub.
+   - iOS: versão 1.0.0 e URL null enquanto não houver pacote iOS assinado e distribuível; assim, o checker não oferece um download que ainda não existe.
+   - Para publicar atualização, atualizar versão, changelog e URL de cada plataforma.
+
+3. Workflows:
+   - .github/workflows/android-debug-apk.yml
+   - .github/workflows/ios-unsigned-ipa.yml
+   - Ambos agora também disparam quando rebuild/prototype-3d/** é alterado, além de android-app/** e do próprio workflow.
+
+COMMITS:
+- 8c418d9366b4679488fd4af203ff55ea5e29dd1f — Add mobile version check before starting a run.
+- 62ae6378897968fd3dc188036a30116acf1a8614 — Add mobile app version manifest.
+- 68d79f79d22ab02be395b0c6d4bd0850e2efe304 — Build Android APK when game source changes.
+- 0b7e8a839f0c657058d3105851f9846f4aeec62f — Build iOS IPA when game source changes.
+
+LIMITAÇÕES IMPORTANTES:
+- Os workflows foram atualizados, mas esta alteração não confirma que novos APK/IPA já foram compilados.
+- O APK atual é debug e os builds anteriores não têm uma chave de assinatura persistente garantida. Uma atualização Android instalada pode ser recusada se a assinatura do APK novo for diferente; antes de distribuir atualizações reais, será necessário configurar uma chave estável e protegê-la nos GitHub Actions Secrets (não compartilhar a senha/chave no chat).
+- O workflow iOS ainda gera IPA sem assinatura. O link iOS fica null até existir um método compatível de assinatura/distribuição e um arquivo pronto.
+- A URL Android aponta para a página Releases; é necessário publicar nela um APK compatível antes de anunciar uma versão superior.
+- O clique no botão de download abre o link/página; a instalação continua manual.
+- Não foi realizado teste real em aparelho Android/iPhone nem teste de navegador nesta etapa.
+
+PRÓXIMOS PASSOS:
+- Confirmar que os workflows Android e iOS iniciaram por causa da alteração em rebuild/prototype-3d/** e acompanhar os resultados.
+- Antes da primeira atualização Android distribuída, preparar assinatura persistente.
+- Quando existir um IPA assinado e link de instalação válido, preencher a URL iOS no version.json.
+- Usuário deve testar o lobby e o botão JOGAR nas versões publicadas; se houver erro, corrigir apenas o ponto observado.
+
+FIM DA CONTINUIDADE 88.
