@@ -798,12 +798,21 @@ for(let i=0;i<24;i++){
 }
 lobbyWorld.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
 function applySelectedMap(){
- const boreal=selectedMap==='boreal';lanes=boreal?[-2.7,0,2.7]:[-2.35,0,2.35];
- for(const item of track){item.mesh.position.x=lanes[item.laneIndex]+item.offset;if(item.kind==='sleeper')item.mesh.scale.x=boreal?1.16:1}
- cityGroup.visible=!boreal&&!run;tunnelGroup.visible=false;wideMapGroup.visible=boreal;
- if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background.setHex(0x9bb8d8);scene.fog.color.setHex(0x9bb8d8);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}
- else{cityFogColor.setHex(activeSeason.theme.fog);scene.background.copy(cityFogColor);scene.fog.color.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;applySeasonVisuals()}
- document.querySelectorAll('.map-card').forEach(card=>{const active=card.dataset.map===selectedMap;card.classList.toggle('selected',active);const button=card.querySelector('button');button.disabled=active;button.textContent=active?'MAPA SELECIONADO':'SELECIONAR'});
+ try{
+  const boreal=selectedMap==='boreal';lanes=boreal?[-2.7,0,2.7]:[-2.35,0,2.35];
+  for(const item of track){if(Number.isInteger(item.laneIndex))item.mesh.position.x=lanes[item.laneIndex]+item.offset;if(item.kind==='sleeper')item.mesh.scale.x=boreal?1.16:1}
+  cityGroup.visible=!boreal&&!run;tunnelGroup.visible=false;wideMapGroup.visible=boreal;
+  if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}
+  else{cityFogColor.setHex(activeSeason?.theme?.fog??0x8bc7d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;applySeasonVisuals()}
+  document.querySelectorAll('.map-card').forEach(card=>{const active=card.dataset.map===selectedMap;card.classList.toggle('selected',active);const button=card.querySelector('button');if(button){button.disabled=active;button.textContent=active?'MAPA SELECIONADO':'SELECIONAR'}});
+  return true;
+ }catch(error){
+  console.error('Falha ao aplicar mapa; usando Cidade Neon como reserva:',error);
+  selectedMap='city';lanes=[-2.35,0,2.35];
+  for(const item of track){if(Number.isInteger(item.laneIndex))item.mesh.position.x=lanes[item.laneIndex]+item.offset;if(item.kind==='sleeper')item.mesh.scale.x=1}
+  cityGroup.visible=!run;tunnelGroup.visible=false;wideMapGroup.visible=false;
+  return false;
+ }
 }
 function showMapScreen(show){document.querySelector('#lobby-home').hidden=show;for(const id of ['hero-screen','shop-screen','battlepass-screen','missions-screen','season-event-screen','settings-screen'])document.querySelector('#'+id).hidden=true;document.querySelector('#map-screen').hidden=!show;document.querySelector('#lobby-result').hidden=true;if(show)applySelectedMap()}
 document.querySelector('#open-maps').addEventListener('click',()=>showMapScreen(true));document.querySelector('#close-maps').addEventListener('click',()=>showMapScreen(false));
