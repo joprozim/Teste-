@@ -130,6 +130,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
  <section id="settings-screen" class="settings-screen" hidden>
   <div class="roster-top"><div><small class="bp-kicker">AJUSTES DO JOGO</small><h2>CONFIGURAÇÕES</h2><p>Adapte o desempenho e confira os controles.</p></div><button id="close-settings" class="roster-back">← VOLTAR</button></div>
   <div class="settings-option"><div><b>QUALIDADE VISUAL</b><small>O modo leve reduz a resolução e desativa as sombras para ajudar no desempenho.</small></div><button id="quality-toggle" type="button">NORMAL</button></div>
+  <div class="settings-option"><div><b>ATUALIZAÇÕES</b><small>Consulte se existe uma versão nova e veja a lista de novidades antes de atualizar.</small></div><button id="check-updates" type="button">VERIFICAR AGORA</button></div>
   <div class="settings-help"><b>CONTROLES</b><br>Deslize para os lados para trocar de pista. Deslize para cima para pular e para baixo para abaixar. Também pode usar as setas ou os botões na tela. Dois toques rápidos ativam o hoverboard comprado.</div>
  </section>
  <div id="lobby-result" class="lobby-result" hidden></div>
@@ -152,7 +153,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
-const GAME_VERSION='1.1.0';
+const GAME_VERSION=(window.Capacitor?.isNativePlatform?.()? '1.1.0':'1.2.0');
 const UPDATE_MANIFEST_URL='https://joprozim.github.io/Teste-/rebuild/prototype-3d/version.json';
 const gameVersionLabel=document.querySelector('#game-version-label');
 if(gameVersionLabel)gameVersionLabel.textContent='VERSÃO '+GAME_VERSION;
@@ -191,10 +192,10 @@ mobileUpdateLater.addEventListener('click',()=>{
  startBtn.textContent=playButtonPreviousLabel;
 });
 mobileUpdateDownload.addEventListener('click',()=>{
- mobileUpdateDialog.hidden=true;
  const capacitor=window.Capacitor;
  const platform=capacitor?.isNativePlatform?.()?capacitor.getPlatform?.():'web';
  if(platform==='web'){
+  mobileUpdateDialog.hidden=true;
   const url=new URL(window.location.href);url.searchParams.set('update',GAME_VERSION);window.location.replace(url.toString());return;
  }
  if(!pendingMobileUpdateUrl)return;
@@ -859,17 +860,28 @@ startBtn.addEventListener('click',()=>{
  if(startBtn.disabled)return;
  startRunFromLobby();
 });document.querySelector('#hero-screen').hidden=true;document.querySelector('#map-screen').hidden=true;document.querySelector('#lobby-result').hidden=true;updateLobbyUI();setInterval(()=>{const previousSeason=activeSeason.id;refreshSeasonLabels();if(previousSeason!==activeSeason.id){updateBattlePassUI();renderSeasonRewards();updateLobbyUI()}},60000);const clock=new THREE.Clock();
-async function showAvailableUpdate(){
+async function showAvailableUpdate(manual=false){
+ const checkButton=document.querySelector('#check-updates');
+ if(manual&&checkButton){checkButton.disabled=true;checkButton.textContent='CONSULTANDO...'}
  try{
   const update=await checkGameUpdate();
-  if(!update)return;
+  if(!update){
+   if(manual){toast('Você já está usando a versão mais recente!');}
+   return;
+  }
   pendingMobileUpdateUrl=update.url;
-  mobileUpdateMessage.textContent='Nova versão '+update.version+' disponível. '+update.changelog;
-  mobileUpdateDownload.textContent=update.platform==='web'?'ATUALIZAR AGORA':'ABRIR DOWNLOAD';
+  mobileUpdateMessage.textContent='Nova versão '+update.version+' disponível.\n\nNovidades: '+update.changelog+(update.platform==='ios'&&!update.url?'\n\nA atualização do iPhone precisa ser publicada na App Store ou distribuída pelo TestFlight. O link ainda não foi configurado.':'');
+  mobileUpdateDownload.textContent=update.platform==='web'?'ATUALIZAR AGORA':update.url?'ABRIR ATUALIZAÇÃO':'VER NOVIDADES';
+  mobileUpdateDownload.disabled=update.platform!=='web'&&!update.url;
   mobileUpdateDialog.hidden=false;
- }catch(error){console.warn('Verificação de atualização indisponível; jogo segue normalmente.',error)}
+ }catch(error){
+  console.warn('Verificação de atualização indisponível.',error);
+  if(manual)toast('Não foi possível consultar as atualizações. Confira sua conexão.');
+ }finally{
+  if(checkButton){checkButton.disabled=false;checkButton.textContent='VERIFICAR AGORA'}
+ }
 }
-showAvailableUpdate();
+document.querySelector('#check-updates').addEventListener('click',()=>showAvailableUpdate(true));
 function update(dt){if(externalHeroMixer){const wanted=run?'Run':'Idle';if(externalHeroActionName!==wanted)playExternalHeroAnimation(wanted);externalHeroMixer.update(dt)}if(run){elapsed+=dt;const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;distance+=runSpeed*dt*.55;missionAdd('distance',runSpeed*dt*.55,false);speed=Math.min(37,23+distance*.008);headstartT=Math.max(0,headstartT-dt);sneakersT=Math.max(0,sneakersT-dt);document.querySelector('#sneakers-time').textContent=Math.ceil(sneakersT);document.querySelector('#sneakers-status').classList.toggle('active',sneakersT>0);document.querySelector('#headstart-time').textContent=Math.ceil(headstartT);document.querySelector('#headstart-status').classList.toggle('active',headstartT>0);
 // Transições graduais entre cidade e túnel.
 // A névoa fecha a visão ao longe enquanto os grupos de cenário se sobrepõem.
