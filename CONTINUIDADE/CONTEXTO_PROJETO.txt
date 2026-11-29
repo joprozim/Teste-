@@ -3114,3 +3114,49 @@ FIM DA CONTINUIDADE 78.
 - Correção mínima aplicada: remover apenas a chamada prematura `applySeasonVisuals()` na inicialização inicial; manter `scene.userData.seasonVisualReady=true`. A chamada de atualização visual continua ocorrendo posteriormente em `refreshSeasonLabels()`, depois que `activeSeason=getSeasonInfo()` já foi executada.
 - Commit da correção: `24f513cb8e11fcda2126841f272c4a520eb7fead`.
 - Não foi feito teste real no Safari/iPhone. Próximo passo: usuário testar a URL publicada; se ainda falhar, recolher o comportamento exato e continuar a análise de erros de inicialização sem adicionar recursos nem reativar áudio.
+
+
+============================================================
+CONTINUIDADE 80 — PASSE DE BATALHA 50 NÍVEIS E HOVERBOARD CONSUMÍVEL (2026-11-29)
+============================================================
+
+PEDIDO E REGRAS CONFIRMADAS:
+- O Passe de Batalha deve ter 50 níveis, com trilha gratuita e trilha premium.
+- O Passe Premium custa 7.000 créditos do próprio jogo, pagos uma única vez por temporada, e libera todas as recompensas premium daquela temporada.
+- As recompensas não devem ser apenas moedas: incluir skins de prancha, skates consumíveis e personagem exclusivo.
+- O personagem exclusivo da temporada atual é Volt, com visual futurista preto e detalhes ciano, disponível no nível 50 premium. Quem não o desbloquear durante a temporada perde a oportunidade de obtê-lo; quem desbloquear mantém o personagem na coleção.
+- Estoque de hoverboards limitado a 10. Cada unidade é consumida ao ativar; ativação dura até 10 segundos ou uma colisão; após terminar ou absorver colisão, há recarga de 5 segundos.
+- Cada unidade extra é comprada individualmente na loja por 300 créditos. Jogadores que tinham o hoverboard antigo permanente recebem 1 unidade na migração.
+
+IMPLEMENTAÇÃO:
+- Arquivo: rebuild/prototype-3d/index.html
+- Branch: v7-mega-update
+- Passe ampliado de 20 para 50 níveis; 250 XP por nível (12.500 XP para completar).
+- Separadas as recompensas resgatadas da trilha grátis e da premium.
+- Recompensas grátis: créditos em vários níveis, +1 skate nos níveis múltiplos de 5 e skin de prancha Gelo Azul no nível 25.
+- Recompensas premium: créditos em vários níveis, +2 skates nos níveis múltiplos de 5, skins de prancha nos níveis 10/20/30/40 e personagem Volt no nível 50.
+- A compra premium é registrada no save da temporada atual e reinicia na troca automática de temporada.
+- Adicionado visual de Volt ao catálogo de personagens; o desbloqueio premium no nível 50 o adiciona à coleção. Ele não pode ser comprado com créditos comuns.
+- Adicionadas skins de prancha com cores próprias: Gelo Azul, Pulso Rosa, Plasma Dourado e Vácuo Violeta.
+- Loja agora vende +1 hoverboard por 300 créditos, com limite de 10 no estoque.
+- Migração compatível: saves antigos com hoverboardOwned=true viram 1 unidade; demais itens de loja e rastros existentes são preservados.
+- Ativação consome imediatamente uma unidade; não pode ativar sem estoque, durante outra ativação ou durante recarga.
+- O cooldown é de 5 segundos depois que a prancha acaba ou absorve uma colisão. Ao iniciar uma nova corrida, o estado temporário do skate é reiniciado.
+- O áudio continua isolado, sem reativação.
+
+COMMITS:
+- d38971ff2f0815a91a3651b5e63b254147f93d06 — Expand battle pass and make hoverboards consumable.
+- 19ddb8a80b9f1b01d3690b828edd502157c62744 — Harden battle pass and hoverboard state handling.
+
+VALIDAÇÃO ESTÁTICA:
+- Conferidos no arquivo ativo: 50 níveis, custo premium de 7.000, duas listas de resgates, recompensa Volt no nível 50, skins de prancha, estoque máximo 10, consumo por ativação, cooldown de 5 segundos e isolamento do áudio.
+- Verificada a migração do antigo hoverboard permanente para 1 unidade.
+- O endpoint de status do commit não retornou verificações/statuses.
+- Não foi realizado teste real de execução no Safari/iPhone. Não afirmar que a interface ou gameplay está livre de bugs até o usuário testar.
+
+PRÓXIMO PASSO:
+- Usuário deve abrir a versão publicada, conferir se o passe exibe 50 níveis e as duas trilhas, e testar compra/resgate com créditos de teste.
+- Testar também compra de skates, consumo, colisão, fim dos 10 segundos e recarga.
+- Se houver erro, corrigir apenas o ponto observado, preservando o restante. Não reativar áudio sem pedido explícito.
+
+FIM DA CONTINUIDADE 80.
