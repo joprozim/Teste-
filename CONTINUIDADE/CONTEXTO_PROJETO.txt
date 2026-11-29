@@ -2638,6 +2638,7 @@ ARQUIVO ALTERADO:
 
 COMMIT DO JOGO:
 - 577077b7a10e6f480eef04ab1d6b21d757153fa4
+- b2c4919450441334749c506bdd2632584ebd879a — atualização periódica do calendário e multiplicador permanente no HUD ao iniciar a corrida.
 
 VALIDAÇÃO:
 - Inspeção estática confirmou os novos elementos de interface, calendário de 21 dias, nomes de temporadas, armazenamento separado por temporada, tela de recompensas, quatro marcos de troca, conjunto de três missões, persistência e fórmula do multiplicador permanente.
