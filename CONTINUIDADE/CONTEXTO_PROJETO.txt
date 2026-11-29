@@ -2604,3 +2604,50 @@ PRÓXIMO PASSO:
 - Não iniciar outra melhoria até receber o retorno do usuário.
 
 FIM DA CONTINUIDADE 67.
+
+
+============================================================
+68. CALENDÁRIO SAZONAL AUTOMÁTICO + PASSE SAZONAL + MISSÕES E MULTIPLICADOR PERMANENTE (2026-11-29)
+============================================================
+
+O usuário autorizou adicionar eventos sazonais com troca automática de temporada e passe, além de missões reais que evoluem o multiplicador permanente.
+
+IMPLEMENTADO NA BRANCH v7-mega-update:
+- Calendário de temporadas em ciclos de 21 dias, usando a data local do dispositivo.
+- Temporada inicial ancorada em 29/11/2026; a temporada seguinte começa automaticamente 21 dias depois.
+- Rotação de cinco temas originais: Circuito Neon, Inverno Digital, Festival das Luzes, Corrida Cósmica e Noite Arcade.
+- O nome e o contador de dias restantes aparecem na tela de evento e no lobby.
+- A temporada atual do passe acompanha exatamente o mesmo calendário do evento.
+- Progresso do passe e fichas são salvos por temporada, em chaves separadas de localStorage.
+- A troca de temporada cria progresso novo para fichas e passe, sem misturar saldos de temporadas diferentes. Os dados antigos permanecem guardados nas chaves da temporada anterior; não são transferidos para a nova temporada.
+- A tela EVENTO permite trocar fichas por créditos: 10 fichas = 100 créditos; 25 = 250; 50 = 600; 100 = 1.400. Cada marco só pode ser resgatado uma vez por temporada.
+- Progresso antigo da Temporada 01 foi preservado: as chaves existentes neon-runner-event-season-01 e neon-runner-battlepass-season-01 continuam sendo usadas na primeira temporada.
+
+MISSÕES E MULTIPLICADOR PERMANENTE:
+- O botão MISSÕES agora abre uma tela real com três objetivos ativos.
+- Objetivos usam distância percorrida, moedas coletadas, trens ultrapassados, pulos e deslizadas.
+- O progresso é persistido localmente e continua entre corridas e temporadas.
+- Ao concluir as três missões de um conjunto, o conjunto seguinte é carregado e o multiplicador permanente sobe +1.
+- O multiplicador começa em x1 e tem limite de x30.
+- A pontuação agora considera distância × multiplicador permanente; o bônus temporário x2 continua funcionando por cima do multiplicador permanente.
+- O bônus x2 temporário e as outras mecânicas existentes foram mantidos.
+
+ARQUIVO ALTERADO:
+- rebuild/prototype-3d/index.html
+
+COMMIT DO JOGO:
+- 577077b7a10e6f480eef04ab1d6b21d757153fa4
+
+VALIDAÇÃO:
+- Inspeção estática confirmou os novos elementos de interface, calendário de 21 dias, nomes de temporadas, armazenamento separado por temporada, tela de recompensas, quatro marcos de troca, conjunto de três missões, persistência e fórmula do multiplicador permanente.
+- Não houve teste visual ou gameplay real no Safari/iPhone. Não afirmar que a jogabilidade foi testada.
+- Próximo teste do usuário: abrir EVENTO, abrir MISSÕES, fazer uma corrida e verificar progresso de distância/moedas/pulos/deslizadas/trens; depois confirmar se o multiplicador sobe ao concluir um conjunto.
+- Também conferir se a Temporada 01 preservou as fichas e o XP já existentes.
+
+PENDÊNCIAS:
+- Adicionar troca visual de tema do cenário/colecionável por temporada, caso o usuário queira evoluir isso depois.
+- Considerar recompensas cosméticas sazonais além de créditos.
+- Testar a troca real de temporada simulando datas futuras, sem alterar a data normal do dispositivo do usuário.
+- Nenhum sistema online de calendário foi adicionado; a data vem do relógio local do dispositivo.
+
+FIM DA CONTINUIDADE 68.
