@@ -1958,3 +1958,23 @@ Commit do jogo: 70523433022d1b3a00b1d999c8ea768e71b415f6
 Validação/limitações:
 - Conferidos estaticamente os trechos de modelo do trem, spawn garantido, regra de colisão, contador da missão e progressão do intervalo.
 - Não foi possível executar visualmente no Safari/iPhone nesta etapa. O usuário precisa confirmar se os trens aparecem com clareza e se o desvio funciona durante a corrida.
+
+
+
+============================================================
+56. ANIMAÇÃO VISUAL DOS TRENS — 2026-11-28
+============================================================
+
+Pedido:
+- Usuário explicou que os trens precisam parecer veículos realmente em movimento pelos trilhos, aproximando-se do personagem, e não vagões parados.
+
+Ajuste em rebuild/prototype-3d/index.html:
+- O deslocamento longitudinal do trem já existia no loop de obstáculos (z avança com a velocidade da corrida). O problema visual era que as rodas não giravam, fazendo o modelo parecer estático.
+- Cada trem agora mantém referências às rodas e gira essas rodas conforme a velocidade do trem.
+- Adicionado pequeno movimento de suspensão para reforçar a sensação de deslocamento sem alterar hitbox ou posição de faixa.
+- Mantidos o sistema de spawn, a missão de desviar de três trens e a regra de colisão/desvio lateral.
+
+Commit do jogo: b66bbe635d80c7ab2bb9e4a7a155f198e1ff2a63
+
+Validação:
+- Alteração verificada estaticamente no código; não houve execução visual no Safari/iPhone.
