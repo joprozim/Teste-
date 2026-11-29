@@ -3548,3 +3548,9 @@ REGISTRO 94 — SELETOR DE MAPAS E NOVO TERMINAL BOREAL (29/11/2026)
 - Não alterar main/V6, áudio, Volt ou os demais sistemas fora do escopo.
 
 - Correção complementar após revisão estática: no início da corrida, a visibilidade agora respeita o mapa escolhido; o mapa Terminal Boreal não ativa a transição de névoa/túnel do mapa Cidade Neon. Commit corretivo: 29f542fd25cd798a763d2d38dfa8c0e098b925ee.
+
+REGISTRO 95 — PROTEÇÃO DE INICIALIZAÇÃO DO SELETOR DE MAPAS (29/11/2026)
+- Após o usuário relatar tela branca ao abrir a V7, foi feita revisão estática do script principal: a sintaxe JavaScript passou na validação do parser.
+- Reforcei applySelectedMap com tratamento de erro e fallback para Cidade Neon, incluindo reposicionamento seguro dos trilhos/dormentes e proteção de referências opcionais.
+- Arquivo alterado: rebuild/prototype-3d/index.html, branch v7-mega-update. Commit: d01f0496b820264ef2e6141fded717d7c6b50bdc.
+- Ainda não houve execução em navegador real nem leitura do console do dispositivo; não declarar a tela branca resolvida até o usuário testar.
