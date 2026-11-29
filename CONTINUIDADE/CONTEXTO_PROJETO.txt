@@ -1733,3 +1733,7 @@ Validação:
 - Não houve execução visual no Safari/iPhone. A aparência, escala, sobreposição de UI e desempenho ainda precisam ser conferidos no aparelho antes de declarar a etapa aprovada.
 - Não modificar main/V6; continuar na branch v7-mega-update.
 - Próximo passo: usuário testar o lobby. Se houver erro, corrigir com base no sintoma antes de avançar com novas funcionalidades.
+
+
+Ajuste adicional após a primeira conferência estática:
+- Commit b20079f10e42b67cd026f0021e467aa984fab49d: ao retornar ao lobby, restaura iluminação/neblina da cidade, centraliza o personagem e limpa estado de pulo/deslize para evitar reaparecer deslocado após uma corrida.
