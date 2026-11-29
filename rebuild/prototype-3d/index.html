@@ -125,10 +125,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#overlay'),startBtn=document.querySelector('#start');
 const scene=new THREE.Scene();const cityFogColor=new THREE.Color(0x8bc7d8),tunnelFogColor=new THREE.Color(0x101b29);scene.background=cityFogColor.clone();scene.fog=new THREE.Fog(0x8bc7d8,34,155);
+let visualQuality='normal';try{visualQuality=localStorage.getItem('neon-runner-quality-v1')==='lite'?'lite':'normal'}catch{}
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,3.8,8.4);camera.lookAt(0,1.25,-7);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;root.appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xc8f5ff,0x25364c,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffefcf,2.4);sun.position.set(-7,14,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-let visualQuality='normal';try{visualQuality=localStorage.getItem('neon-runner-quality-v1')==='lite'?'lite':'normal'}catch{}
 function applyVisualQuality(){renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=visualQuality!=='lite';sun.castShadow=visualQuality!=='lite'}
 applyVisualQuality();
 const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),railMat=mat(0x9bbac8,.28,.8),sleeperMat=mat(0x253c4b),groundMat=mat(0x1b3444),cyanMat=new THREE.MeshStandardMaterial({color:0x36dcff,emissive:0x0a9ec9,emissiveIntensity:1.8}),goldMat=new THREE.MeshStandardMaterial({color:0xffd45e,emissive:0x9c5d00,emissiveIntensity:.75,metalness:.6,roughness:.25});
