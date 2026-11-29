@@ -142,7 +142,7 @@ for(let l=0;l<3;l++){const x=lanes[l];for(const dx of [-.68,.68])track.push({mes
 // Cidade viva: blocos variados agrupados para manter fachadas e detalhes juntos ao reciclar o cenário.
 const cityMats=[mat(0x34546a),mat(0x47677b),mat(0x263f56),mat(0x5c7280),mat(0x66516f),mat(0x3d665f)];
 const windowMats=[mat(0x7feaff,.3),mat(0xffd98a,.3),mat(0x9bb8ff,.35)];
-const signMats=[mat(0x123e59,.35,.25),mat(0x542b62,.35,.25),mat(0x80502b,.35,.2)];function applySeasonVisuals(){if(!scene.userData.seasonVisualReady)return;const t=activeSeason.theme;cityFogColor.setHex(t.fog);scene.fog.color.copy(cityFogColor);scene.background.copy(cityFogColor);windowMats.forEach((m,i)=>m.color.setHex(i===0?t.window:t.accent));signMats.forEach(m=>m.color.setHex(t.accent))}scene.userData.seasonVisualReady=true;applySeasonVisuals();
+const signMats=[mat(0x123e59,.35,.25),mat(0x542b62,.35,.25),mat(0x80502b,.35,.2)];function applySeasonVisuals(){if(!scene.userData.seasonVisualReady)return;const t=activeSeason.theme;cityFogColor.setHex(t.fog);scene.fog.color.copy(cityFogColor);scene.background.copy(cityFogColor);windowMats.forEach((m,i)=>m.color.setHex(i===0?t.window:t.accent));signMats.forEach(m=>m.color.setHex(t.accent))}scene.userData.seasonVisualReady=true;
 function makeCityBlock(side,index){
  const g=new THREE.Group(),variant=index%6;
  const baseX=side*(7.6+(index%3)*.65);
