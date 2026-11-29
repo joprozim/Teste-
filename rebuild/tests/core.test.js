@@ -179,3 +179,23 @@ test("lobby mantém controles de corrida e apresenta layout responsivo",()=>{
   assert.match(prototype3dSource,/startBtn\.addEventListener/);
   assert.match(prototype3dSource,/function endRun\(/);
 });
+
+test("lobby inicial é uma cena 3D Three.js com estação, trem, portal e letreiro",()=>{
+  assert.match(prototype3dSource,/const lobbyWorld=new THREE\.Group\(\)/);
+  assert.match(prototype3dSource,/const lobbyTrain=new THREE\.Group\(\)/);
+  assert.match(prototype3dSource,/const portal=new THREE\.Mesh/);
+  assert.match(prototype3dSource,/const signMesh=new THREE\.Mesh/);
+  assert.match(prototype3dSource,/new THREE\.CylinderGeometry\(2\.15/);
+});
+test("lobby 3D anima elementos e alterna corretamente entre lobby e corrida",()=>{
+  assert.match(prototype3dSource,/lobbyFloaters/);
+  assert.match(prototype3dSource,/portal\.rotation\.z/);
+  assert.match(prototype3dSource,/function showLobbyWorld\(/);
+  assert.match(prototype3dSource,/lobbyWorld\.visible=false;cityGroup\.visible=true/);
+  assert.match(prototype3dSource,/document\.body\.classList\.add\('in-run'\)/);
+  assert.match(prototype3dSource,/document\.body\.classList\.remove\('in-run'\)/);
+});
+test("lobby 3D preserva acesso aos personagens e o botão jogar",()=>{
+  for(const id of ["start","open-heroes","hero-screen","hero-grid","equip-hero","open-missions","open-shop","open-settings"])assert.match(prototype3dSource,new RegExp('id="'+id+'"'));
+  assert.match(prototype3dSource,/applyHeroVisual\(selectedHeroId\)/);
+});
