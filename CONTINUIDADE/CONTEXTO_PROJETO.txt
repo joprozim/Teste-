@@ -3330,3 +3330,39 @@ PRÓXIMO PASSO:
 - Corrigir somente a próxima etapa que apresentar erro.
 
 FIM DA CONTINUIDADE 86.
+
+
+============================================================
+CONTINUIDADE 87 — PREPARAÇÃO DO BUILD iOS (2026-11-29)
+============================================================
+
+PEDIDO:
+- O usuário pediu criar a estrutura para compilar o NEON RUNNER MEGA para iPhone, seguindo o fluxo de build Android já existente.
+- Trabalhar somente em v7-mega-update. Não alterar main/V6.
+- Não alterar rebuild/prototype-3d/index.html nem reativar o áudio.
+
+ALTERAÇÕES:
+- Atualizado android-app/package.json para incluir @capacitor/ios ^8.6.3.
+- Adicionados scripts npm ios:add, ios:sync, ios:open e ios:run.
+- Criado .github/workflows/ios-unsigned-ipa.yml.
+- O workflow roda em macos-26, usa Node 22, instala dependências, gera o projeto nativo iOS com npx cap add ios, sincroniza os arquivos do jogo e compila o app para iPhone com Xcode.
+- O workflow empacota o .app compilado em um arquivo NEON-RUNNER-MEGA-unsigned.ipa e publica o artifact neon-runner-mega-unsigned-ipa por 14 dias.
+- A compilação está configurada sem assinatura Apple (CODE_SIGNING_ALLOWED=NO); o resultado é um IPA não assinado, não um pacote pronto para distribuição convencional.
+
+COMMITS:
+- 51ef4a9b319611e51261abe8f7426fa283299022 — Add Capacitor iOS platform support.
+- 2b8ad021c2102493ed8a30115f91208e06de056a — Add macOS workflow to package iOS IPA.
+
+LIMITES / ESTADO:
+- A configuração foi enviada para v7-mega-update.
+- Ainda não foi confirmada uma execução concluída do workflow iOS nem a existência do artifact. Verificar Actions e corrigir eventual erro de build antes de dizer que o IPA está pronto.
+- O IPA é não assinado. A instalação no aparelho depende de uma forma de assinatura/instalação compatível com o dispositivo; o build sozinho não garante instalação.
+- Capacitor 8 documenta suporte iOS 15+ e requer macOS/Xcode para compilar. O iPhone informado é iPhone 8 Plus com iOS 16.7.16.
+- Nenhum arquivo da versão web foi alterado. Android continua separado e preservado.
+
+PRÓXIMA ETAPA:
+- Verificar a execução do workflow Build iOS unsigned IPA na aba Actions da branch v7-mega-update.
+- Se falhar, ler o log e corrigir somente a etapa com erro.
+- Se passar, confirmar o artifact e explicar claramente que ele é um IPA não assinado, sem prometer instalação no aparelho.
+
+FIM DA CONTINUIDADE 87.
