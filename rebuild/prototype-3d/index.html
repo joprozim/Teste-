@@ -236,22 +236,69 @@ function makeStation(side,index){
  cityGroup.add(g);scenery.push(g);
 }
 makeStation(-1,0);makeStation(1,1);
-const runner=new THREE.Group();scene.add(runner);const suit=mat(0x172b42,.4),accent=new THREE.MeshStandardMaterial({color:0x4be5ff,emissive:0x078bb3,emissiveIntensity:1}),skin=mat(0xd69b70),dark=mat(0x101b29);
-box(.72,.9,.4,suit,0,1.2,0,runner);box(.75,.16,.43,accent,0,1.43,-.02,runner);box(.48,.58,.24,mat(0x087f9e,.42,.35),0,1.22,.29,runner);box(.3,.12,.1,cyanMat,0,1.48,.43,runner);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.set(0,1.9,0);runner.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.set(0,2.02,0);runner.add(hair);
-const limbs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.48,1.48,0);runner.add(arm);box(.2,.58,.22,suit,0,-.25,0,arm);limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});const leg=new THREE.Group();leg.position.set(side*.22,.82,0);runner.add(leg);box(.24,.65,.27,dark,0,-.3,0,leg);box(.29,.14,.42,accent,0,-.62,-.07,leg);limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'})}
-const heroGear=new THREE.Group();runner.add(heroGear);
+const runner=new THREE.Group();scene.add(runner);
+let limbs=[],head=null,heroModel=null;
+function heroMesh(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function heroMat(color,roughness=.72,metalness=.08){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+function buildHeroModel(h){
+ if(heroModel)runner.remove(heroModel);
+ heroModel=new THREE.Group();runner.add(heroModel);limbs=[];
+ const cloth=heroMat(h.suit,.72),trim=heroMat(h.accent,.38,.28),darkCloth=heroMat(h.dark),skinTone=heroMat(h.skin||0xd69b70),hairMat=heroMat(h.hair,.82),shoeMat=heroMat(h.shoe||0x17202c,.55,.12),white=heroMat(0xf4f7fa,.38);
+ const torso=new THREE.Group();heroModel.add(torso);
+ const bodyGeo=h.id==='mec'?new THREE.BoxGeometry(.76,.88,.42):h.id==='ninja'?new THREE.CylinderGeometry(.28,.4,.94,8):h.id==='nova'?new THREE.SphereGeometry(.43,16,12):new THREE.CapsuleGeometry(.34,.52,4,10);
+ heroMesh(torso,bodyGeo,cloth,0,1.22,0,1,1, h.id==='nova'?1.02:1);
+ if(h.id==='mec'){heroMesh(torso,new THREE.BoxGeometry(.62,.42,.08),trim,0,1.18,.245);heroMesh(torso,new THREE.BoxGeometry(.18,.48,.09),darkCloth,-.2,1.2,.3);heroMesh(torso,new THREE.BoxGeometry(.18,.48,.09),darkCloth,.2,1.2,.3)}
+ else if(h.id==='ninja'){heroMesh(torso,new THREE.BoxGeometry(.55,.16,.12),trim,0,1.57,.08)}
+ else if(h.id==='nova'){heroMesh(torso,new THREE.TorusGeometry(.39,.055,8,24),trim,0,1.23,0).rotation.x=Math.PI/2;heroMesh(torso,new THREE.BoxGeometry(.22,.2,.08),darkCloth,0,1.18,.39)}
+ else {heroMesh(torso,new THREE.BoxGeometry(.58,.13,.08),trim,0,1.42,.32);heroMesh(torso,new THREE.BoxGeometry(.12,.34,.07),trim,-.22,1.2,.33);heroMesh(torso,new THREE.BoxGeometry(.12,.34,.07),trim,.22,1.2,.33)}
+ const headGroup=new THREE.Group();headGroup.position.set(0,1.94,0);heroModel.add(headGroup);
+ head=heroMesh(headGroup,h.id==='nova'?new THREE.SphereGeometry(.34,18,14):new THREE.SphereGeometry(.3,18,14),skinTone,0,0,0,1,1,.94);
+ heroMesh(headGroup,new THREE.SphereGeometry(.075,10,8),white,-.115,.035,.255,1,1,.45);heroMesh(headGroup,new THREE.SphereGeometry(.075,10,8),white,.115,.035,.255,1,1,.45);
+ const eyeMat=heroMat(0x17202b,.3);heroMesh(headGroup,new THREE.SphereGeometry(.035,8,6),eyeMat,-.115,.035,.29);heroMesh(headGroup,new THREE.SphereGeometry(.035,8,6),eyeMat,.115,.035,.29);
+ heroMesh(headGroup,new THREE.SphereGeometry(.055,10,8),skinTone,0,-.07,.28,1,.7,.7);
+ // Cabelo e silhueta exclusivos por corredor.
+ if(h.id==='luna'){heroMesh(headGroup,new THREE.SphereGeometry(.32,14,10),hairMat,0,.16,-.015,1,1,.9);heroMesh(headGroup,new THREE.CapsuleGeometry(.105,.48,3,8),hairMat,.23,-.12,-.13,.9,1,1);heroMesh(headGroup,new THREE.BoxGeometry(.58,.09,.16),trim,0,.24,.02)}
+ else if(h.id==='kai'||h.id==='blaze'){heroMesh(headGroup,new THREE.SphereGeometry(.32,14,10),hairMat,0,.17,-.02,1,1,.9);for(let i=-1;i<=1;i++)heroMesh(headGroup,new THREE.ConeGeometry(.12,h.id==='blaze'?.42:.28,7),trim,i*.19,.42,-.015,1,1,1)}
+ else if(h.id==='zed'||h.id==='ninja'){heroMesh(headGroup,new THREE.SphereGeometry(.39,14,10),darkCloth,0,.12,-.04,1,1,.94);heroMesh(headGroup,new THREE.BoxGeometry(.58,.13,.16),trim,0,-.04,.24);if(h.id==='ninja')heroMesh(headGroup,new THREE.BoxGeometry(.5,.12,.12),darkCloth,0,-.14,.25)}
+ else if(h.id==='nova'){heroMesh(headGroup,new THREE.SphereGeometry(.4,16,12),trim,0,.04,0,1.08,1.08,1.08);heroMesh(headGroup,new THREE.SphereGeometry(.29,16,12),heroMat(0x9beaff,.18,.18),0,.02,.12,1,1,.7)}
+ else if(h.id==='pixel'||h.id==='echo'){heroMesh(headGroup,new THREE.BoxGeometry(.62,.2,.48),darkCloth,0,.2,-.015);heroMesh(headGroup,new THREE.BoxGeometry(.5,.12,.08),trim,0,.035,.27);if(h.id==='echo')heroMesh(headGroup,new THREE.CylinderGeometry(.035,.035,.34,8),trim,.28,.36,-.04)}
+ else {heroMesh(headGroup,new THREE.SphereGeometry(.32,14,10),hairMat,0,.16,-.02,1,1,.9);if(h.id==='rex')heroMesh(headGroup,new THREE.BoxGeometry(.68,.13,.5),trim,0,.35,.01)}
+ if(h.id==='mec'){heroMesh(headGroup,new THREE.TorusGeometry(.19,.045,7,16),trim,-.16,.02,.25,1,.72,.55);heroMesh(headGroup,new THREE.TorusGeometry(.19,.045,7,16),trim,.16,.02,.25,1,.72,.55)}
+ if(h.id==='atl'){heroMesh(headGroup,new THREE.BoxGeometry(.62,.1,.44),trim,0,.25,0)}
+ const shoulderWidth=h.id==='mec'||h.id==='nova'?.55:.46;
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*shoulderWidth,1.48,0);heroModel.add(arm);
+  heroMesh(arm,new THREE.CapsuleGeometry(h.id==='mec'?.14:.105,.38,3,8),cloth,0,-.22,0);
+  heroMesh(arm,new THREE.SphereGeometry(.13,10,8),skinTone,0,-.49,.015);
+  if(h.id==='mec'||h.id==='atl')heroMesh(arm,new THREE.CylinderGeometry(.13,.13,.17,10),trim,0,-.39,0);
+  limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});
+  const leg=new THREE.Group();leg.position.set(side*.22,.82,0);heroModel.add(leg);
+  heroMesh(leg,new THREE.CapsuleGeometry(h.id==='nova'?.16:.125,.42,3,8),h.id==='ninja'?darkCloth:cloth,0,-.28,0);
+  heroMesh(leg,new THREE.BoxGeometry(.3,.16,.46),shoeMat,0,-.61,.09);
+  heroMesh(leg,new THREE.BoxGeometry(.25,.055,.12),trim,0,-.57,.29);
+  limbs.push({mesh:leg,phase:side===-1?Math.PI:0,type:'leg'});
+ }
+ // Silhuetas extras para que nenhum corredor seja apenas uma troca de cor.
+ if(h.id==='mec'){heroMesh(heroModel,new THREE.BoxGeometry(.82,.12,.48),darkCloth,0,1.68,0);heroMesh(heroModel,new THREE.CylinderGeometry(.12,.12,.2,10),trim,0,1.78,0)}
+ if(h.id==='zed'){heroMesh(heroModel,new THREE.ConeGeometry(.48,.5,8),darkCloth,0,1.55,-.04)}
+ if(h.id==='blaze'){for(let i=0;i<3;i++)heroMesh(heroModel,new THREE.ConeGeometry(.12,.38,7),trim,(i-1)*.18,2.36,-.04)}
+ if(h.id==='nova'){heroMesh(heroModel,new THREE.BoxGeometry(.18,.42,.2),trim,-.52,1.34,0);heroMesh(heroModel,new THREE.BoxGeometry(.18,.42,.2),trim,.52,1.34,0)}
+ if(h.id==='echo'){heroMesh(heroModel,new THREE.BoxGeometry(.14,.48,.18),trim,-.5,1.35,0);heroMesh(heroModel,new THREE.BoxGeometry(.14,.48,.18),trim,.5,1.35,0)}
+ heroModel.userData.torso=torso;heroModel.userData.head=headGroup;
+}
+
 const HERO_CATALOG=[
- {id:'rex',name:'Rex',unlock:0,suit:0x172b42,accent:0x4be5ff,dark:0x101b29,hair:0x26344a,gear:'cap'},
- {id:'luna',name:'Luna',unlock:35,suit:0x4b2947,accent:0xff5fa2,dark:0x24172e,hair:0x552c50,gear:'ponytail'},
- {id:'kai',name:'Kai',unlock:90,suit:0x174638,accent:0x3ddc84,dark:0x102c27,hair:0x242b35,gear:'headband'},
- {id:'mec',name:'Mecânico',unlock:160,suit:0x6b4927,accent:0xe8a33d,dark:0x28394a,hair:0x4a3528,gear:'goggles'},
- {id:'pixel',name:'Pixel',unlock:250,suit:0x172c4b,accent:0x00e5ff,dark:0x101c36,hair:0x243d58,gear:'visor'},
- {id:'zed',name:'Zed',unlock:360,suit:0x39314f,accent:0xb36bff,dark:0x171426,hair:0x171426,gear:'hood'},
- {id:'ninja',name:'Ninja',unlock:500,suit:0x252b3b,accent:0xa7b0c7,dark:0x111724,hair:0x111724,gear:'mask'},
- {id:'atl',name:'Atleta',unlock:680,suit:0x174b50,accent:0x2fd0c0,dark:0x12383d,hair:0x54372b,gear:'headband'},
- {id:'blaze',name:'Blaze',unlock:880,suit:0x4b2630,accent:0xff5722,dark:0x291b2b,hair:0x3a2022,gear:'flame'},
- {id:'nova',name:'Nova',unlock:1120,suit:0x304d76,accent:0xffb020,dark:0x1c3457,hair:0xd9e5f4,gear:'antenna'},
- {id:'echo',name:'Echo',unlock:1400,suit:0x28536a,accent:0x9ef0ff,dark:0x16394b,hair:0xd6ffff,gear:'visor'}
+ {id:'rex',name:'Rex',unlock:0,suit:0x172b42,accent:0x4be5ff,dark:0x101b29,hair:0x26344a,skin:0xd69b70,shoe:0x17202c},
+ {id:'luna',name:'Luna',unlock:35,suit:0x4b2947,accent:0xff5fa2,dark:0x24172e,hair:0x552c50,skin:0xf0bd9d,shoe:0x40243b},
+ {id:'kai',name:'Kai',unlock:90,suit:0x174638,accent:0x3ddc84,dark:0x102c27,hair:0x242b35,skin:0xc98e65,shoe:0x172b25},
+ {id:'mec',name:'Mecânico',unlock:160,suit:0x6b4927,accent:0xe8a33d,dark:0x28394a,hair:0x4a3528,skin:0xd9a77d,shoe:0x202b35},
+ {id:'pixel',name:'Pixel',unlock:250,suit:0x172c4b,accent:0x00e5ff,dark:0x101c36,hair:0x243d58,skin:0x9ec5d2,shoe:0x10223a},
+ {id:'zed',name:'Zed',unlock:360,suit:0x39314f,accent:0xb36bff,dark:0x171426,hair:0x171426,skin:0xb78d76,shoe:0x181629},
+ {id:'ninja',name:'Ninja',unlock:500,suit:0x252b3b,accent:0xa7b0c7,dark:0x111724,hair:0x111724,skin:0xc99d83,shoe:0x111724},
+ {id:'atl',name:'Atleta',unlock:680,suit:0x174b50,accent:0x2fd0c0,dark:0x12383d,hair:0x54372b,skin:0xd6a07b,shoe:0x173c40},
+ {id:'blaze',name:'Blaze',unlock:880,suit:0x4b2630,accent:0xff5722,dark:0x291b2b,hair:0x3a2022,skin:0xe0a078,shoe:0x321b25},
+ {id:'nova',name:'Nova',unlock:1120,suit:0x304d76,accent:0xffb020,dark:0x1c3457,hair:0xd9e5f4,skin:0xb9dce8,shoe:0x1b3457},
+ {id:'echo',name:'Echo',unlock:1400,suit:0x28536a,accent:0x9ef0ff,dark:0x16394b,hair:0xd6ffff,skin:0x8fc6d5,shoe:0x16394b}
 ];
 const HERO_SAVE_KEY='neon-runner-3d-heroes-v1';
 function loadHeroProgress(){
@@ -261,19 +308,7 @@ function loadHeroProgress(){
 let heroProgress=loadHeroProgress(),activeHeroId='rex';
 function saveHeroProgress(){try{localStorage.setItem(HERO_SAVE_KEY,JSON.stringify(heroProgress))}catch{}}
 function applyHeroVisual(id){
- const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;
- suit.color.setHex(h.suit);accent.color.setHex(h.accent);accent.emissive.setHex(h.accent);dark.color.setHex(h.dark);hair.material=mat(h.hair,.65);
- while(heroGear.children.length)heroGear.remove(heroGear.children[0])
- const gearMat=new THREE.MeshStandardMaterial({color:h.accent,emissive:h.accent,emissiveIntensity:.65,metalness:.25,roughness:.35});
- const addGear=(geometry,x,y,z,scaleX=1,scaleY=1,scaleZ=1)=>{const mesh=new THREE.Mesh(geometry,gearMat);mesh.position.set(x,y,z);mesh.scale.set(scaleX,scaleY,scaleZ);heroGear.add(mesh)};
- if(h.gear==='cap'||h.gear==='headband')addGear(new THREE.BoxGeometry(.62,.12,.42),0,2.22,0);
- if(h.gear==='visor')addGear(new THREE.BoxGeometry(.58,.16,.22),0,2.02,.22);
- if(h.gear==='goggles')addGear(new THREE.TorusGeometry(.22,.055,7,16),0,1.98,.25,1.35,.55,.7);
- if(h.gear==='hood')addGear(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI*.55),0,2.02,0,1.1,1,1);
- if(h.gear==='mask')addGear(new THREE.BoxGeometry(.48,.16,.12),0,1.86,.23);
- if(h.gear==='ponytail')addGear(new THREE.ConeGeometry(.12,.55,8),.28,1.88,-.08,1,1,1);
- if(h.gear==='flame'){for(let i=-1;i<=1;i++)addGear(new THREE.ConeGeometry(.1,.42,7),i*.16,2.28,0,1,1,1)}
- if(h.gear==='antenna'){addGear(new THREE.CylinderGeometry(.025,.035,.38,8),.12,2.28,0);addGear(new THREE.SphereGeometry(.1,8,8),.12,2.5,0)}
+ const h=HERO_CATALOG.find(item=>item.id===id)||HERO_CATALOG[0];activeHeroId=h.id;buildHeroModel(h);
 }
 let selectedHeroId=heroProgress.active;
 function updateLobbyUI(){
