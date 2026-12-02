@@ -87,7 +87,7 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 .mobile-update-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .mobile-update-actions button{min-height:44px;padding:0 18px;font-size:11px}
 .mobile-update-actions .update-later{background:#102c40;color:#c5f5ff;border:1px solid #5ce4ff55;box-shadow:0 4px 0 #06111d}
-/* HUD de corrida não deve aparecer por cima do lobby. */body:not(.in-run) #event-counter,body:not(.in-run) #score-stat,body:not(.in-run) #power-status{display:none!important}body.in-run #event-counter,body.in-run #score-stat{display:flex}</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div><div id="objective">MISSÃO: DESVIE DE 3 TRENS <b id="objective-count">0/3</b></div></div><div id="event-counter">🎟️ FICHAS <b id="event-token-count">0</b></div><div id="score-stat"><small>PONTUAÇÃO</small><strong id="score-value">0</strong><span id="score-multiplier">×1</span></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span><span class="power" id="score-multiplier-status">⭐ PONTOS 2X <b id="score-multiplier-time">0</b>s</span><span class="power" id="jetpack-status">🚀 JETPACK <b id="jetpack-time">0</b>s</span><span class="power" id="sneakers-status">👟 SUPER TÊNIS <b id="sneakers-time">0</b>s</span><span class="power" id="headstart-status">🚀 HEADSTART <b id="headstart-time">0</b>s</span><span class="power" id="hoverboard-status">🛹 SKATE <b id="hoverboard-time">0</b>s · TOQUE DUPLO</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay" class="lobby-overlay">
+</style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div><div id="objective">MISSÃO: DESVIE DE 3 TRENS <b id="objective-count">0/3</b></div></div><div id="event-counter">🎟️ FICHAS <b id="event-token-count">0</b></div><div id="score-stat"><small>PONTUAÇÃO</small><strong id="score-value">0</strong><span id="score-multiplier">×1</span></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span><span class="power" id="score-multiplier-status">⭐ PONTOS 2X <b id="score-multiplier-time">0</b>s</span><span class="power" id="jetpack-status">🚀 JETPACK <b id="jetpack-time">0</b>s</span><span class="power" id="sneakers-status">👟 SUPER TÊNIS <b id="sneakers-time">0</b>s</span><span class="power" id="headstart-status">🚀 HEADSTART <b id="headstart-time">0</b>s</span><span class="power" id="hoverboard-status">🛹 SKATE <b id="hoverboard-time">0</b>s · TOQUE DUPLO</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay" class="lobby-overlay">
  <header class="game-topbar">
   <div class="game-brand"><span class="brand-symbol">N</span><div><b>NEON <i>RUNNER</i></b><small>MEGA EDITION</small></div></div>
   <div class="game-wallet"><span>✦</span><div><small>MOEDAS</small><b id="lobby-coins">0</b></div></div>
@@ -326,17 +326,17 @@ function makeStation(side,index){
  box(2.5,.9,.16,mat(0x10283d,.4,.35),px,3.35,-13.7,g);
  box(1.9,.12,.2,cyanMat,px,3.52,-13.58,g);
  box(1.25,.1,.2,goldMat,px,3.18,-13.58,g);
- // Decoração do evento ferroviário: pórtico, bandeirolas e painel sazonal.
- const seasonAccent=mat(activeSeason.theme.accent,.24,.35),seasonWindow=mat(activeSeason.theme.window,.18,.32);
- box(2.7,.18,.28,seasonAccent,px,4.62,-1,g);
+ // Decoração da estação com materiais já inicializados antes da construção do cenário.
+ // activeSeason só é declarado mais abaixo; não pode ser acessado durante makeStation().
+ box(2.7,.18,.28,cyanMat,px,4.62,-1,g);
  for(const dx of [-1.12,-.56,0,.56,1.12]){
-  const flag=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,4),seasonAccent);
+  const flag=new THREE.Mesh(new THREE.ConeGeometry(.22,.42,4),cyanMat);
   flag.rotation.z=Math.PI;flag.position.set(px+dx,4.32,-1);g.add(flag);
  }
  box(2.15,.72,.14,mat(0x10283d,.4,.3),px,2.75,13.75,g);
- box(1.72,.1,.18,seasonAccent,px,2.94,13.86,g);
- box(.12,.42,.12,seasonWindow,px-.72,2.68,13.86,g);
- box(.12,.42,.12,seasonWindow,px+.72,2.68,13.86,g);
+ box(1.72,.1,.18,goldMat,px,2.94,13.86,g);
+ box(.12,.42,.12,goldMat,px-.72,2.68,13.86,g);
+ box(.12,.42,.12,goldMat,px+.72,2.68,13.86,g);
  // Totem de informações da estação, fora da área de corrida.
  box(.48,1.45,.28,roofMat,px+side*1.52,.95,10.5,g);
  box(.34,.62,.08,seasonWindow,px+side*1.52,1.22,10.67,g);
@@ -954,5 +954,5 @@ for(let i=powerups.length-1;i>=0;i--)if(powerups[i].taken||powerups[i].z>13){sce
 for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.remove(pickups[i].mesh);pickups.splice(i,1)}
 score=Math.floor(distance*missionMultiplier()*(score2xT>0?2:1));document.querySelector('#score-value').textContent=score.toLocaleString('pt-BR');document.querySelector('#score-multiplier').textContent='×'+(missionMultiplier()*(score2xT>0?2:1));document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
 else{for(const segment of runnerTrail)segment.visible=false;for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);runner.position.y=Math.sin(performance.now()*.0015)*.035;for(const f of lobbyFloaters){f.mesh.position.y=f.baseY+Math.sin(performance.now()*.001*f.speed+f.phase)*.22;f.mesh.rotation.y+=dt*.35}portal.rotation.z+=dt*.12;portalInner.rotation.z-=dt*.1;lobbyGlow.intensity=2.7+Math.sin(performance.now()*.0015)*.45;lobbyTrain.position.x=-5.25+Math.sin(performance.now()*.0007)*.035}if(run){camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,5.2+jetpackLift*.34,2.4,dt);camera.lookAt(runner.position.x*.15,1.1+jetpackLift*.48,-8)}}
-let frameUpdateErrorLogged=false,frameRenderErrorLogged=false;function frame(){requestAnimationFrame(frame);try{update(Math.min(clock.getDelta(),.04))}catch(error){if(!frameUpdateErrorLogged){console.error('Falha na atualização do lobby/corrida; mantendo a renderização 3D:',error);frameUpdateErrorLogged=true}}try{renderer.render(scene,camera)}catch(error){if(!frameRenderErrorLogged){console.error('Falha ao renderizar a cena 3D:',error);frameRenderErrorLogged=true}}}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6))});
+function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6))});
 </script></body></html>
