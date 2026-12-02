@@ -3909,3 +3909,69 @@ PRÓXIMO PASSO:
 - Investigar qualquer outro artefato restante individualmente, sem alterar cores ou remover peças não relacionadas.
 
 FIM DO REGISTRO 107.
+
+
+============================================================
+REGISTRO 108 — ESTAÇÕES VIVAS E EVENTO DE NATAL (02/12/2026)
+============================================================
+
+SOLICITAÇÃO:
+- Tornar as estações mais vivas com painéis de horários simulados, luzes animadas, avisos visuais e animações de chegada dos trens.
+- Criar um novo mapa de Natal, bloqueado até 20 de dezembro (cinco dias antes do Natal de 25/12).
+- Criar coleta persistente de presentes até o Natal e uma skin natalina, preferencialmente um boneco de neve.
+- Pesquisar referências de cosméticos/eventos natalinos antes de escolher a skin.
+
+PESQUISA E DIREÇÃO VISUAL:
+- Referência consultada: divulgação oficial de Subway Surfers sobre o evento North Pole, com roupas festivas, coleta de presentes e cenário de inverno (referência web turn725140youtube24; também histórico de versão turn725140search0).
+- A implementação usa identidade original do Neon Runner, sem copiar personagem ou roupa oficial.
+- Skin criada: Floco, boneco de neve original com corpo branco, cachecol vermelho, cartola escura e nariz de cenoura.
+
+ESTAÇÕES VIVAS:
+- Painéis digitais CanvasTexture com destinos, horários simulados e mensagens que alternam entre “PRÓXIMO TREM”, “TREM CHEGANDO”, “EMBARQUE EM BREVE” e “SERVIÇO NORMAL”.
+- Sinalizador de plataforma alterna entre verde e âmbar, com pulsação de escala.
+- Trem cenográfico lateral agora tem ciclo lento de aproximação, parada e partida (24 segundos), separado da pista jogável.
+- Atualização de painéis e animações ocorre no loop de atualização existente.
+
+MAPA DE NATAL:
+- Criado grupo de cenário independente “Vila de Natal”, com pinheiros em camadas, luzes coloridas, cabanas e chão nevado.
+- Cenário aberto, sem cobertura sobre os trilhos, e com geometria simples para reduzir custo em celulares.
+- Mapa fica bloqueado antes de 20/12 do ano local do dispositivo; seleção antecipada é recusada.
+- A partir de 20/12 o cartão libera e o mapa pode ser selecionado. A disponibilidade permanece após a data de abertura.
+- O evento de presentes fica ativo de 20/12 a 25/12, inclusive.
+
+PRESENTES E SKIN:
+- Presentes tridimensionais aparecem durante corridas na Vila de Natal, em uma faixa aleatória.
+- Cada presente coletado aumenta o progresso persistente até 25/25; progresso é salvo por ano em localStorage.
+- Contador “PRESENTES 0/25” aparece no HUD somente durante corridas no mapa natalino e enquanto o evento está ativo.
+- Ao chegar em 25/12 com 25 presentes coletados, Floco é desbloqueado no catálogo de personagens.
+- A skin pode então ser equipada normalmente na tela de personagens.
+- O progresso não é apagado ao encerrar uma corrida.
+
+COMMITS DO JOGO:
+- 8c6285d2015b46b8ab8b56fd2715aa667bcfecc9 — Add Christmas event data and map selection UI.
+- 342ebef1ef7834222ca714014951865ed212a1be — Build low-poly Christmas village scenery.
+- 003d59414f68f22642fc83388e040d58664dc652 — Add Christmas map selection and unlock gating.
+- 0d427a80b938c5cfd8438c721caeb881ce968ac4 — Wire Christmas map into map selection and run loop.
+- 3f5733cd8685597b6b4a341d76a5f9595c372a5c — Add animated station departure boards and train arrivals.
+- 35b10c72c1a73d3cf16d30b4e45e8ba719b1da99 — Add Christmas gift collection and snowman unlock progress.
+- 5031d013a417422d7895798a9f1de595ff7682bd — Animate station displays and add original snowman character model.
+- fda8d27e38c5eedc87b5cd01bbf0a5f122b2e02f — Fix Christmas character count and cleanup test compatibility.
+
+VALIDAÇÃO:
+- Sintaxe do módulo JavaScript conferida por análise estática com importações removidas apenas para a checagem local: passou.
+- Inspecionados os pontos de integração: helper de data, bloqueio do mapa, grupo 3D natalino, contador de presentes, persistência, coleta, desbloqueio da skin, painéis e animação de trem.
+- A execução do GitHub Actions associada ao commit 5031d013 falhou com 10 testes. Dois problemas introduzidos nesta rodada foram identificados nos logs (contagem de ID duplicado na string-fonte e padrão de limpeza de endRun) e corrigidos no commit fda8d27e.
+- Ainda não há resultado novo de Actions para o commit final fda8d27e; não afirmar que a suíte completa passou.
+- Não foi feito teste visual real no Safari/iPhone nem gameplay manual.
+- Não há confirmação de publicação nova do GitHub Pages nesta etapa.
+- Nenhum APK, IPA ou build desktop foi iniciado ou solicitado.
+- main/V6 não foi alterada.
+
+PENDÊNCIAS:
+1. Aguardar/consultar uma nova execução de testes para o commit fda8d27e; revisar falhas restantes, que em execução anterior incluíam expectativas antigas dos testes para canvas, túnel, obstáculos e áudio.
+2. Conferir no iPhone os painéis, o movimento do trem cenográfico e a Vila de Natal quando liberada.
+3. Testar a seleção bloqueada antes de 20/12 e a liberação a partir de 20/12 usando relógio de teste ou data simulada, sem alterar a data real do usuário.
+4. Confirmar coleta, persistência dos 25 presentes e desbloqueio de Floco em 25/12.
+5. Não mexer na main/V6; não gerar APK/IPA/desktop sem solicitação.
+
+FIM DO REGISTRO 108.
