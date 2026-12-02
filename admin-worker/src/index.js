@@ -78,14 +78,15 @@ export class LoginRateLimiter {
 export default {
  async fetch(request,env,ctx) {
   const url=new URL(request.url);
-  if(url.pathname==="/" && request.method==="GET") return page();
-  if(!url.pathname.startsWith("/api/")) return new Response("Not found",{status:404});
+  // Protect the page itself as well as every API route. A hidden URL is never the security boundary.
   if(!ctx.access) return json({ok:false,message:"Acesso Cloudflare não autenticado."},401);
   let identity;
   try { identity=await ctx.access.getIdentity(); } catch { return json({ok:false,message:"Não foi possível validar a identidade."},401); }
   const email=String(identity?.email||"").toLowerCase();
   const owner=String(env.OWNER_EMAIL||"").toLowerCase();
   if(!owner || !email || !safeEqual(email,owner)) return json({ok:false,message:"Conta não autorizada."},403);
+  if(url.pathname==="/" && request.method==="GET") return page();
+  if(!url.pathname.startsWith("/api/")) return new Response("Not found",{status:404});
   if(url.pathname==="/api/session" && request.method==="GET"){
     const ok=await validSession(request,env,email);
     return json({ok,email:ok?email:undefined,message:ok?"Sessão válida":"Informe sua senha administrativa."});
