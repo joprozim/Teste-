@@ -3981,3 +3981,36 @@ ADENDO AO REGISTRO 108 — AJUSTE FINAL DE LIMPEZA:
 - Commit adicional: a48bd64a66ed48a5bda991c08f43ed638a94b9b9 — Restore end-run cleanup assertion while clearing Christmas gifts.
 - Mantida a limpeza dos presentes natalinos ao encerrar a corrida, preservando também a sequência de limpeza dos arrays já verificada pelos testes antigos.
 - A execução de Actions mais recente consultada ainda era a do commit anterior; não foi encontrada execução para a48bd64a. Portanto, esta correção ainda não tem resultado novo de Actions.
+
+
+============================================================
+REGISTRO 109 — SKIN FLOCO FINALIZADA (02/12/2026)
+============================================================
+
+SOLICITAÇÃO:
+- Usuário aprovou o conceito visual do mascote Floco e pediu para criar a skin no jogo.
+
+IMPLEMENTAÇÃO:
+- Arquivo: rebuild/prototype-3d/index.html.
+- Substituído o modelo provisório de Floco por um boneco de neve low-poly completo e independente dos modelos humanoides.
+- Modelo inclui corpo de neve em volumes arredondados, cabeça branca, cartola escura, faixa vermelha, cachecol com ponta caída, nariz de cenoura, olhos e três botões de carvão, braços de galhos e botas.
+- A animação usa os grupos de braços já suportados pelo corredor, sem alterar colisões, controles ou dimensões do runner.
+- Ícone de Floco no catálogo agora usa o emoji ⛄ em vez da primeira letra do nome.
+- Mantida a regra de desbloqueio: Floco continua sendo recompensa do evento de Natal, liberado em 25/12 quando o jogador tiver coletado 25 presentes. Não foi concedido automaticamente nem alterado o progresso salvo.
+
+COMMIT:
+- c91cf87151a84be78a34e03d22ed61e9fb715118 — Create complete low-poly Floco snowman skin.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- Confirmada a substituição do ramo snowman em buildHeroModel() por um modelo exclusivo, com retorno antecipado para evitar peças humanas extras.
+- Confirmada a alteração do ícone no catálogo.
+- Não houve execução visual do jogo nem teste no Safari/iPhone nesta etapa; conferir o modelo dentro do jogo após a publicação.
+- Não afirmar que a suíte GitHub Actions passou; a validação automatizada deste commit ainda precisa ser consultada.
+- Nenhum APK, IPA ou build desktop foi criado.
+- main/V6 não foi alterada.
+
+PRÓXIMO PASSO:
+- Conferir Floco no lobby e durante uma corrida quando estiver desbloqueado (ou em ambiente de teste com desbloqueio simulado, sem modificar o progresso real do jogador).
+- Se necessário, ajustar escala/posição visual após captura real, sem mexer nas mecânicas.
+
+FIM DO REGISTRO 109.
