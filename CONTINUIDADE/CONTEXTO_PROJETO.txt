@@ -3730,3 +3730,33 @@ PRÓXIMOS PASSOS:
 - Não alterar main/V6.
 
 FIM DO REGISTRO 101.
+
+
+============================================================
+REGISTRO 102 — CORREÇÃO DE SEGURANÇA DO LOBBY 3D E HUD (02/12/2026)
+============================================================
+
+RELATO:
+- Usuário enviou captura do jogo publicado no iPhone: o menu aparecia, mas o cenário 3D não estava visível.
+- O contador de fichas do evento também aparecia sobreposto à etiqueta da temporada no lobby.
+
+IMPLEMENTAÇÃO:
+- Arquivo alterado: rebuild/prototype-3d/index.html.
+- O loop principal agora protege separadamente a atualização lógica e a chamada de renderização:
+  - Se uma rotina de atualização lançar erro, a tentativa de renderizar a cena continua.
+  - Erros de atualização e de renderização são registrados no console apenas uma vez cada, evitando spam.
+  - Isso evita que uma exceção durante update interrompa o desenho do cenário 3D a cada quadro.
+- O contador de fichas, pontuação e indicadores de poderes ficam ocultos fora da corrida; voltam a aparecer durante gameplay.
+- Nenhuma mecânica, obstáculo, trem ou progresso foi removido.
+
+COMMIT:
+- c555a4951f468fc88d2755b85e6c755b34f7a075 — Keep lobby rendering alive and hide race HUD in menu.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- Confirmado o commit na branch v7-mega-update.
+- A inspeção estática confirmou a proteção independente de update/render e as regras de visibilidade do HUD.
+- Esta é uma correção defensiva: sem acesso ao console do Safari/iPhone ou execução real do site nesta etapa, ainda não foi possível identificar qual exceção específica interrompia a atualização nem confirmar visualmente o retorno do cenário.
+- Usuário precisa recarregar a página publicada e conferir se o trem, personagem, plataforma e prédios voltaram a aparecer. Se ainda estiver vazio, a próxima investigação deve usar a primeira mensagem de erro registrada no console do Safari.
+- main/V6 não foi alterada.
+
+FIM DO REGISTRO 102.
