@@ -4014,3 +4014,53 @@ PRÓXIMO PASSO:
 - Se necessário, ajustar escala/posição visual após captura real, sem mexer nas mecânicas.
 
 FIM DO REGISTRO 109.
+
+
+============================================================
+REGISTRO 110 — FUNDAÇÃO SEGURA DO PAINEL ZIM (02/12/2026)
+============================================================
+
+SOLICITAÇÃO:
+- Criar um painel de administração exclusivo do proprietário, com login e senha, sem permitir acesso de jogadores comuns.
+
+IMPLEMENTAÇÃO INICIAL:
+- Criada a pasta admin-worker/ separada do jogo:
+  - admin-worker/src/index.js
+  - admin-worker/wrangler.toml
+  - admin-worker/README.md
+- Criado Worker independente para servir o console de administração.
+- O Worker exige autenticação Cloudflare Access antes de servir a própria página ou qualquer rota /api/.
+- A identidade autenticada é comparada no servidor com o segredo OWNER_EMAIL.
+- Criada segunda etapa de senha, comparada no servidor com o segredo ADMIN_PASSWORD.
+- Criada sessão temporária assinada com HMAC usando SESSION_SECRET, cookie HttpOnly, Secure e SameSite=Strict, com expiração de 30 minutos.
+- Criado Durable Object LoginRateLimiter para limitar tentativas de senha a cinco por identidade/IP por janela de 15 minutos.
+- Interface inicial do Painel ZIM criada com áreas reservadas para jogadores, economia, personagens/mapas, eventos, diagnóstico e segurança.
+- Nenhuma senha, token, chave ou e-mail privado foi incluído no código versionado.
+- Documentação adicionada com as etapas de configuração do Cloudflare Access, provedor GitHub e segredos do Worker.
+
+COMMITS:
+- d86f998496c03a43c44296d8f5854373f3a5939b — Add secure ZIM admin Worker and owner authentication.
+- 9efd306373dfdfb4997f6aa2b6abf67d7458fa8a — Add Cloudflare Worker deployment configuration.
+- 64fcb94065daf45ff074e326748ef9949a454bb7 — Document ZIM admin security and Cloudflare setup.
+- 321ae6c2acf03ffdc28b1731c7bb0d278302cde7 — Require owner authentication before serving admin panel.
+
+ESTADO E LIMITAÇÕES:
+- Esta etapa cria a infraestrutura e a interface inicial; ainda não é o painel completo com comandos de jogo.
+- Os dados atuais do jogo são armazenados no navegador (localStorage). Alterações administrativas reais e confiáveis exigem API e armazenamento no servidor; não expor comandos de escrita até essa migração.
+- O Worker ainda NÃO foi implantado na conta Cloudflare do usuário.
+- Cloudflare Access ainda precisa ser configurado para proteger o endereço do Worker, com GitHub como provedor e política Allow restrita ao e-mail verificado do proprietário. Não usar política Everyone.
+- O proprietário ainda precisa criar os três segredos OWNER_EMAIL, ADMIN_PASSWORD e SESSION_SECRET diretamente no painel Cloudflare. Nunca solicitar que sejam enviados pelo chat ou gravados no GitHub.
+- O jogo ainda não tem botão/link de entrada para o painel.
+- Não foi feito teste de deploy, teste real de login nem teste visual em navegador; não afirmar que o painel está online ou que a autenticação já está ativa em produção.
+- Não houve alterações em rebuild/prototype-3d/index.html nesta etapa.
+- main/V6 não foi alterada.
+- Nenhum APK, IPA ou build desktop foi criado.
+
+PRÓXIMAS ETAPAS:
+1. Orientar o proprietário na configuração do Cloudflare Access e dos três segredos, sem compartilhar os valores no chat.
+2. Implantar e testar o Worker com a política de proprietário.
+3. Adicionar entrada discreta ao painel no jogo, sem tratá-la como barreira de segurança.
+4. Planejar armazenamento e API de servidor para as funções reais de administração; manter desabilitadas as ações que ainda dependem de dados locais.
+5. Implementar módulos administrativos em etapas pequenas, testando cada integração e registrando os resultados.
+
+FIM DO REGISTRO 110.
