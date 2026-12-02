@@ -2,13 +2,6 @@ name: Build iOS unsigned IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v7-mega-update
-    paths:
-      - "android-app/**"
-      - "rebuild/prototype-3d/**"
-      - ".github/workflows/ios-unsigned-ipa.yml"
 
 permissions:
   contents: read

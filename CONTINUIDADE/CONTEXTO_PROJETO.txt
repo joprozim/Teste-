@@ -3791,3 +3791,25 @@ VALIDAÇÃO E LIMITAÇÕES:
 - main/V6 não foi alterada.
 
 FIM DO REGISTRO 103.
+
+============================================================
+REGISTRO 104 — BUILDS MOBILE SOMENTE SOB SOLICITAÇÃO (02/12/2026)
+============================================================
+
+AJUSTE DOS WORKFLOWS:
+- Android APK: removido o gatilho automático por push; permanece somente workflow_dispatch.
+- iOS IPA: removido o gatilho automático por push; permanece somente workflow_dispatch.
+- Assim, commits de correção/publicação do jogo não iniciam compilações Android ou iOS.
+- APK e IPA só serão gerados quando o usuário solicitar e o workflow for iniciado manualmente.
+- A publicação normal do GitHub Pages continua independente e automática.
+- Não foi criado build para PC/desktop.
+
+EXECUÇÕES OBSERVADAS ANTES DO AJUSTE:
+- Nenhum job Android ou iOS estava em execução no momento da consulta.
+- Havia uma execução do Pages pendente/em andamento.
+- O conector GitHub disponível nesta sessão permite consultar execuções, mas não oferece ação de cancelamento; portanto não foi possível cancelar manualmente a execução pendente do Pages por aqui.
+
+COMMIT:
+- Será registrado após a criação do commit conjunto.
+
+FIM DO REGISTRO 104.

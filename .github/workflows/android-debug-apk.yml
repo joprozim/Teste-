@@ -2,13 +2,6 @@ name: Build Android debug APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v7-mega-update
-    paths:
-      - "android-app/**"
-      - "rebuild/prototype-3d/**"
-      - ".github/workflows/android-debug-apk.yml"
 
 permissions:
   contents: read
