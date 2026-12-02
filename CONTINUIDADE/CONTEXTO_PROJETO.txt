@@ -3839,3 +3839,39 @@ VALIDAÇÃO E LIMITAÇÕES:
 - main/V6 não foi alterada.
 
 FIM DO REGISTRO 105.
+
+
+============================================================
+REGISTRO 106 — REMOÇÃO DA COBERTURA INDESEJADA DO TERMINAL BOREAL (02/12/2026)
+============================================================
+
+RELATO E CORREÇÃO:
+- Usuário enviou captura do Terminal Boreal durante uma corrida.
+- A captura mostra uma grande peça escura suspensa sobre a pista e pequenos blocos/placas pretas associados à cobertura superior.
+- A correção anterior (registro 105) alterou apenas a cor do material da cobertura, mas manteve a geometria que o usuário queria remover. Isso não atendia ao pedido.
+- Removida por completo a geometria superior da cobertura do Terminal Boreal:
+  - Removida a peça principal horizontal do teto.
+  - Removida a peça central inferior que ficava suspensa.
+  - Removida a faixa decorativa superior e os pequenos suportes/brackets ligados à cobertura.
+  - Removidos os pequenos braços de cobertura acima das luminárias.
+- Mantidos os pilares verticais, luminárias, paredes laterais, janelas, plataformas nevadas e os demais elementos do mapa.
+- Removido também o material borealRoof, agora sem referências restantes.
+- A alteração não troca preto por outra cor: elimina as peças superiores para deixar a área aberta, como solicitado.
+- Nenhum conteúdo do mapa Cidade Neon, gameplay, obstáculos, trens, colisões ou controles foi alterado.
+
+COMMIT DO JOGO:
+- f8b6613e0b24c7d5576802ff63d82064a4594977 — Remove unwanted Terminal Boreal overhead canopy.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- Confirmado que todas as referências a borealRoof e a geometria da cobertura foram removidas do HTML na branch v7-mega-update.
+- Não houve teste visual no Safari/iPhone nesta etapa; é necessário conferir a publicação do GitHub Pages e testar o Terminal Boreal.
+- Os pequenos blocos pretos vistos na captura foram tratados como parte da cobertura superior; se algum bloco preto permanecer após esta remoção, será necessário identificar a malha exata pela nova captura, sem fazer alterações de cor por tentativa.
+- Não gerar APK, IPA ou build desktop. A publicação web do GitHub Pages continua pelo fluxo normal.
+- main/V6 não foi alterada.
+
+PRÓXIMO PASSO:
+- Confirmar no iPhone se a cobertura/placa escura e os blocos superiores desapareceram.
+- Só depois retomar novas implementações.
+- Não alterar main/V6.
+
+FIM DO REGISTRO 106.
