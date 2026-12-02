@@ -3608,3 +3608,43 @@ PRÓXIMA ETAPA:
 - Não alterar main/V6.
 
 FIM DO REGISTRO 98.
+
+
+============================================================
+REGISTRO 99 — NOVAS COMPOSIÇÕES DE TRENS (02/12/2026)
+============================================================
+
+PEDIDO:
+- Adicionar trens de carga com vários vagões, trem expresso, composições com vagões diferentes e novas variações visuais.
+- Registrar cada etapa neste arquivo de continuidade.
+- Trabalhar somente na branch v7-mega-update; preservar main/V6.
+
+IMPLEMENTAÇÃO:
+- Arquivo alterado: rebuild/prototype-3d/index.html.
+- Adicionados três novos modelos 3D:
+  1. Trem de carga (freightTrain): locomotiva dianteira e três vagões de carga coloridos, com reforços laterais e rodas próprias.
+  2. Trem expresso (expressTrain): composição de três carros de passageiros, janelas panorâmicas, faixa ciano e locomotiva aerodinâmica.
+  3. Composição mista (mixedTrain): locomotiva, vagão de carga, tanque cilíndrico e vagão de contêiner.
+- Os três modelos entram na geração procedural de trens, junto dos trens normal, pequeno, grande e escalável já existentes.
+- Rodas dos novos modelos são animadas durante a corrida.
+- Ajustados os fatores de velocidade por tipo, para diferenciar o expresso e manter o movimento das composições.
+- Adicionadas as novas categorias à regra de colisão sólida e à contagem de trens desviados da missão.
+- A contagem das composições longas ocorre mais tarde, para considerar a passagem dos vagões traseiros.
+- A limpeza das composições longas foi estendida para que não desapareçam antes de os últimos vagões saírem da pista.
+- Os obstáculos e trens anteriores foram mantidos.
+
+COMMIT DO JOGO:
+- e309b54e8c9e65e5823080ff817117c33704630c — Add freight express and mixed train consists.
+
+VALIDAÇÃO:
+- Commit confirmado no GitHub.
+- Arquivo relido após o commit e verificados os três construtores, as chamadas de geração, velocidades, colisões, contagem e limpeza.
+- Não houve execução visual em navegador nem teste real de gameplay nesta etapa.
+- Precisam de teste em jogo: escala/comprimento dos trens, encaixe visual dos vagões, colisões laterais e momento em que a missão conta o trem como desviado.
+
+PRÓXIMA ETAPA:
+- Usuário testar a versão v7-mega-update e relatar se os trens aparecem e se as composições passam corretamente.
+- Se estiver tudo certo, adicionar outras variações de trens (por exemplo, vagões especiais e composições temáticas) sem sobrecarregar a pista.
+- Não alterar main/V6.
+
+FIM DO REGISTRO 99.
