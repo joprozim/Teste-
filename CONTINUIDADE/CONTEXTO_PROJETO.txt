@@ -3648,3 +3648,42 @@ PRÓXIMA ETAPA:
 - Não alterar main/V6.
 
 FIM DO REGISTRO 99.
+
+
+============================================================
+REGISTRO 100 — TRENS TEMÁTICOS E EVENTO FERROVIÁRIO (02/12/2026)
+============================================================
+
+PEDIDO:
+- Ampliar a variedade dos trens com vagões especiais, composições temáticas e eventos ferroviários.
+- Continuar somente na branch v7-mega-update e registrar a etapa neste arquivo.
+- Preservar main/V6.
+
+IMPLEMENTAÇÃO:
+- Arquivo alterado: rebuild/prototype-3d/index.html.
+- Adicionados dois novos modelos de composição:
+  1. Trem sazonal (seasonalTrain): locomotiva temática e três vagões com variações de passageiros/carga e detalhes luminosos. As cores e luzes usam automaticamente o tema da temporada ativa (accent/window), então a aparência muda conforme o calendário sazonal do jogo.
+  2. Trem de manutenção (maintenanceTrain): locomotiva laranja, vagão utilitário amarelo com faixas de sinalização e vagão técnico metálico.
+- Os dois modelos foram incluídos na geração procedural de trens, sem remover os trens normal, pequeno, grande, escalável, carga, expresso e misto.
+- Rodas dos novos trens entram na animação existente.
+- Configuradas velocidades específicas, colisão sólida, contagem da missão de trens desviados e limpeza tardia para as novas composições longas.
+- Criado um evento ferroviário sazonal: ao passar com sucesso pelo trem sazonal, o jogador recebe +1 ficha do evento, com atualização do contador, progresso de desafios e salvamento da temporada.
+- A recompensa é concedida uma única vez por composição, usando o controle counted já existente.
+
+COMMITS:
+- 418f25bfd79a83af270aa4458af1ede67b9a82bb — Add seasonal and maintenance train variations.
+- a14f409a0bb2933f69156f74c6bd1dd6239c9a98 — Reward event token for passing seasonal train.
+
+VALIDAÇÃO:
+- Alterações confirmadas no GitHub e relidas na branch v7-mega-update.
+- Verificadas por inspeção estática: construtores, chamadas na geração procedural, cores da temporada ativa, velocidades, animação de rodas, colisões, contagem da missão, limpeza e recompensa sazonal.
+- Não foi executado teste visual em navegador nem teste real de gameplay nesta etapa.
+- A frequência dos trens novos, a leitura visual das faixas e a recompensa de ficha ainda precisam ser conferidas jogando.
+- main/V6 não foi alterada.
+
+PRÓXIMOS PASSOS:
+- Usuário testar a versão publicada e confirmar se os trens sazonais/manutenção aparecem e se a ficha sazonal é creditada ao passar pelo trem sazonal.
+- Se estiver tudo certo, próxima expansão possível: vagões ainda mais especiais e eventos de estação com decoração/efeitos próprios, sem aumentar demais a densidade de obstáculos.
+- Não alterar main/V6.
+
+FIM DO REGISTRO 100.
