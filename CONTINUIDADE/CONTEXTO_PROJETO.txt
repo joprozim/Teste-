@@ -3875,3 +3875,37 @@ PRÓXIMO PASSO:
 - Não alterar main/V6.
 
 FIM DO REGISTRO 106.
+
+
+============================================================
+REGISTRO 107 — REMOVER QUADRADOS DO RASTRO DO CORREDOR (02/12/2026)
+============================================================
+
+RELATO:
+- Usuário observou quatro pequenos quadrados/retângulos que apareciam no início da corrida e acompanhavam o personagem em linha reta.
+
+CAUSA IDENTIFICADA:
+- O HTML criava seis segmentos Mesh usando BoxGeometry em runnerTrail.
+- O comentário no código identificava o efeito como “Rastro neon contínuo”.
+- Durante cada quadro da corrida, os segmentos eram posicionados atrás do corredor e tornados visíveis, formando os blocos que o usuário relatou.
+
+CORREÇÃO:
+- Removida a criação dos seis meshes retangulares.
+- Removida a atualização de posição, escala e opacidade dos segmentos durante a corrida.
+- runnerTrail permanece como array vazio para que referências existentes de personalização não causem erro.
+- Não foram alterados personagem, animação, câmera, cenário, colisões, obstáculos, trens ou controles.
+
+COMMIT DO JOGO:
+- c88e166cebcd8bce7e61af622802f2ff8247169e — Remove block-shaped runner trail artifacts.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- Confirmado por inspeção do conteúdo atualizado que os meshes BoxGeometry do rastro e sua atualização por quadro foram removidos.
+- Ainda não houve teste visual real no Safari/iPhone; é necessário conferir após a publicação do GitHub Pages.
+- Nenhum APK, IPA ou build desktop foi solicitado ou iniciado.
+- main/V6 não foi alterada.
+
+PRÓXIMO PASSO:
+- Confirmar no iPhone se os quadrados que seguiam o personagem desapareceram.
+- Investigar qualquer outro artefato restante individualmente, sem alterar cores ou remover peças não relacionadas.
+
+FIM DO REGISTRO 107.
