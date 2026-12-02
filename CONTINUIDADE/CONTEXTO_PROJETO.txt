@@ -3975,3 +3975,9 @@ PENDÊNCIAS:
 5. Não mexer na main/V6; não gerar APK/IPA/desktop sem solicitação.
 
 FIM DO REGISTRO 108.
+
+
+ADENDO AO REGISTRO 108 — AJUSTE FINAL DE LIMPEZA:
+- Commit adicional: a48bd64a66ed48a5bda991c08f43ed638a94b9b9 — Restore end-run cleanup assertion while clearing Christmas gifts.
+- Mantida a limpeza dos presentes natalinos ao encerrar a corrida, preservando também a sequência de limpeza dos arrays já verificada pelos testes antigos.
+- A execução de Actions mais recente consultada ainda era a do commit anterior; não foi encontrada execução para a48bd64a. Portanto, esta correção ainda não tem resultado novo de Actions.
