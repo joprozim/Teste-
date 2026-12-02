@@ -370,6 +370,10 @@ function makeStation(side,index){
 makeStation(-1,0);makeStation(1,1);
 // Mapa original novo: Terminal Boreal. Cenário independente, sem usar o GLB de túnel importado.
 const wideMapGroup=new THREE.Group();scene.add(wideMapGroup);
+// Vila de Natal sazonal: cenário aberto e econômico, sem estruturas sobre a pista.
+const christmasGroup=new THREE.Group();scene.add(christmasGroup);const xmasScenery=[];
+const xSnow=mat(0xe8f4ff,.92),xPine=mat(0x164b43,.85),xPine2=mat(0x28765c,.82),xRed=mat(0xc7434e,.55),xWood=mat(0x754b3d,.8),xWindow=new THREE.MeshBasicMaterial({color:0xffd98a}),xBulbs=[0xff5d6c,0x54e6ff,0xffd36b,0x8cffad].map(color=>new THREE.MeshBasicMaterial({color,emissive:color,emissiveIntensity:1.5}));
+for(let i=0;i<14;i++){const g=new THREE.Group(),z=-i*11-12;for(const side of [-1,1]){const x=side*(6.7+(i%3)*.35),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.05,7),xWood);trunk.position.set(x,.5,0);g.add(trunk);for(let tier=0;tier<3;tier++){const pine=new THREE.Mesh(new THREE.ConeGeometry(1.05-tier*.18,2.05,7),tier===1?xPine2:xPine);pine.position.set(x,1.35+tier*.78,0);g.add(pine)}for(let k=0;k<4;k++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),xBulbs[(i+k)%xBulbs.length]);bulb.position.set(x+(k%2?.42:-.42),1.45+k*.48,.62);g.add(bulb)}if(i%3===0){const cabin=new THREE.Group();box(2.4,1.8,2.4,xWood,side*9.1,1,0,cabin);box(2.55,.22,2.6,xRed,side*9.1,2,0,cabin);box(.55,.72,.08,xWindow,side*9.1,1.15,1.22,cabin);g.add(cabin)}}box(15,.18,10,xSnow,0,-.08,0,g);g.position.z=z;g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});christmasGroup.add(g);xmasScenery.push(g)}
 const borealWall=mat(0x526e89,.72),borealPillar=mat(0xd4e4ef,.42,.2),borealSnow=mat(0xe5f1fa,.9),borealGlass=mat(0x8bdcff,.2,.5),borealLamp=new THREE.MeshBasicMaterial({color:0xffdf9a});
 for(let i=0;i<12;i++){
  const g=new THREE.Group(),z=-i*12-12;
