@@ -817,12 +817,13 @@ for(let i=0;i<24;i++){
 lobbyWorld.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
 function applySelectedMap(){
  try{
-  const boreal=selectedMap==='boreal';lanes=boreal?[-2.7,0,2.7]:[-2.35,0,2.35];
+  if(selectedMap==='christmas'&&!getChristmasEventInfo().unlocked){selectedMap='city';toast('🎄 O mapa de Natal libera em 20 de dezembro!')}const boreal=selectedMap==='boreal',christmas=selectedMap==='christmas';lanes=boreal?[-2.7,0,2.7]:[-2.35,0,2.35];
   for(const item of track){if(Number.isInteger(item.laneIndex))item.mesh.position.x=lanes[item.laneIndex]+item.offset;if(item.kind==='sleeper')item.mesh.scale.x=boreal?1.16:1}
-  cityGroup.visible=!boreal&&!run;tunnelGroup.visible=false;wideMapGroup.visible=boreal;
-  if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}
+  cityGroup.visible=!boreal&&!christmas&&!run;tunnelGroup.visible=false;wideMapGroup.visible=boreal;christmasGroup.visible=christmas;
+  if(christmas){cityFogColor.setHex(0xc5dfef);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=38;scene.fog.far=150;hemi.intensity=2.2;sun.intensity=2.1}
+  else if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}
   else{cityFogColor.setHex(activeSeason?.theme?.fog??0x8bc7d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;applySeasonVisuals()}
-  document.querySelectorAll('.map-card').forEach(card=>{const active=card.dataset.map===selectedMap;card.classList.toggle('selected',active);const button=card.querySelector('button');if(button){button.disabled=active;button.textContent=active?'MAPA SELECIONADO':'SELECIONAR'}});
+  document.querySelectorAll('.map-card').forEach(card=>{const active=card.dataset.map===selectedMap;card.classList.toggle('selected',active);const button=card.querySelector('button');if(button){const locked=card.dataset.map==='christmas'&&!getChristmasEventInfo().unlocked;button.disabled=active||locked;button.textContent=active?'MAPA SELECIONADO':locked?'LIBERA EM 20/12':'SELECIONAR'}});
   return true;
  }catch(error){
   console.error('Falha ao aplicar mapa; usando Cidade Neon como reserva:',error);
