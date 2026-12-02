@@ -3760,3 +3760,33 @@ VALIDAÇÃO E LIMITAÇÕES:
 - main/V6 não foi alterada.
 
 FIM DO REGISTRO 102.
+
+
+============================================================
+REGISTRO 103 — CORREÇÃO DA FALHA DE INICIALIZAÇÃO DO LOBBY (02/12/2026)
+============================================================
+
+CAUSA RAIZ IDENTIFICADA:
+- A etapa 101 adicionou decoração sazonal dentro de makeStation().
+- makeStation(-1,0) e makeStation(1,1) são executadas durante a inicialização do cenário.
+- O novo bloco acessava activeSeason.theme antes da declaração let activeSeason=getSeasonInfo(), que aparece mais abaixo no script.
+- Isso causava ReferenceError por acesso à variável lexical antes da inicialização (temporal dead zone), interrompendo a execução do script antes da criação/renderização normal do lobby 3D.
+- A alteração defensiva do loop feita na etapa 102 não corrigia essa falha de inicialização.
+
+CORREÇÃO:
+- Removida a referência antecipada a activeSeason dentro de makeStation().
+- A decoração da estação agora usa cyanMat e goldMat, que já estão inicializados naquele ponto do script.
+- Mantidos o pórtico, as bandeirolas, o painel e o totem; somente as cores da decoração ficaram fixas para evitar dependência da temporada antes de sua declaração.
+- Removidos também o CSS experimental do HUD e o tratamento defensivo do loop introduzidos na etapa 102, restaurando o comportamento original desses trechos.
+- Trem raro e demais conteúdos da etapa 101 foram preservados.
+
+COMMIT:
+- f19f541a002f984e2e51e1de2552827e20c8f080 — Fix lobby startup temporal dead zone in station decor.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- A inspeção estática confirmou que makeStation() não referencia mais activeSeason antes da declaração.
+- Confirmado que o loop frame() voltou à forma original e que as regras CSS experimentais da etapa 102 foram removidas.
+- Ainda é necessário recarregar o site publicado no iPhone para confirmar visualmente a recuperação do cenário.
+- main/V6 não foi alterada.
+
+FIM DO REGISTRO 103.
