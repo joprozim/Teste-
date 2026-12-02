@@ -452,6 +452,39 @@ function heroMat(color,roughness=.72,metalness=.08){return new THREE.MeshStandar
 function buildHeroModel(h){
  if(heroModel)runner.remove(heroModel);
  heroModel=new THREE.Group();runner.add(heroModel);limbs=[];
+ if(h.id==='snowman'){
+  const snow=heroMat(0xf7fbff,.48),coal=heroMat(0x172330,.9),scarf=heroMat(0xc94350,.58),carrotMat=heroMat(0xff8735,.5),twig=heroMat(0x76513a,.85),boot=heroMat(0x273746,.65);
+  const lower=heroMesh(heroModel,new THREE.SphereGeometry(.57,12,10),snow,0,.72,0,1,1.02,.92);
+  const middle=heroMesh(heroModel,new THREE.SphereGeometry(.43,12,10),snow,0,1.43,0,1,1,.92);
+  const headGroup=new THREE.Group();headGroup.position.set(0,2.02,0);heroModel.add(headGroup);
+  heroMesh(headGroup,new THREE.SphereGeometry(.35,12,10),snow,0,0,0,1,1,.94);
+  // Cartola preta com aba larga.
+  heroMesh(headGroup,new THREE.CylinderGeometry(.31,.31,.075,12),coal,0,.31,0);
+  heroMesh(headGroup,new THREE.CylinderGeometry(.205,.235,.39,12),coal,0,.53,0);
+  heroMesh(headGroup,new THREE.TorusGeometry(.205,.018,5,12),scarf,0,.38,0);
+  // Olhos de carvão e nariz de cenoura apontado para a frente.
+  heroMesh(headGroup,new THREE.SphereGeometry(.038,8,6),coal,-.12,.045,.315);
+  heroMesh(headGroup,new THREE.SphereGeometry(.038,8,6),coal,.12,.045,.315);
+  const nose=heroMesh(headGroup,new THREE.ConeGeometry(.075,.34,7),carrotMat,0,-.075,.39);
+  nose.rotation.x=Math.PI/2;
+  // Cachecol vermelho em volta do pescoço e ponta caída no peito.
+  heroMesh(heroModel,new THREE.TorusGeometry(.39,.105,7,16),scarf,0,1.78,0,1,1,.9);
+  heroMesh(heroModel,new THREE.BoxGeometry(.19,.48,.105),scarf,.22,1.52,.37);
+  heroMesh(heroModel,new THREE.BoxGeometry(.13,.09,.11),scarf,.22,1.29,.37);
+  // Três botões pretos bem visíveis no corpo.
+  for(const y of [1.47,1.16,.87])heroMesh(heroModel,new THREE.SphereGeometry(.055,8,6),coal,0,y,.405);
+  // Braços de galho e botas pequenas.
+  for(const side of [-1,1]){
+   const arm=new THREE.Group();arm.position.set(side*.43,1.55,0);heroModel.add(arm);
+   const branch=heroMesh(arm,new THREE.CylinderGeometry(.045,.065,.62,7),twig,side*.19,.02,0);
+   branch.rotation.z=side*.62;
+   heroMesh(arm,new THREE.CylinderGeometry(.025,.035,.24,6),twig,side*.34,.19,0).rotation.z=side*-.45;
+   limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});
+   heroMesh(heroModel,new THREE.BoxGeometry(.28,.2,.4),boot,side*.25,.12,.04);
+  }
+  heroModel.userData.torso=middle;heroModel.userData.head=headGroup;
+  return;
+ }
  const cloth=heroMat(h.suit,.72),trim=heroMat(h.accent,.38,.28),darkCloth=heroMat(h.dark),skinTone=heroMat(h.skin||0xd69b70),hairMat=heroMat(h.hair,.82),shoeMat=heroMat(h.shoe||0x17202c,.55,.12),white=heroMat(0xf4f7fa,.38);
  const torso=new THREE.Group();heroModel.add(torso);
  const bodyGeo=h.id==='mec'?new THREE.BoxGeometry(.76,.88,.42):h.id==='ninja'?new THREE.CylinderGeometry(.28,.4,.94,8):h.id==='nova'?new THREE.SphereGeometry(.43,16,12):h.id==='snowman'?new THREE.SphereGeometry(.43,16,12):new THREE.CapsuleGeometry(.34,.52,4,10);
@@ -706,7 +739,7 @@ function updateLobbyUI(){
   const owned=unlocked.includes(h.id),selected=h.id===selectedHeroId;
   const color='#'+h.accent.toString(16).padStart(6,'0');
   const status=owned?(h.id===heroProgress.active?'EQUIPADO':'DESBLOQUEADO'):(h.eventOnly?'EVENTO DE NATAL · 25 PRESENTES':h.seasonPass?'PASSE PREMIUM · NÍVEL 50':heroProgress.totalCoins+'/'+h.unlock+' moedas');
-  return '<button class="hero-card '+(owned?'':'locked')+' '+(selected?'selected':'')+'" data-hero="'+h.id+'" '+(owned?'':'disabled')+' style="--hero-color:'+color+'"><span class="hero-avatar">'+h.name.charAt(0)+'</span><strong>'+h.name+'</strong><small>'+status+'</small><span class="'+(owned?'owned-mark':'lock-mark')+'">'+(owned?'✓':'🔒')+'</span></button>';
+  return '<button class="hero-card '+(owned?'':'locked')+' '+(selected?'selected':'')+'" data-hero="'+h.id+'" '+(owned?'':'disabled')+' style="--hero-color:'+color+'"><span class="hero-avatar">'+(h.id==='snowman'?'⛄':h.name.charAt(0))+'</span><strong>'+h.name+'</strong><small>'+status+'</small><span class="'+(owned?'owned-mark':'lock-mark')+'">'+(owned?'✓':'🔒')+'</span></button>';
  }).join('');
  grid.querySelectorAll('[data-hero]').forEach(button=>button.addEventListener('click',()=>{
   selectedHeroId=button.dataset.hero;updateLobbyUI();
