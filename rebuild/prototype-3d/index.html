@@ -370,7 +370,7 @@ function makeStation(side,index){
 makeStation(-1,0);makeStation(1,1);
 // Mapa original novo: Terminal Boreal. Cenário independente, sem usar o GLB de túnel importado.
 const wideMapGroup=new THREE.Group();scene.add(wideMapGroup);
-const borealWall=mat(0x526e89,.72),borealRoof=mat(0x263e58,.48,.3),borealPillar=mat(0xd4e4ef,.42,.2),borealSnow=mat(0xe5f1fa,.9),borealGlass=mat(0x8bdcff,.2,.5),borealLamp=new THREE.MeshBasicMaterial({color:0xffdf9a});
+const borealWall=mat(0x526e89,.72),borealRoof=mat(0x7898aa,.58,.22),borealPillar=mat(0xd4e4ef,.42,.2),borealSnow=mat(0xe5f1fa,.9),borealGlass=mat(0x8bdcff,.2,.5),borealLamp=new THREE.MeshBasicMaterial({color:0xffdf9a});
 for(let i=0;i<12;i++){
  const g=new THREE.Group(),z=-i*12-12;
  for(const side of [-1,1]){
@@ -383,8 +383,10 @@ for(let i=0;i<12;i++){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),borealLamp);lamp.position.set(side*5.7,5.55,0);g.add(lamp);
   box(1.15,.12,.12,borealRoof,side*5.7,5.28,0,g);
  }
+ // Cobertura clara: evita o aspecto de blocos pretos sobre os suportes.
  box(13.2,.3,1.1,borealRoof,0,6.55,0,g);
  box(1.1,.18,1.3,borealRoof,0,6.32,0,g);
+ box(13.05,.07,.09,borealGlass,0,6.36,.57,g);
  for(const x of [-3.95,3.95])box(.18,.22,1.2,borealPillar,x,6.28,0,g);
  for(const side of [-1,1]){const snowbank=box(1.15,.42,11.8,borealSnow,side*7.25,.08,0,g);snowbank.receiveShadow=false}
  g.position.z=z;g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});wideMapGroup.add(g);wideMapScenery.push(g);
