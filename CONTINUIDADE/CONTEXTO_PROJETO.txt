@@ -3775,6 +3775,7 @@ CAUSA RAIZ IDENTIFICADA:
 
 CORREÇÃO:
 - Removida a referência antecipada a activeSeason dentro de makeStation().
+- Em revisão posterior, também foi substituída a última referência restante a seasonWindow no totem por goldMat, evitando uma variável local que deixou de existir.
 - A decoração da estação agora usa cyanMat e goldMat, que já estão inicializados naquele ponto do script.
 - Mantidos o pórtico, as bandeirolas, o painel e o totem; somente as cores da decoração ficaram fixas para evitar dependência da temporada antes de sua declaração.
 - Removidos também o CSS experimental do HUD e o tratamento defensivo do loop introduzidos na etapa 102, restaurando o comportamento original desses trechos.
