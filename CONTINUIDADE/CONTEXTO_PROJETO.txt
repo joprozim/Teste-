@@ -3813,3 +3813,29 @@ COMMIT:
 - Será registrado após a criação do commit conjunto.
 
 FIM DO REGISTRO 104.
+
+============================================================
+REGISTRO 105 — CLAREAR COBERTURA DO TERMINAL BOREAL (02/12/2026)
+============================================================
+
+SOLICITAÇÃO:
+- Usuário relatou grandes peças pretas sobre os suportes do segundo mapa, Terminal Boreal, prejudicando a aparência da estação/cidade.
+- Pediu continuar o desenvolvimento com cuidado para evitar regressões.
+
+CORREÇÃO:
+- Arquivo: rebuild/prototype-3d/index.html.
+- Material borealRoof alterado de azul-marinho muito escuro (0x263e58) para azul-aço claro (0x7898aa).
+- Mantida a estrutura e a geometria dos suportes e da cobertura; não foi removida nenhuma peça estrutural.
+- Adicionada uma faixa fina de vidro/ciano sob a borda da cobertura para separar visualmente o teto dos suportes.
+- Alteração limitada ao cenário Terminal Boreal; mapa Cidade Neon, obstáculos, trens, colisões, controles e progressão não foram alterados.
+
+COMMIT:
+- fcf1817ba9ace6cc1806a74e3a8a6dafa9557895 — Brighten Terminal Boreal canopy and add cyan roof trim.
+
+VALIDAÇÃO E LIMITAÇÕES:
+- Confirmado que a definição do material e a geometria da cobertura foram atualizadas na branch v7-mega-update.
+- Ainda não foi feito teste visual no Safari/iPhone nem gameplay real; o usuário deve conferir a cobertura no segundo mapa após a publicação.
+- A próxima expansão de iluminação/efeitos das estações fica pendente até a confirmação visual dessa correção.
+- main/V6 não foi alterada.
+
+FIM DO REGISTRO 105.
