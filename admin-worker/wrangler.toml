@@ -1,0 +1,11 @@
+name = "zim-admin"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+[[durable_objects.bindings]]
+name = "LOGIN_LIMITER"
+class_name = "LoginRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LoginRateLimiter"]
