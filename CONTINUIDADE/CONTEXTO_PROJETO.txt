@@ -3687,3 +3687,46 @@ PRÓXIMOS PASSOS:
 - Não alterar main/V6.
 
 FIM DO REGISTRO 100.
+
+
+============================================================
+REGISTRO 101 — ESTAÇÕES TEMÁTICAS E VAGÃO RARO (02/12/2026)
+============================================================
+
+PEDIDO:
+- Continuar a expansão ferroviária com estações decoradas para eventos e vagões especiais.
+- Trabalhar somente na branch v7-mega-update, salvando esta etapa no arquivo de continuidade.
+- Preservar main/V6.
+
+IMPLEMENTAÇÃO:
+- Arquivo alterado: rebuild/prototype-3d/index.html.
+- Estações urbanas receberam decoração sazonal vinculada ao tema ativo:
+  - Pórtico/linha superior com bandeirolas temáticas.
+  - Painel luminoso de evento e detalhes coloridos.
+  - Totem informativo na plataforma, fora das três faixas jogáveis.
+  - As cores usam activeSeason.theme.accent e activeSeason.theme.window.
+- Adicionado o trem raro (rareTrain), uma composição especial de três vagões:
+  1. Vagão vitrine com janelas panorâmicas.
+  2. Vagão contêiner roxo com faixas douradas.
+  3. Vagão plataforma com três caixas de carga especiais.
+- O trem raro foi integrado à geração procedural com chance menor que os modelos comuns.
+- Integrado à animação de rodas, velocidade própria, colisão sólida, contagem da missão de trens desviados e limpeza tardia para composições longas.
+- Os trens e obstáculos anteriores foram preservados.
+
+COMMITS:
+- 3f81bf86d40a3ac94f35247ba70af180402f1cec — Add seasonal railway station decor and rare train.
+- dcb8ec92803ac6e5b9ccdbbd3ec89a0915bfd960 — Include rare train in mission tracking.
+
+VALIDAÇÃO:
+- Alterações confirmadas e relidas na branch v7-mega-update.
+- Verificados os construtores e geração do trem raro, decoração das estações, velocidade, animação, colisão, missão e limpeza.
+- Sintaxe do script JavaScript principal validada após retirar os imports ES module para a checagem local.
+- Não foi feito teste visual em navegador nem gameplay real; aparência das bandeirolas, encaixe do trem raro e frequência de aparição ainda precisam ser conferidos jogando.
+- main/V6 não foi alterada.
+
+PRÓXIMOS PASSOS:
+- Usuário testar a branch v7-mega-update e conferir as estações temáticas e o trem raro.
+- Próxima expansão possível: eventos de estação com pequenas sequências de iluminação e sinalização, mantendo os efeitos leves e sem colocar objetos perigosos nas faixas.
+- Não alterar main/V6.
+
+FIM DO REGISTRO 101.
