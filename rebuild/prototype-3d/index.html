@@ -1036,7 +1036,7 @@ function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.
   <div class="za-row"><button id="za-refresh">ATUALIZAR STATUS</button><button id="za-logout">SAIR</button></div>
   <div class="za-card"><b>Servidor</b><div id="za-overview" class="za-muted">Carregando...</div></div>
   <div class="za-tabs">
-   <button data-tab="players">JOGO</button><button data-tab="maps">MAPAS</button><button data-tab="progress">PROGRESSO</button><button data-tab="server">SERVIDOR</button>
+   <button data-tab="players">JOGO</button><button data-tab="maps">MAPAS</button><button data-tab="obstacles">TRENS</button><button data-tab="progress">PROGRESSO</button><button data-tab="server">SERVIDOR</button>
   </div>
   <div class="za-section active" data-section="players">
    <div class="za-card"><b>Personagens</b><p class="za-muted">Desbloqueia o elenco na conta local deste dispositivo.</p><div class="za-row"><button class="za-primary" id="za-unlock-heroes">DESBLOQUEAR TODOS</button></div><div class="za-row"><select id="za-hero"></select><button id="za-equip-hero">EQUIPAR</button></div></div>
@@ -1044,6 +1044,12 @@ function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.
   </div>
   <div class="za-section" data-section="maps">
    <div class="za-card"><b>Selecionar mapa</b><div class="za-row"><select id="za-map"><option value="city">Cidade Neon</option><option value="boreal">Expresso Boreal</option><option value="christmas">Vila de Natal</option></select><button class="za-primary" id="za-set-map">APLICAR</button></div><p class="za-muted">Mapas com bloqueio de evento continuam respeitando as regras atuais do jogo.</p></div>
+  </div>
+  <div class="za-section" data-section="obstacles">
+   <div class="za-card"><b>Trens em pista</b><p class="za-muted">Os trens aparecem na corrida atual, na faixa escolhida.</p><div class="za-row"><select id="za-train"><option value="normal">Trem normal</option><option value="small">Trem pequeno</option><option value="large">Trem grande</option><option value="climb">Trem escalável</option><option value="freight">Trem de carga</option><option value="express">Trem expresso</option><option value="mixed">Trem misto</option><option value="seasonal">Trem sazonal</option><option value="maintenance">Trem de manutenção</option><option value="rare">Trem raro</option></select><select id="za-lane"><option value="0">Faixa esquerda</option><option value="1" selected>Faixa central</option><option value="2">Faixa direita</option></select><button class="za-primary" id="za-spawn-train">CRIAR TREM</button></div></div>
+   <div class="za-card"><b>Obstáculos</b><div class="za-row"><select id="za-obstacle"><option value="barrier">Barreira</option><option value="gate">Portão</option><option value="hurdle">Obstáculo baixo</option><option value="wall">Parede</option><option value="overhead">Obstáculo superior</option><option value="pillar">Pilar neon</option><option value="laser">Barreira laser</option><option value="moving">Plataforma móvel</option></select><button class="za-primary" id="za-spawn-obstacle">CRIAR OBSTÁCULO</button></div></div>
+   <div class="za-card"><b>Power-ups</b><div class="za-row"><select id="za-power"><option value="magnet">Ímã</option><option value="shield">Escudo</option><option value="double">Moedas em dobro</option><option value="credit">Créditos</option><option value="xp">XP</option><option value="jetpack">Jetpack</option><option value="score2x">Pontos em dobro</option><option value="sneakers">Tênis turbo</option><option value="headstart">Impulso inicial</option></select><button class="za-primary" id="za-spawn-power">CRIAR POWER-UP</button></div></div>
+   <p class="za-muted">Para criar trens, obstáculos e power-ups, inicie uma corrida primeiro. Os objetos são adicionados ao mundo 3D real, não a uma prévia.</p>
   </div>
   <div class="za-section" data-section="progress">
    <div class="za-card"><b>Evento da temporada</b><div class="za-row"><input id="za-tokens" type="number" min="1" max="100000" value="25" inputmode="numeric"><button class="za-primary" id="za-add-tokens">ADICIONAR FICHAS</button></div></div>
@@ -1132,6 +1138,37 @@ function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.
   if(id==='christmas'&&!getChristmasEventInfo().unlocked){status('O mapa de Natal ainda está bloqueado pelo calendário do evento.',true);return}
   selectedMap=id;try{localStorage.setItem('neon-runner-map-v1',id)}catch{}
   applySelectedMap();if(!run)showLobbyWorld();status('Mapa alterado para '+$('za-map').selectedOptions[0].textContent+'.');
+ });
+ function adminSpawnReady(){if(!run){status('Inicie uma corrida antes de adicionar objetos à pista.',true);return false}return true}
+ $('za-spawn-train').addEventListener('click',()=>{
+  if(!adminSpawnReady())return;
+  const laneIndex=Number($('za-lane').value),kind=$('za-train').value,z=-48;
+  if(kind==='freight')makeFreightTrain(laneIndex,z);
+  else if(kind==='express')makeExpressTrain(laneIndex,z);
+  else if(kind==='mixed')makeMixedTrain(laneIndex,z);
+  else if(kind==='seasonal')makeSeasonalTrain(laneIndex,z);
+  else if(kind==='maintenance')makeMaintenanceTrain(laneIndex,z);
+  else if(kind==='rare')makeRareTrain(laneIndex,z);
+  else makeTrain(laneIndex,z,kind);
+  status('Trem adicionado à faixa '+(laneIndex+1)+'.');
+ });
+ $('za-spawn-obstacle').addEventListener('click',()=>{
+  if(!adminSpawnReady())return;
+  const laneIndex=Number($('za-lane').value),kind=$('za-obstacle').value,z=-48;
+  if(kind==='barrier')makeBarrier(laneIndex,z);
+  else if(kind==='gate')makeGate(laneIndex,z);
+  else if(kind==='hurdle')makeHurdle(laneIndex,z);
+  else if(kind==='wall')makeWall(laneIndex,z);
+  else if(kind==='overhead')makeOverhead(laneIndex,z);
+  else if(kind==='pillar')makeNeonPillar(laneIndex,z);
+  else if(kind==='laser')makeLaserBooth(laneIndex,z);
+  else makeMovingPlatform(laneIndex,z);
+  status('Obstáculo adicionado à pista.');
+ });
+ $('za-spawn-power').addEventListener('click',()=>{
+  if(!adminSpawnReady())return;
+  makePowerup(Number($('za-lane').value),-48,$('za-power').value);
+  status('Power-up adicionado à pista.');
  });
  $('za-add-tokens').addEventListener('click',()=>{
   const n=Math.floor(Number($('za-tokens').value));
