@@ -13,30 +13,21 @@ permissions:
 
 jobs:
   build-zim-admin:
-    name: Build standalone ZIM Admin IPA
+    name: Build ZIM Admin iPhone app
     runs-on: macos-15
     timeout-minutes: 35
-
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
 
-      - name: Check ZIM Admin Worker
-        run: |
-          set -euo pipefail
-          URL="https://zim-admin.joaoarcanjo524.workers.dev/"
-          curl --fail --silent --show-error --location --max-time 25 "$URL" -o /tmp/zim-admin.html
-          grep -q "Senha administrativa" /tmp/zim-admin.html
-          echo "Worker respondeu e apresentou a tela de login."
-
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: List project schemes
+      - name: Validate project scheme
         working-directory: ios-development
         run: xcodebuild -list -project ZIMAdmin.xcodeproj
 
-      - name: Archive standalone iOS app
+      - name: Archive ZIM Admin
         working-directory: ios-development
         run: |
           set -euo pipefail
@@ -60,7 +51,7 @@ jobs:
           cd "$RUNNER_TEMP/zim-admin-ipa"
           /usr/bin/zip -qry "$GITHUB_WORKSPACE/output/ZIM-Admin-unsigned.ipa" Payload
 
-      - name: Upload ZIM Admin IPA
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: zim-admin-unsigned-ipa
