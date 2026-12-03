@@ -84,12 +84,32 @@ export default {
   const email="Administrador";
   if(url.pathname==="/" && request.method==="GET") return page();
   if(!url.pathname.startsWith("/api/")) return new Response("Not found",{status:404});
+  if(url.pathname==="/api/health" && request.method==="GET"){
+    const checks={
+      adminPassword:typeof env.ADMIN_PASSWORD==="string" && env.ADMIN_PASSWORD.length>0,
+      sessionSecret:typeof env.SESSION_SECRET==="string" && env.SESSION_SECRET.length>0,
+      loginLimiter:!!env.LOGIN_LIMITER
+    };
+    if(checks.loginLimiter){
+      try {
+        const id=env.LOGIN_LIMITER.idFromName("zim-admin-health-check");
+        const stub=env.LOGIN_LIMITER.get(id);
+        const response=await stub.fetch("https://limiter/health");
+        checks.loginLimiter=response.ok;
+      } catch { checks.loginLimiter=false; }
+    }
+    return json({ok:Object.values(checks).every(Boolean),checks});
+  }
   if(url.pathname==="/api/session" && request.method==="GET"){
     const ok=await validSession(request,env,email);
     return json({ok,email:ok?email:undefined,message:ok?"Sessão válida":"Informe sua senha administrativa."});
   }
   if(url.pathname==="/api/login" && request.method==="POST"){
-    if(!env.ADMIN_PASSWORD || !env.SESSION_SECRET || !env.LOGIN_LIMITER) return json({ok:false,message:"Configuração de segurança incompleta: confira ADMIN_PASSWORD, SESSION_SECRET e LOGIN_LIMITER."},503);
+    const missing=[];
+    if(typeof env.ADMIN_PASSWORD!=="string" || !env.ADMIN_PASSWORD) missing.push("ADMIN_PASSWORD");
+    if(typeof env.SESSION_SECRET!=="string" || !env.SESSION_SECRET) missing.push("SESSION_SECRET");
+    if(!env.LOGIN_LIMITER) missing.push("LOGIN_LIMITER");
+    if(missing.length) return json({ok:false,message:"Configuração incompleta.",missing},503);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown";
     const id=env.LOGIN_LIMITER.idFromName(email+":"+ip);
     const limiter=env.LOGIN_LIMITER.get(id);
