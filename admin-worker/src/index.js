@@ -1,3 +1,4 @@
+// Atualização de publicação: sincronização do Worker ZIM Admin pelo branch main.
 const COOKIE = "zim_admin_session";
 const SESSION_SECONDS = 30 * 60;
 const WINDOW_SECONDS = 15 * 60;
