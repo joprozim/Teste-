@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const { WebSocketServer } = require('ws');
 
@@ -51,7 +50,10 @@ function rateLimit(ip, max = 30, windowMs = 60000) {
 const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
-app.use(cookieParser());
+app.use((req, _res, next) => {
+  req.cookies = Object.fromEntries(String(req.headers.cookie || '').split(';').map(part => part.trim()).filter(Boolean).map(part => { const i = part.indexOf('='); return i < 0 ? [part, ''] : [part.slice(0, i), decodeURIComponent(part.slice(i + 1))]; }));
+  next();
+});
 
 /* ZIM ADMIN — autenticação e operações administrativas protegidas. */
 const crypto = require('crypto');
