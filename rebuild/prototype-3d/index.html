@@ -995,7 +995,8 @@ score=Math.floor(distance*missionMultiplier()*(score2xT>0?2:1));document.querySe
 else{for(const segment of runnerTrail)segment.visible=false;for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);runner.position.y=Math.sin(performance.now()*.0015)*.035;for(const f of lobbyFloaters){f.mesh.position.y=f.baseY+Math.sin(performance.now()*.001*f.speed+f.phase)*.22;f.mesh.rotation.y+=dt*.35}portal.rotation.z+=dt*.12;portalInner.rotation.z-=dt*.1;lobbyGlow.intensity=2.7+Math.sin(performance.now()*.0015)*.45;lobbyTrain.position.x=-5.25+Math.sin(performance.now()*.0007)*.035}if(run){camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,5.2+jetpackLift*.34,2.4,dt);camera.lookAt(runner.position.x*.15,1.1+jetpackLift*.48,-8)}}
 function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6))});
 
-/* ZIM ADMIN PANEL — integrated into the actual game. */
+/* ZIM ADMIN PANEL — integrado exclusivamente ao app iOS. */
+if (window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlatform?.() === 'ios') {
 {
  const adminStyle=document.createElement('style');
  adminStyle.textContent=`
@@ -1185,6 +1186,7 @@ function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.
   try{await api('/admin/ranking',{method:'DELETE'});await refreshOverview();status('Ranking global apagado.')}catch(e){status(e.message,true)}
  });
  if(token&&apiBase){showApp(false)}
+}
 }
 
 </script></body></html>
