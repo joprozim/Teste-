@@ -1,35 +1,19 @@
-# ZIM Admin iOS — desenvolvimento
+# ZIM Admin para iPhone — build de teste
 
-Projeto separado do jogo. Nenhum arquivo HTML do jogo é alterado por este app.
+Este projeto gera um aplicativo iOS separado do código do jogo.
 
-## O que esta versão faz
+## O que o app faz nesta versão
+- Mostra uma tela nativa de entrada local; qualquer texto (ou campo vazio) permite abrir a versão de teste.
+- Depois da entrada, carrega o Neon Runner Mega publicado em GitHub Pages.
+- Exibe um botão flutuante no canto superior direito para abrir as ferramentas.
+- O menu permite selecionar seções e alternar opções locais de teste.
+- Não altera os arquivos HTML/JavaScript do jogo.
 
-- Abre o painel ZIM Admin dentro de um app iOS usando WKWebView.
-- A tela de login é servida pelo Worker `zim-admin`.
-- A senha é enviada diretamente por HTTPS ao Worker; não é salva no app, no GitHub nem no código Swift.
-- O Worker continua responsável por validar `ADMIN_PASSWORD`, assinar a sessão com `SESSION_SECRET` e limitar tentativas com `LOGIN_LIMITER`.
-- A sessão usa o cookie seguro HttpOnly já implementado no Worker.
+Jogo carregado: https://joprozim.github.io/Teste-/rebuild/prototype-3d/
 
-URL configurada: https://zim-admin.joaoarcanjo524.workers.dev
+## Build
+O workflow `.github/workflows/zim-admin-ios-ipa.yml` compila o projeto em um runner macOS e publica o artefato `zim-admin-unsigned-ipa`.
 
-## Estrutura
+**Importante:** o artefato é uma IPA sem assinatura. Para instalar normalmente no iPhone, é necessário assinar com uma identidade Apple e um provisioning profile compatíveis. O login desta compilação é apenas local para teste; as opções do menu ainda não executam alterações administrativas reais no servidor.
 
-- `ZIMAdmin.xcodeproj/`: projeto Xcode.
-- `ZIMAdmin/`: código SwiftUI e WebKit.
-- `Info.plist`: configurações do app.
-
-## Abrir e compilar
-
-1. Abra `ZIMAdmin.xcodeproj` no Xcode em um Mac.
-2. Em **Signing & Capabilities**, selecione uma equipe de assinatura válida.
-3. Escolha um iPhone conectado ou um destino de archive.
-4. Faça **Product > Archive** e exporte o IPA com uma distribuição adequada.
-
-Este repositório contém o projeto-fonte, não um IPA assinado. Para instalar em um iPhone, o IPA precisa ser assinado com uma identidade/provisioning profile válido. Não coloque certificados, senhas Apple ou secrets do Worker no repositório.
-
-## Segurança
-
-- Não altere o app para validar a senha localmente.
-- Não coloque `ADMIN_PASSWORD` nem `SESSION_SECRET` em arquivos deste diretório.
-- O login é validado pelo Worker. O GitHub só armazena o código-fonte.
-- Se o endereço do Worker mudar, atualize `WorkerConfig.swift` e mantenha a navegação limitada ao host confiável.
+O projeto não contém senhas, certificados nem tokens.
