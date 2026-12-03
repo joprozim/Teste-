@@ -54,7 +54,7 @@ return html(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name=
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#123d57,#07111f 60%);color:#eefaff;font:15px system-ui,Arial;padding:24px}.wrap{max-width:900px;margin:5vh auto}.brand{font-size:13px;letter-spacing:.25em;color:#65e8ff;font-weight:900}.card{background:#0b1d2beF;border:1px solid #46dfff55;border-radius:22px;padding:26px;box-shadow:0 20px 80px #0008}.muted{color:#94b7c9}.field{display:block;width:100%;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #376176;background:#06131f;color:white;font:inherit}.btn{padding:13px 18px;border:0;border-radius:12px;background:linear-gradient(100deg,#21c8f6,#5878ff);color:#03101a;font-weight:900;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.tile{border:1px solid #31566b;background:#0a1723;border-radius:15px;padding:17px}.tile b{display:block;margin-bottom:7px}.status{padding:10px 12px;border-radius:10px;background:#102b3a;margin:14px 0}.hidden{display:none!important}button:disabled{opacity:.5}
 </style><body><main class="wrap"><div class="brand">ZIM SYSTEMS / OWNER CONSOLE</div><h1>Painel de Administração</h1><p class="muted">Neon Runner Mega · Área restrita ao proprietário</p>
-<section id="login" class="card"><h2>Verificação de proprietário</h2><p class="muted">Primeiro, entre com a conta GitHub autorizada no Cloudflare Access. Depois confirme sua senha administrativa.</p><form id="form"><label for="password">Senha administrativa</label><input class="field" id="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" required><button class="btn" id="submit">Entrar no painel</button></form><div id="loginmsg" class="status" role="status">Aguardando autenticação do proprietário…</div></section>
+<section id="login" class="card"><h2>Verificação de proprietário</h2><p class="muted">Área restrita. Entre com sua senha administrativa.</p><form id="form"><label for="password">Senha administrativa</label><input class="field" id="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" required><button class="btn" id="submit">Entrar no painel</button></form><div id="loginmsg" class="status" role="status">Aguardando autenticação do proprietário…</div></section>
 <section id="dashboard" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Console ZIM</h2><p class="muted" id="who"></p></div><button class="btn" id="logout">Encerrar sessão</button></div><div class="status">Autenticação dupla ativa · Sessão expira em 30 minutos</div><div class="grid"><div class="tile"><b>Jogadores</b><span class="muted">Módulo ainda não conectado ao backend do jogo</span></div><div class="tile"><b>Economia</b><span class="muted">Moedas e recompensas — integração pendente</span></div><div class="tile"><b>Personagens e mapas</b><span class="muted">Catálogo — integração pendente</span></div><div class="tile"><b>Eventos</b><span class="muted">Eventos e temporadas — integração pendente</span></div><div class="tile"><b>Diagnóstico</b><span class="muted">Status de serviços e registros — integração pendente</span></div><div class="tile"><b>Segurança</b><span class="muted">Login protegido e sessão temporária</span></div></div><p class="muted">Os módulos de alteração de dados só serão habilitados depois que o armazenamento do jogo tiver validação no servidor. Nenhuma ação administrativa é simulada neste painel.</p></section>
 </main><script>
 const $=id=>document.getElementById(id);async function check(){try{const r=await fetch('/api/session',{credentials:'same-origin'});const d=await r.json();if(d.ok){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('who').textContent='Conectado como '+d.email;}else{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('loginmsg').textContent=d.message||'Confirme sua senha administrativa.';}}catch{$('loginmsg').textContent='Não foi possível verificar a sessão.';}}
@@ -78,13 +78,9 @@ export class LoginRateLimiter {
 export default {
  async fetch(request,env,ctx) {
   const url=new URL(request.url);
-  // Protect the page itself as well as every API route. A hidden URL is never the security boundary.
-  if(!ctx.access) return json({ok:false,message:"Acesso Cloudflare não autenticado."},401);
-  let identity;
-  try { identity=await ctx.access.getIdentity(); } catch { return json({ok:false,message:"Não foi possível validar a identidade."},401); }
-  const email=String(identity?.email||"").toLowerCase();
-  const owner=String(env.OWNER_EMAIL||"").toLowerCase();
-  if(!owner || !email || !safeEqual(email,owner)) return json({ok:false,message:"Conta não autorizada."},403);
+  // A autenticação é feita pelo próprio painel com ADMIN_PASSWORD.
+  // Não depende de Cloudflare Access nem de identidade GitHub.
+  const email="Administrador";
   if(url.pathname==="/" && request.method==="GET") return page();
   if(!url.pathname.startsWith("/api/")) return new Response("Not found",{status:404});
   if(url.pathname==="/api/session" && request.method==="GET"){
@@ -92,7 +88,7 @@ export default {
     return json({ok,email:ok?email:undefined,message:ok?"Sessão válida":"Informe sua senha administrativa."});
   }
   if(url.pathname==="/api/login" && request.method==="POST"){
-    if(!env.ADMIN_PASSWORD || !env.SESSION_SECRET || !env.LOGIN_LIMITER) return json({ok:false,message:"Configuração de segurança incompleta."},503);
+    if(!env.ADMIN_PASSWORD || !env.SESSION_SECRET || !env.LOGIN_LIMITER) return json({ok:false,message:"Configuração de segurança incompleta: confira ADMIN_PASSWORD, SESSION_SECRET e LOGIN_LIMITER."},503);
     const ip=request.headers.get("CF-Connecting-IP")||"unknown";
     const id=env.LOGIN_LIMITER.idFromName(email+":"+ip);
     const limiter=env.LOGIN_LIMITER.get(id);
