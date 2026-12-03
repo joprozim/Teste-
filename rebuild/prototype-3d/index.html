@@ -87,6 +87,25 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
 .mobile-update-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .mobile-update-actions button{min-height:44px;padding:0 18px;font-size:11px}
 .mobile-update-actions .update-later{background:#102c40;color:#c5f5ff;border:1px solid #5ce4ff55;box-shadow:0 4px 0 #06111d}
+
+/* ZIM Admin temporário — somente iPhone */
+#zim-admin-launcher{display:none;position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:9998;width:42px;height:42px;padding:0;border:1px solid #63eaff99;border-radius:50%;background:#071827eF;color:#8ff3ff;font-size:11px;font-weight:1000;letter-spacing:.04em;box-shadow:0 4px 18px #0009,0 0 16px #25dfff33;touch-action:manipulation}
+#zim-admin-modal{display:none;position:fixed;inset:0;z-index:9999;padding:20px;place-items:center;background:#020914d9;backdrop-filter:blur(10px);font-family:system-ui,Arial,sans-serif;touch-action:auto}
+#zim-admin-modal.open{display:grid}
+#zim-admin-card{width:min(420px,100%);max-height:85dvh;overflow:auto;padding:22px;border:1px solid #5ce5ff66;border-radius:20px;background:linear-gradient(145deg,#102c43,#071725);box-shadow:0 24px 90px #000b;color:#effcff}
+#zim-admin-card h2{margin:5px 0 8px;font-size:22px}
+#zim-admin-card p{color:#a9c8d8;font-size:12px;line-height:1.5}
+#zim-admin-card label{display:block;margin:16px 0 6px;color:#8feaff;font-size:11px;font-weight:900}
+#zim-admin-password{width:100%;padding:13px;border:1px solid #47758b;border-radius:11px;background:#06131f;color:white;font:inherit}
+#zim-admin-card button{min-height:42px;padding:0 16px;font-size:12px}
+#zim-admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+#zim-admin-close{background:#102c40;color:#c5f5ff;border:1px solid #5ce4ff55;box-shadow:none}
+#zim-admin-message{min-height:18px;margin-top:12px;color:#ffcf83;font-size:12px}
+#zim-admin-dashboard{display:none;margin-top:14px}
+#zim-admin-dashboard.open{display:block}
+.zim-admin-tile{padding:12px;margin:8px 0;border:1px solid #31566b;border-radius:12px;background:#0a1723}
+.zim-admin-tile b{display:block;margin-bottom:4px;color:#9beeff;font-size:12px}
+.zim-admin-tile span{color:#9bb8c8;font-size:11px}
 </style></head><body><div id="game"></div><div id="hud"><div class="stat"><small>DISTÂNCIA</small><strong id="distance">0 m</strong></div><div id="brand">NEON <span>RUNNER</span></div><div class="stat"><small>MOEDAS DA CORRIDA</small><strong id="coins">0</strong></div><div id="objective">MISSÃO: DESVIE DE 3 TRENS <b id="objective-count">0/3</b></div></div><div id="event-counter">🎟️ FICHAS <b id="event-token-count">0</b></div><div id="christmas-gift-counter" hidden>🎁 PRESENTES <b id="christmas-gift-count">0/25</b></div><div id="score-stat"><small>PONTUAÇÃO</small><strong id="score-value">0</strong><span id="score-multiplier">×1</span></div><div id="power-status"><span class="power" id="magnet-status">🧲 ÍMÃ <b id="magnet-time">0</b>s</span><span class="power" id="shield-status">🛡️ ESCUDO ATIVO</span><span class="power" id="double-status">🪙 MOEDAS 2X <b id="double-time">0</b>s</span><span class="power" id="score-multiplier-status">⭐ PONTOS 2X <b id="score-multiplier-time">0</b>s</span><span class="power" id="jetpack-status">🚀 JETPACK <b id="jetpack-time">0</b>s</span><span class="power" id="sneakers-status">👟 SUPER TÊNIS <b id="sneakers-time">0</b>s</span><span class="power" id="headstart-status">🚀 HEADSTART <b id="headstart-time">0</b>s</span><span class="power" id="hoverboard-status">🛹 SKATE <b id="hoverboard-time">0</b>s · TOQUE DUPLO</span></div><div id="toast"></div><div id="controls"><div class="pad"><button data-action="left">◀</button><button data-action="right">▶</button></div><div class="pad"><button data-action="slide">▼</button><button data-action="jump">▲</button></div></div><div id="overlay" class="lobby-overlay">
  <header class="game-topbar">
   <div class="game-brand"><span class="brand-symbol">N</span><div><b>NEON <i>RUNNER</i></b><small>MEGA EDITION</small></div></div>
@@ -146,6 +165,30 @@ body.in-run #overlay.lobby-overlay{display:none!important;visibility:hidden!impo
  </div>
 </div>
 </div>
+
+<button id="zim-admin-launcher" type="button" aria-label="Abrir ZIM Admin">ADM</button>
+<div id="zim-admin-modal" role="dialog" aria-modal="true" aria-labelledby="zim-admin-title">
+ <section id="zim-admin-card">
+  <div style="color:#65e8ff;font-size:10px;font-weight:1000;letter-spacing:.2em">ZIM SYSTEMS · TESTE TEMPORÁRIO</div>
+  <h2 id="zim-admin-title">Acesso administrativo</h2>
+  <p>Área de demonstração local. Este acesso é apenas visual e não altera dados reais do jogo.</p>
+  <div id="zim-admin-login">
+   <label for="zim-admin-password">SENHA DE TESTE</label>
+   <input id="zim-admin-password" type="password" maxlength="64" autocomplete="off" placeholder="Digite a senha de teste">
+   <div id="zim-admin-actions"><button id="zim-admin-enter" type="button">ENTRAR</button><button id="zim-admin-close" type="button">FECHAR</button></div>
+  </div>
+  <div id="zim-admin-dashboard">
+   <div class="zim-admin-tile"><b>PAINEL ZIM</b><span>Login de demonstração concluído.</span></div>
+   <div class="zim-admin-tile"><b>JOGADORES</b><span>Integração com dados reais ainda não habilitada.</span></div>
+   <div class="zim-admin-tile"><b>ECONOMIA</b><span>Moedas e créditos — somente visualização de teste.</span></div>
+   <div class="zim-admin-tile"><b>MAPAS E PERSONAGENS</b><span>Gerenciamento real ainda não conectado.</span></div>
+   <div class="zim-admin-tile"><b>SEGURANÇA</b><span>Este painel temporário não é uma autenticação segura para produção.</span></div>
+   <div id="zim-admin-actions"><button id="zim-admin-logout" type="button">SAIR</button><button id="zim-admin-close-dashboard" type="button">FECHAR</button></div>
+  </div>
+  <div id="zim-admin-message" role="status"></div>
+ </section>
+</div>
+
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -994,4 +1037,32 @@ for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.
 score=Math.floor(distance*missionMultiplier()*(score2xT>0?2:1));document.querySelector('#score-value').textContent=score.toLocaleString('pt-BR');document.querySelector('#score-multiplier').textContent='×'+(missionMultiplier()*(score2xT>0?2:1));document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
 else{for(const segment of runnerTrail)segment.visible=false;for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);runner.position.y=Math.sin(performance.now()*.0015)*.035;for(const f of lobbyFloaters){f.mesh.position.y=f.baseY+Math.sin(performance.now()*.001*f.speed+f.phase)*.22;f.mesh.rotation.y+=dt*.35}portal.rotation.z+=dt*.12;portalInner.rotation.z-=dt*.1;lobbyGlow.intensity=2.7+Math.sin(performance.now()*.0015)*.45;lobbyTrain.position.x=-5.25+Math.sin(performance.now()*.0007)*.035}if(run){camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,5.2+jetpackLift*.34,2.4,dt);camera.lookAt(runner.position.x*.15,1.1+jetpackLift*.48,-8)}}
 function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6))});
-</script></body></html>
+</script>
+<script>
+(()=> {
+ const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+ if(!isIPhone) return;
+ const launcher=document.getElementById('zim-admin-launcher');
+ const modal=document.getElementById('zim-admin-modal');
+ const input=document.getElementById('zim-admin-password');
+ const login=document.getElementById('zim-admin-login');
+ const dashboard=document.getElementById('zim-admin-dashboard');
+ const message=document.getElementById('zim-admin-message');
+ const open=()=>{modal.classList.add('open');message.textContent='';setTimeout(()=>input.focus(),80)};
+ const close=()=>{modal.classList.remove('open');input.value='';message.textContent='';};
+ const logout=()=>{dashboard.classList.remove('open');login.style.display='block';input.value='';message.textContent='Sessão de demonstração encerrada.';};
+ launcher.style.display='block';
+ launcher.addEventListener('click',open);
+ document.getElementById('zim-admin-close').addEventListener('click',close);
+ document.getElementById('zim-admin-close-dashboard').addEventListener('click',close);
+ document.getElementById('zim-admin-logout').addEventListener('click',logout);
+ document.getElementById('zim-admin-enter').addEventListener('click',()=>{
+   if(input.value==='ZIMTESTE'){
+     login.style.display='none';dashboard.classList.add('open');message.textContent='';
+   }else{message.textContent='Senha de teste incorreta.';input.select();}
+ });
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('zim-admin-enter').click();});
+ modal.addEventListener('click',e=>{if(e.target===modal)close();});
+})();
+</script>
+</body></html>
