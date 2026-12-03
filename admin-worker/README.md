@@ -4,24 +4,19 @@ Este Worker é a primeira etapa do painel administrativo do Neon Runner Mega.
 
 ## Segurança
 
-- O Worker deve ficar atrás de uma aplicação Cloudflare Access.
-- Configure um provedor de identidade GitHub no Access e uma política Allow que aceite somente a conta do proprietário. Use o endereço de e-mail verificado vinculado à conta GitHub do proprietário.
-- O Worker também compara a identidade autenticada com o segredo `OWNER_EMAIL`.
-- A segunda senha fica no segredo `ADMIN_PASSWORD`; a chave de assinatura de sessão fica em `SESSION_SECRET`.
+- O próprio Worker valida a senha administrativa; não depende de Cloudflare Access nem de login GitHub.
+- A senha fica no segredo `ADMIN_PASSWORD`; a chave de assinatura de sessão fica em `SESSION_SECRET`.
+- O namespace Durable Object de produção é ligado por `LOGIN_LIMITER` usando o ID existente no Cloudflare.
 - A sessão é assinada por HMAC, HttpOnly, Secure, SameSite=Strict e expira em 30 minutos.
 - Tentativas de senha são limitadas por Durable Object: cinco tentativas por identidade/IP em janela de 15 minutos.
 - Não coloque senhas, tokens, e-mails privados ou chaves no repositório.
 
 ## Configuração necessária no Cloudflare
 
-1. Criar um Worker chamado `zim-admin), usando esta pasta como diretório de implantação.
-2. Criar/ativar Cloudflare Zero Trust e adicionar GitHub como provedor de identidade.
-3. Criar uma aplicação Access para o endereço público do Worker. Configure a política Allow para o e-mail verificado da conta GitHub do proprietário; não use regras abertas como Everyone.
-4. Em Workers & Pages > zim-admin > Settings > Variables and Secrets, criar os três itens como **Secrets**:
-   - `OWNER_EMAIL`: e-mail verificado vinculado à conta GitHub do proprietário.
-   - `ADMIN_PASSWORD`: senha administrativa forte, criada e guardada pelo proprietário.
-   - `SESSION_SECRET`: valor aleatório longo, exclusivo, para assinar sessões.
-5. Fazer deploy das configurações e testar o login. Não envie os valores desses segredos pelo chat nem os grave em arquivos do GitHub.
+1. O Worker chama-se `zim-admin` e usa esta pasta como diretório de implantação.
+2. Em Workers & Pages > zim-admin > Settings > Variables and Secrets, mantenha `ADMIN_PASSWORD` e `SESSION_SECRET` como **Secrets**.
+3. Em Bindings > Durable Objects, confirme que `LOGIN_LIMITER` aponta para o namespace de produção cujo ID está em `wrangler.toml`.
+4. Publique o Worker e teste `/`, `/api/session` e o login com a senha administrativa. Não envie os valores dos segredos pelo chat nem os grave em arquivos do GitHub.
 
 ## Estado funcional
 
