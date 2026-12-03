@@ -50,10 +50,6 @@ function rateLimit(ip, max = 30, windowMs = 60000) {
 const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
-app.use((req, _res, next) => {
-  req.cookies = Object.fromEntries(String(req.headers.cookie || '').split(';').map(part => part.trim()).filter(Boolean).map(part => { const i = part.indexOf('='); return i < 0 ? [part, ''] : [part.slice(0, i), decodeURIComponent(part.slice(i + 1))]; }));
-  next();
-});
 
 /* ZIM ADMIN — autenticação e operações administrativas protegidas. */
 const crypto = require('crypto');
@@ -72,9 +68,6 @@ function safeEqual(a, b) {
   const right = Buffer.from(String(b));
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
-function adminCookieOptions() {
-  return { httpOnly: true, secure: true, sameSite: 'none', path: '/admin', maxAge: ADMIN_SESSION_MS };
-}
 function createAdminSession() {
   const id = crypto.randomBytes(32).toString('hex');
   const expires = Date.now() + ADMIN_SESSION_MS;
@@ -85,7 +78,7 @@ function createAdminSession() {
 function requireAdmin(req, res, next) {
   if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Admin não configurado no servidor.' });
   const auth = String(req.headers.authorization || '');
-  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : (req.cookies?.zim_admin || '');
+  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : '';
   const split = raw.split('.');
   if (split.length !== 2) return res.status(401).json({ ok: false, error: 'Faça login como administrador.' });
   const [id, signature] = split;
@@ -116,17 +109,15 @@ app.post('/admin/login', (req, res) => {
     return res.status(401).json({ ok: false, error: 'Senha incorreta.' });
   }
   const token = createAdminSession();
-  res.cookie('zim_admin', token, adminCookieOptions());
   console.log('[admin] login autorizado:', ip);
   res.json({ ok: true, token, expiresIn: ADMIN_SESSION_MS });
 });
 app.get('/admin/session', requireAdmin, (_req, res) => res.json({ ok: true, authenticated: true }));
 app.post('/admin/logout', (req, res) => {
   const auth = String(req.headers.authorization || '');
-  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : (req.cookies?.zim_admin || '');
+  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : '';
   const id = raw.split('.')[0];
   if (id) adminSessions.delete(id);
-  res.clearCookie('zim_admin', { httpOnly: true, secure: true, sameSite: 'none', path: '/admin' });
   res.json({ ok: true });
 });
 app.get('/admin/overview', requireAdmin, (_req, res) => {
@@ -159,7 +150,7 @@ app.get('/', (_req, res) => {
     ok: true,
     name: 'Neon Runner Server',
     version: '1.0.0',
-    endpoints: ['GET /health', 'GET /ranking', 'POST /score', 'WS /ws'],
+    endpoints: ['GET /health', 'GET /ranking', 'POST /score', 'WS /ws', 'POST /admin/login', 'GET /admin/overview', 'GET /admin/ranking', 'DELETE /admin/ranking'],
   });
 });
 
