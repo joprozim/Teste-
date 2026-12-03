@@ -994,4 +994,160 @@ for(let i=pickups.length-1;i>=0;i--)if(pickups[i].taken||pickups[i].z>13){scene.
 score=Math.floor(distance*missionMultiplier()*(score2xT>0?2:1));document.querySelector('#score-value').textContent=score.toLocaleString('pt-BR');document.querySelector('#score-multiplier').textContent='×'+(missionMultiplier()*(score2xT>0?2:1));document.querySelector('#distance').textContent=Math.floor(distance)+' m';document.querySelector('#coins').textContent=coinCount}
 else{for(const segment of runnerTrail)segment.visible=false;for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*.9+(p.type==='arm'?p.phase:0))*(p.type==='arm'?.035:.025);runner.position.y=Math.sin(performance.now()*.0015)*.035;for(const f of lobbyFloaters){f.mesh.position.y=f.baseY+Math.sin(performance.now()*.001*f.speed+f.phase)*.22;f.mesh.rotation.y+=dt*.35}portal.rotation.z+=dt*.12;portalInner.rotation.z-=dt*.1;lobbyGlow.intensity=2.7+Math.sin(performance.now()*.0015)*.45;lobbyTrain.position.x=-5.25+Math.sin(performance.now()*.0007)*.035}if(run){camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.22,3,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,5.2+jetpackLift*.34,2.4,dt);camera.lookAt(runner.position.x*.15,1.1+jetpackLift*.48,-8)}}
 function frame(){requestAnimationFrame(frame);update(Math.min(clock.getDelta(),.04));renderer.render(scene,camera)}frame();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(visualQuality==='lite'?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,1.6))});
+
+/* ZIM ADMIN PANEL — integrated into the actual game. */
+{
+ const adminStyle=document.createElement('style');
+ adminStyle.textContent=`
+ #zim-admin-launch{position:fixed;z-index:1200;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;border:1px solid #37e8ff88;background:#071a2bea;color:#bdf8ff;border-radius:12px;padding:10px 13px;font:800 11px Arial;letter-spacing:1px;box-shadow:0 0 18px #00d9ff35}
+ #zim-admin-shade{position:fixed;z-index:1201;inset:0;background:#020711d9;display:none;align-items:center;justify-content:center;padding:14px;font-family:Arial,sans-serif;color:#eafaff}
+ #zim-admin-shade.open{display:flex}
+ #zim-admin-panel{width:min(520px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#10283b,#07121f 75%);border:1px solid #28dfff77;border-radius:18px;padding:18px;box-shadow:0 0 38px #00bde944}
+ #zim-admin-panel h2{margin:0;color:#76f1ff;font-size:20px;letter-spacing:1.5px}
+ #zim-admin-panel .za-muted{color:#8baebe;font-size:12px;line-height:1.5}
+ #zim-admin-panel .za-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+ #zim-admin-panel input,#zim-admin-panel select{min-width:0;flex:1;background:#071522;color:#eafaff;border:1px solid #2b6278;border-radius:9px;padding:11px;font-size:14px}
+ #zim-admin-panel button{background:#12374b;color:#d9faff;border:1px solid #2b9db7;border-radius:9px;padding:10px 12px;font-weight:700;font-size:12px}
+ #zim-admin-panel button.za-primary{background:#087e98;border-color:#39e6ff;color:white}
+ #zim-admin-panel button.za-danger{border-color:#ff6479;color:#ffc1c9;background:#421a29}
+ #zim-admin-panel .za-tabs{display:flex;gap:6px;overflow:auto;margin:15px 0}
+ #zim-admin-panel .za-tabs button{white-space:nowrap}
+ #zim-admin-panel .za-section{display:none}
+ #zim-admin-panel .za-section.active{display:block}
+ #zim-admin-panel .za-card{background:#071a2b;border:1px solid #24485c;border-radius:12px;padding:12px;margin:9px 0}
+ #zim-admin-panel .za-status{font-size:12px;color:#8ff3c6;min-height:18px;margin-top:8px}
+ #zim-admin-panel .za-close{float:right;background:#302338;border-color:#80516c}
+ @media(max-width:480px){#zim-admin-panel{padding:14px}#zim-admin-panel .za-row>*{flex-basis:100%}}
+ `;
+ document.head.appendChild(adminStyle);
+ const launch=document.createElement('button');launch.id='zim-admin-launch';launch.type='button';launch.textContent='✦ ZIM ADMIN';
+ const shade=document.createElement('div');shade.id='zim-admin-shade';
+ shade.innerHTML=`<section id="zim-admin-panel" role="dialog" aria-modal="true" aria-label="ZIM Admin">
+ <button class="za-close" id="za-close">FECHAR ✕</button><h2>ZIM ADMIN</h2><p class="za-muted">Painel integrado ao Neon Runner Mega · acesso protegido pelo servidor.</p>
+ <div id="za-login">
+  <div class="za-card"><b>Conectar ao servidor</b><p class="za-muted">Informe o endereço público do servidor Neon Runner e sua senha administrativa.</p>
+   <div class="za-row"><input id="za-server" type="url" placeholder="https://seu-servidor:3000" autocomplete="url"></div>
+   <div class="za-row"><input id="za-password" type="password" placeholder="Senha de administrador" autocomplete="current-password"></div>
+   <div class="za-row"><button class="za-primary" id="za-login-btn">ENTRAR</button></div>
+   <p class="za-muted">A senha é validada pelo servidor. O painel não aceita senha fictícia nem libera comandos sem autenticação.</p>
+  </div>
+ </div>
+ <div id="za-app" hidden>
+  <div class="za-row"><button id="za-refresh">ATUALIZAR STATUS</button><button id="za-logout">SAIR</button></div>
+  <div class="za-card"><b>Servidor</b><div id="za-overview" class="za-muted">Carregando...</div></div>
+  <div class="za-tabs">
+   <button data-tab="players">JOGO</button><button data-tab="maps">MAPAS</button><button data-tab="progress">PROGRESSO</button><button data-tab="server">SERVIDOR</button>
+  </div>
+  <div class="za-section active" data-section="players">
+   <div class="za-card"><b>Personagens</b><p class="za-muted">Desbloqueia o elenco na conta local deste dispositivo.</p><div class="za-row"><button class="za-primary" id="za-unlock-heroes">DESBLOQUEAR TODOS</button></div><div class="za-row"><select id="za-hero"></select><button id="za-equip-hero">EQUIPAR</button></div></div>
+   <div class="za-card"><b>Moedas</b><div class="za-row"><input id="za-coins" type="number" min="1" max="1000000" value="500" inputmode="numeric"><button class="za-primary" id="za-add-coins">ADICIONAR</button></div><div class="za-muted" id="za-coin-total"></div></div>
+  </div>
+  <div class="za-section" data-section="maps">
+   <div class="za-card"><b>Selecionar mapa</b><div class="za-row"><select id="za-map"><option value="city">Cidade Neon</option><option value="boreal">Expresso Boreal</option><option value="christmas">Vila de Natal</option></select><button class="za-primary" id="za-set-map">APLICAR</button></div><p class="za-muted">Mapas com bloqueio de evento continuam respeitando as regras atuais do jogo.</p></div>
+  </div>
+  <div class="za-section" data-section="progress">
+   <div class="za-card"><b>Evento da temporada</b><div class="za-row"><input id="za-tokens" type="number" min="1" max="100000" value="25" inputmode="numeric"><button class="za-primary" id="za-add-tokens">ADICIONAR FICHAS</button></div></div>
+   <div class="za-card"><b>Passe de temporada</b><div class="za-row"><input id="za-xp" type="number" min="1" max="1000000" value="1000" inputmode="numeric"><button class="za-primary" id="za-add-xp">ADICIONAR XP</button></div><div class="za-muted" id="za-pass-level"></div></div>
+  </div>
+  <div class="za-section" data-section="server">
+   <div class="za-card"><b>Ranking global</b><p class="za-muted">Ação permanente no servidor. Só use se realmente quiser apagar o ranking inteiro.</p><button class="za-danger" id="za-clear-ranking">APAGAR RANKING GLOBAL</button></div>
+  </div>
+ </div>
+ <div id="za-status" class="za-status" aria-live="polite"></div>
+ </section>`;
+ document.body.append(launch,shade);
+ const $=id=>shade.querySelector('#'+id);
+ const tokenKey='zim-admin-session-token',urlKey='zim-admin-server-url';
+ let apiBase=sessionStorage.getItem(urlKey)||'',token=sessionStorage.getItem(tokenKey)||'';
+ $('za-server').value=apiBase;
+ function status(msg,error=false){$('za-status').textContent=msg;$('za-status').style.color=error?'#ff9aa8':'#8ff3c6'}
+ function showApp(yes){$('za-login').hidden=yes;$('za-app').hidden=!yes}
+ async function api(path,options={}){
+  if(!apiBase)throw new Error('Informe o endereço do servidor.');
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(apiBase.replace(/\/$/,'')+path,{...options,headers,mode:'cors'});
+  let data={};try{data=await response.json()}catch{}
+  if(!response.ok)throw new Error(data.error||'Erro HTTP '+response.status);
+  return data;
+ }
+ function refreshLocalLabels(){
+  $('za-coin-total').textContent='Saldo atual: '+heroProgress.totalCoins.toLocaleString('pt-BR')+' créditos';
+  $('za-pass-level').textContent='Nível atual do passe: '+passLevel()+' · XP: '+passXPValue(battlePass.xp).toString();
+ }
+ function fillHeroes(){
+  $('za-hero').innerHTML='';
+  for(const h of HERO_CATALOG){const o=document.createElement('option');o.value=h.id;o.textContent=h.name;$('za-hero').append(o)}
+  $('za-hero').value=heroProgress.active;
+ }
+ async function refreshOverview(){
+  const d=await api('/admin/overview');
+  $('za-overview').textContent='Online há '+Math.floor(d.uptime/60)+' min · '+d.rooms+' salas · '+d.players.length+' jogadores em salas · '+d.rankingEntries+' registros no ranking.';
+  refreshLocalLabels();
+ }
+ async function openSession(){
+  apiBase=$('za-server').value.trim().replace(/\/$/,'');
+  if(!/^https:\/\//i.test(apiBase))throw new Error('Use o endereço HTTPS do servidor.');
+  sessionStorage.setItem(urlKey,apiBase);
+  const d=await api('/admin/session');
+  if(!d.ok)throw new Error('Sessão não autorizada.');
+  showApp(true);fillHeroes();await refreshOverview();
+ }
+ launch.addEventListener('click',()=>{shade.classList.add('open');if(token&&apiBase){openSession().catch(e=>{token='';sessionStorage.removeItem(tokenKey);showApp(false);status(e.message,true)})}});
+ $('za-close').addEventListener('click',()=>shade.classList.remove('open'));
+ shade.addEventListener('click',e=>{if(e.target===shade)shade.classList.remove('open')});
+ $('za-login-btn').addEventListener('click',async()=>{
+  try{
+   apiBase=$('za-server').value.trim().replace(/\/$/,'');
+   if(!/^https:\/\//i.test(apiBase))throw new Error('Use o endereço HTTPS do servidor.');
+   const d=await api('/admin/login',{method:'POST',body:JSON.stringify({password:$('za-password').value})});
+   token=d.token;sessionStorage.setItem(tokenKey,token);sessionStorage.setItem(urlKey,apiBase);$('za-password').value='';
+   showApp(true);fillHeroes();await refreshOverview();status('Login administrativo confirmado.');
+  }catch(e){status(e.message,true)}
+ });
+ $('za-refresh').addEventListener('click',()=>refreshOverview().then(()=>status('Status atualizado.')).catch(e=>status(e.message,true)));
+ $('za-logout').addEventListener('click',async()=>{
+  try{await api('/admin/logout',{method:'POST'})}catch{}
+  token='';sessionStorage.removeItem(tokenKey);showApp(false);status('Sessão encerrada.');
+ });
+ shade.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  shade.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('za-primary',x===b));
+  shade.querySelectorAll('[data-section]').forEach(x=>x.classList.toggle('active',x.dataset.section===b.dataset.tab));
+ }));
+ $('za-unlock-heroes').addEventListener('click',()=>{
+  heroProgress.unlocked=[...new Set([...heroProgress.unlocked,...HERO_CATALOG.map(h=>h.id)])];
+  saveHeroProgress();updateLobbyUI();fillHeroes();refreshLocalLabels();status('Elenco desbloqueado nesta conta do jogo.');
+ });
+ $('za-equip-hero').addEventListener('click',()=>{
+  const id=$('za-hero').value;if(!heroProgress.unlocked.includes(id)){status('Esse personagem ainda não está desbloqueado.',true);return}
+  heroProgress.active=id;applyHeroVisual(id);saveHeroProgress();updateLobbyUI();status('Personagem equipado.');
+ });
+ $('za-add-coins').addEventListener('click',()=>{
+  const n=Math.floor(Number($('za-coins').value));
+  if(!Number.isFinite(n)||n<1||n>1000000){status('Informe um valor entre 1 e 1.000.000.',true);return}
+  heroProgress.totalCoins+=n;saveHeroProgress();updateLobbyUI();refreshLocalLabels();status('+'+n.toLocaleString('pt-BR')+' créditos adicionados nesta conta.');
+ });
+ $('za-set-map').addEventListener('click',()=>{
+  const id=$('za-map').value;
+  if(id==='christmas'&&!getChristmasEventInfo().unlocked){status('O mapa de Natal ainda está bloqueado pelo calendário do evento.',true);return}
+  selectedMap=id;try{localStorage.setItem('neon-runner-map-v1',id)}catch{}
+  applySelectedMap();if(!run)showLobbyWorld();status('Mapa alterado para '+$('za-map').selectedOptions[0].textContent+'.');
+ });
+ $('za-add-tokens').addEventListener('click',()=>{
+  const n=Math.floor(Number($('za-tokens').value));
+  if(!Number.isFinite(n)||n<1||n>100000){status('Informe de 1 a 100.000 fichas.',true);return}
+  eventProgress.tokens+=n;saveEventProgress();updateEventCounter();status('+'+n.toLocaleString('pt-BR')+' fichas adicionadas à temporada.');
+ });
+ $('za-add-xp').addEventListener('click',()=>{
+  const n=Math.floor(Number($('za-xp').value));
+  if(!Number.isFinite(n)||n<1||n>1000000){status('Informe de 1 a 1.000.000 XP.',true);return}
+  addBattlePassXP(n);refreshLocalLabels();status('+'+n.toLocaleString('pt-BR')+' XP adicionados ao passe.');
+ });
+ $('za-clear-ranking').addEventListener('click',async()=>{
+  if(!confirm('Tem certeza? Isso apagará permanentemente todos os registros do ranking global.'))return;
+  try{await api('/admin/ranking',{method:'DELETE'});await refreshOverview();status('Ranking global apagado.')}catch(e){status(e.message,true)}
+ });
+ if(token&&apiBase){showApp(false)}
+}
+
 </script></body></html>
