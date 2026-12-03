@@ -84,7 +84,8 @@ function createAdminSession() {
 }
 function requireAdmin(req, res, next) {
   if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Admin não configurado no servidor.' });
-  const raw = req.cookies?.zim_admin || '';
+  const auth = String(req.headers.authorization || '');
+  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : (req.cookies?.zim_admin || '');
   const split = raw.split('.');
   if (split.length !== 2) return res.status(401).json({ ok: false, error: 'Faça login como administrador.' });
   const [id, signature] = split;
@@ -117,11 +118,12 @@ app.post('/admin/login', (req, res) => {
   const token = createAdminSession();
   res.cookie('zim_admin', token, adminCookieOptions());
   console.log('[admin] login autorizado:', ip);
-  res.json({ ok: true, expiresIn: ADMIN_SESSION_MS });
+  res.json({ ok: true, token, expiresIn: ADMIN_SESSION_MS });
 });
 app.get('/admin/session', requireAdmin, (_req, res) => res.json({ ok: true, authenticated: true }));
 app.post('/admin/logout', (req, res) => {
-  const raw = req.cookies?.zim_admin || '';
+  const auth = String(req.headers.authorization || '');
+  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : (req.cookies?.zim_admin || '');
   const id = raw.split('.')[0];
   if (id) adminSessions.delete(id);
   res.clearCookie('zim_admin', { httpOnly: true, secure: true, sameSite: 'none', path: '/admin' });
