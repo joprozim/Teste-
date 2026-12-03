@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const express = require('express');
+const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const { WebSocketServer } = require('ws');
 
@@ -48,8 +49,106 @@ function rateLimit(ip, max = 30, windowMs = 60000) {
 }
 
 const app = express();
-app.use(cors({ origin: true }));
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
+app.use(cookieParser());
+
+/* ZIM ADMIN — autenticação e operações administrativas protegidas. */
+const crypto = require('crypto');
+const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
+const adminSessions = new Map();
+const adminLoginAttempts = new Map();
+
+function adminConfigReady() {
+  return typeof process.env.ADMIN_PASSWORD === 'string' &&
+    process.env.ADMIN_PASSWORD.length >= 16 &&
+    typeof process.env.SESSION_SECRET === 'string' &&
+    process.env.SESSION_SECRET.length >= 32;
+}
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+function adminCookieOptions() {
+  return { httpOnly: true, secure: true, sameSite: 'none', path: '/admin', maxAge: ADMIN_SESSION_MS };
+}
+function createAdminSession() {
+  const id = crypto.randomBytes(32).toString('hex');
+  const expires = Date.now() + ADMIN_SESSION_MS;
+  const signature = crypto.createHmac('sha256', process.env.SESSION_SECRET).update(id).digest('hex');
+  adminSessions.set(id, expires);
+  return id + '.' + signature;
+}
+function requireAdmin(req, res, next) {
+  if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Admin não configurado no servidor.' });
+  const raw = req.cookies?.zim_admin || '';
+  const split = raw.split('.');
+  if (split.length !== 2) return res.status(401).json({ ok: false, error: 'Faça login como administrador.' });
+  const [id, signature] = split;
+  const expected = crypto.createHmac('sha256', process.env.SESSION_SECRET).update(id).digest('hex');
+  const expires = adminSessions.get(id);
+  if (!safeEqual(signature, expected) || !expires || expires < Date.now()) {
+    adminSessions.delete(id);
+    return res.status(401).json({ ok: false, error: 'Sessão administrativa expirada.' });
+  }
+  req.adminSessionId = id;
+  next();
+}
+function adminRateLimit(ip) {
+  const now = Date.now();
+  const recent = (adminLoginAttempts.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
+  if (recent.length >= 8) return false;
+  recent.push(now);
+  adminLoginAttempts.set(ip, recent);
+  return true;
+}
+
+app.post('/admin/login', (req, res) => {
+  if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Configure ADMIN_PASSWORD (mínimo 16 caracteres) e SESSION_SECRET (mínimo 32) no servidor.' });
+  const ip = req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.socket.remoteAddress || '?';
+  if (!adminRateLimit(ip)) return res.status(429).json({ ok: false, error: 'Muitas tentativas. Aguarde 15 minutos.' });
+  if (!safeEqual(req.body?.password || '', process.env.ADMIN_PASSWORD)) {
+    console.warn('[admin] tentativa de login recusada:', ip);
+    return res.status(401).json({ ok: false, error: 'Senha incorreta.' });
+  }
+  const token = createAdminSession();
+  res.cookie('zim_admin', token, adminCookieOptions());
+  console.log('[admin] login autorizado:', ip);
+  res.json({ ok: true, expiresIn: ADMIN_SESSION_MS });
+});
+app.get('/admin/session', requireAdmin, (_req, res) => res.json({ ok: true, authenticated: true }));
+app.post('/admin/logout', (req, res) => {
+  const raw = req.cookies?.zim_admin || '';
+  const id = raw.split('.')[0];
+  if (id) adminSessions.delete(id);
+  res.clearCookie('zim_admin', { httpOnly: true, secure: true, sameSite: 'none', path: '/admin' });
+  res.json({ ok: true });
+});
+app.get('/admin/overview', requireAdmin, (_req, res) => {
+  const players = [];
+  for (const [code, room] of rooms) {
+    for (const player of room.players.values()) players.push({ room: code, name: player.name, ready: !!player.ready });
+  }
+  res.json({
+    ok: true,
+    uptime: Math.floor(process.uptime()),
+    rankingEntries: board.length,
+    rooms: rooms.size,
+    players,
+    serverTime: new Date().toISOString()
+  });
+});
+app.get('/admin/ranking', requireAdmin, (_req, res) => {
+  res.json({ ok: true, ranking: board.slice().sort((a, b) => b.s - a.s).slice(0, 100) });
+});
+app.delete('/admin/ranking', requireAdmin, (_req, res) => {
+  board = [];
+  saveBoard(board);
+  console.log('[admin] ranking limpo');
+  res.json({ ok: true, rankingEntries: 0 });
+});
+
 
 app.get('/', (_req, res) => {
   res.json({
