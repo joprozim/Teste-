@@ -1,0 +1,69 @@
+name: Build ZIM Admin iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios-development/**"
+      - ".github/workflows/zim-admin-ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-zim-admin:
+    name: Build standalone ZIM Admin IPA
+    runs-on: macos-15
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Check ZIM Admin Worker
+        run: |
+          set -euo pipefail
+          URL="https://zim-admin.joaoarcanjo524.workers.dev/"
+          curl --fail --silent --show-error --location --max-time 25 "$URL" -o /tmp/zim-admin.html
+          grep -q "Senha administrativa" /tmp/zim-admin.html
+          echo "Worker respondeu e apresentou a tela de login."
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: List project schemes
+        working-directory: ios-development
+        run: xcodebuild -list -project ZIMAdmin.xcodeproj
+
+      - name: Archive standalone iOS app
+        working-directory: ios-development
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ZIMAdmin.xcodeproj \
+            -scheme ZIMAdmin \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/ZIMAdmin.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find "$RUNNER_TEMP/ZIMAdmin.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/zim-admin-ipa/Payload" output
+          cp -R "$APP_PATH" "$RUNNER_TEMP/zim-admin-ipa/Payload/ZIM Admin.app"
+          cd "$RUNNER_TEMP/zim-admin-ipa"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/output/ZIM-Admin-unsigned.ipa" Payload
+
+      - name: Upload ZIM Admin IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: zim-admin-unsigned-ipa
+          path: output/ZIM-Admin-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
