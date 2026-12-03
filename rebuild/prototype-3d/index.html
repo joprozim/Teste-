@@ -1071,7 +1071,7 @@ if (window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlat
  function showApp(yes){$('za-login').hidden=yes;$('za-app').hidden=!yes}
  async function api(path,options={}){
   if(!apiBase)throw new Error('Informe o endereço do servidor.');
-  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  const headers={'Content-Type':'application/json','X-Pinggy-No-Screen':'1',...(options.headers||{})};
   if(token)headers.Authorization='Bearer '+token;
   const response=await fetch(apiBase.replace(/\/$/,'')+path,{...options,headers,mode:'cors'});
   let data={};try{data=await response.json()}catch{}
