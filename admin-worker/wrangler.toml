@@ -2,9 +2,10 @@ name = "zim-admin"
 main = "src/index.js"
 compatibility_date = "2026-12-02"
 
-[[durable_objects.bindings]]
-name = "LOGIN_LIMITER"
-class_name = "LoginRateLimiter"
+[unsafe]
+bindings = [
+  { name = "LOGIN_LIMITER", type = "durable_object_namespace", class_name = "LoginRateLimiter", namespace_id = "e16e9b949a884c33af3018281bce6e7b" }
+]
 
 [[migrations]]
 tag = "v1"
