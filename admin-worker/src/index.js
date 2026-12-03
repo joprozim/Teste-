@@ -1,5 +1,9 @@
 // Atualização de publicação: sincronização do Worker ZIM Admin pelo branch main.
 const COOKIE = "zim_admin_session";
+// MODO DEMO TEMPORÁRIO: libera somente a interface estática e sem ações administrativas.
+// Remova ou defina como false antes de conectar módulos reais.
+const DEMO_MODE = true;
+const DEMO_COOKIE = "zim_admin_demo";
 const SESSION_SECONDS = 30 * 60;
 const WINDOW_SECONDS = 15 * 60;
 const MAX_ATTEMPTS = 5;
@@ -54,11 +58,11 @@ function page() {
 return html(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><title>Painel ZIM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#123d57,#07111f 60%);color:#eefaff;font:15px system-ui,Arial;padding:24px}.wrap{max-width:900px;margin:5vh auto}.brand{font-size:13px;letter-spacing:.25em;color:#65e8ff;font-weight:900}.card{background:#0b1d2beF;border:1px solid #46dfff55;border-radius:22px;padding:26px;box-shadow:0 20px 80px #0008}.muted{color:#94b7c9}.field{display:block;width:100%;margin:12px 0;padding:14px;border-radius:12px;border:1px solid #376176;background:#06131f;color:white;font:inherit}.btn{padding:13px 18px;border:0;border-radius:12px;background:linear-gradient(100deg,#21c8f6,#5878ff);color:#03101a;font-weight:900;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.tile{border:1px solid #31566b;background:#0a1723;border-radius:15px;padding:17px}.tile b{display:block;margin-bottom:7px}.status{padding:10px 12px;border-radius:10px;background:#102b3a;margin:14px 0}.hidden{display:none!important}button:disabled{opacity:.5}
-</style><body><main class="wrap"><div class="brand">ZIM SYSTEMS / OWNER CONSOLE</div><h1>Painel de Administração</h1><p class="muted">Neon Runner Mega · Área restrita ao proprietário</p>
-<section id="login" class="card"><h2>Verificação de proprietário</h2><p class="muted">Área restrita. Entre com sua senha administrativa.</p><form id="form"><label for="password">Senha administrativa</label><input class="field" id="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" required><button class="btn" id="submit">Entrar no painel</button></form><div id="loginmsg" class="status" role="status">Aguardando autenticação do proprietário…</div></section>
-<section id="dashboard" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Console ZIM</h2><p class="muted" id="who"></p></div><button class="btn" id="logout">Encerrar sessão</button></div><div class="status">Autenticação dupla ativa · Sessão expira em 30 minutos</div><div class="grid"><div class="tile"><b>Jogadores</b><span class="muted">Módulo ainda não conectado ao backend do jogo</span></div><div class="tile"><b>Economia</b><span class="muted">Moedas e recompensas — integração pendente</span></div><div class="tile"><b>Personagens e mapas</b><span class="muted">Catálogo — integração pendente</span></div><div class="tile"><b>Eventos</b><span class="muted">Eventos e temporadas — integração pendente</span></div><div class="tile"><b>Diagnóstico</b><span class="muted">Status de serviços e registros — integração pendente</span></div><div class="tile"><b>Segurança</b><span class="muted">Login protegido e sessão temporária</span></div></div><p class="muted">Os módulos de alteração de dados só serão habilitados depois que o armazenamento do jogo tiver validação no servidor. Nenhuma ação administrativa é simulada neste painel.</p></section>
+</style><body><main class="wrap"><div class="brand">ZIM SYSTEMS / OWNER CONSOLE</div><h1>Painel de Administração</h1><p class="muted">Neon Runner Mega · MODO DEMONSTRAÇÃO — somente interface, sem acesso administrativo real</p>
+<section id="login" class="card"><h2>Acesso de demonstração</h2><p class="muted">Digite qualquer senha para abrir a prévia. Esta versão é somente visual.</p><form id="form"><label for="password">Senha administrativa</label><input class="field" id="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" required><button class="btn" id="submit">Entrar no painel</button></form><div id="loginmsg" class="status" role="status">Aguardando autenticação do proprietário…</div></section>
+<section id="dashboard" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Console ZIM</h2><p class="muted" id="who"></p></div><button class="btn" id="logout">Encerrar sessão</button></div><div class="status">MODO DEMONSTRAÇÃO · sem dados reais e sem ações administrativas</div><div class="grid"><div class="tile"><b>Jogadores</b><span class="muted">Módulo ainda não conectado ao backend do jogo</span></div><div class="tile"><b>Economia</b><span class="muted">Moedas e recompensas — integração pendente</span></div><div class="tile"><b>Personagens e mapas</b><span class="muted">Catálogo — integração pendente</span></div><div class="tile"><b>Eventos</b><span class="muted">Eventos e temporadas — integração pendente</span></div><div class="tile"><b>Diagnóstico</b><span class="muted">Status de serviços e registros — integração pendente</span></div><div class="tile"><b>Segurança</b><span class="muted">Login protegido e sessão temporária</span></div></div><p class="muted">Os módulos de alteração de dados só serão habilitados depois que o armazenamento do jogo tiver validação no servidor. Nenhuma ação administrativa é simulada neste painel.</p></section>
 </main><script>
-const $=id=>document.getElementById(id);async function check(){try{const r=await fetch('/api/session',{credentials:'same-origin'});const d=await r.json();if(d.ok){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('who').textContent='Conectado como '+d.email;}else{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('loginmsg').textContent=d.message||'Confirme sua senha administrativa.';}}catch{$('loginmsg').textContent='Não foi possível verificar a sessão.';}}
+const $=id=>document.getElementById(id);async function check(){try{const r=await fetch('/api/session',{credentials:'same-origin'});const d=await r.json();if(d.ok){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('who').textContent=d.demo?'Prévia pública de demonstração':'Conectado como '+d.email;}else{$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('loginmsg').textContent=d.message||'Confirme sua senha administrativa.';}}catch{$('loginmsg').textContent='Não foi possível verificar a sessão.';}}
 $('form').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;$('loginmsg').textContent='Verificando…';try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({password:$('password').value})});const d=await r.json();$('loginmsg').textContent=d.message||'Falha no login.';$('password').value='';if(r.ok)await check();}catch{$('loginmsg').textContent='Erro de conexão.';}finally{$('submit').disabled=false;}});
 $('logout').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',credentials:'same-origin'});location.reload();});check();
 </script></body></html>`);
@@ -101,10 +105,19 @@ export default {
     return json({ok:Object.values(checks).every(Boolean),checks});
   }
   if(url.pathname==="/api/session" && request.method==="GET"){
+    if(DEMO_MODE && (request.headers.get("Cookie")||"").split(";").some(x=>x.trim()===DEMO_COOKIE+"=1")) return json({ok:true,demo:true,email:"Demonstração"});
     const ok=await validSession(request,env,email);
     return json({ok,email:ok?email:undefined,message:ok?"Sessão válida":"Informe sua senha administrativa."});
   }
   if(url.pathname==="/api/login" && request.method==="POST"){
+    const origin=request.headers.get("Origin");
+    if(origin && origin!==url.origin) return json({ok:false,message:"Origem inválida."},403);
+    if(DEMO_MODE){
+      let body; try{body=await request.json();}catch{return json({ok:false,message:"Pedido inválido."},400);}
+      const pass=String(body?.password||"");
+      if(pass.length>256) return json({ok:false,message:"Senha de teste muito longa."},400);
+      return json({ok:true,demo:true,message:"Demonstração aberta. Nenhuma função administrativa está habilitada."},200,{"set-cookie":`${DEMO_COOKIE}=1; Max-Age=${SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Strict`});
+    }
     const missing=[];
     if(typeof env.ADMIN_PASSWORD!=="string" || !env.ADMIN_PASSWORD) missing.push("ADMIN_PASSWORD");
     if(typeof env.SESSION_SECRET!=="string" || !env.SESSION_SECRET) missing.push("SESSION_SECRET");
@@ -116,8 +129,6 @@ export default {
     const limit=await limiter.fetch("https://limiter/check",{method:"POST"});
     const limitData=await limit.json();
     if(!limitData.allowed) return json({ok:false,message:"Muitas tentativas. Aguarde 15 minutos."},429);
-    const origin=request.headers.get("Origin");
-    if(origin && origin!==url.origin) return json({ok:false,message:"Origem inválida."},403);
     let body;try{body=await request.json();}catch{return json({ok:false,message:"Pedido inválido."},400);}
     const pass=String(body?.password||"");
     if(pass.length>256 || !safeEqual(pass,env.ADMIN_PASSWORD)) return json({ok:false,message:"Senha incorreta."},401);
@@ -126,7 +137,7 @@ export default {
     return json({ok:true,message:"Acesso autorizado."},200,{"set-cookie":setCookie(token)});
   }
   if(url.pathname==="/api/logout" && request.method==="POST"){
-    return json({ok:true},200,{"set-cookie":setCookie("",0)});
+    return json({ok:true},200,{"set-cookie":[setCookie("",0),`${DEMO_COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Strict`].join(", ")});
   }
   return json({ok:false,message:"Rota administrativa não implementada."},404);
  }
