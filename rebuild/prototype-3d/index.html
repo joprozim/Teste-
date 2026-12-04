@@ -449,6 +449,28 @@ function syncExternalHeroModel(id){
 }
 function heroMesh(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function heroMat(color,roughness=.72,metalness=.08){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+let snowmanGLTF=null,snowmanGLBLoading=false;
+function applySnowmanGLB(target){
+ if(!snowmanGLTF||heroModel!==target||activeHeroId!=='snowman')return;
+ const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ if(!Number.isFinite(size.y)||size.y<=0)return;
+ const fit=2.55/size.y;model.scale.setScalar(fit);
+ model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
+ model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
+ target.clear();target.add(model);
+ console.info('Skin Floco carregada de ../models/snowman.glb');
+}
+function loadSnowmanGLB(target){
+ if(snowmanGLTF){applySnowmanGLB(target);return}
+ if(snowmanGLBLoading)return;
+ snowmanGLBLoading=true;
+ new GLTFLoader().load('../models/snowman.glb',gltf=>{
+  snowmanGLTF=gltf;snowmanGLBLoading=false;applySnowmanGLB(heroModel);
+ },undefined,error=>{
+  snowmanGLBLoading=false;console.error('Falha ao carregar skin Floco ../models/snowman.glb; mantendo o boneco procedural.',error);
+ });
+}
 function buildHeroModel(h){
  if(heroModel)runner.remove(heroModel);
  heroModel=new THREE.Group();runner.add(heroModel);limbs=[];
@@ -498,6 +520,7 @@ function buildHeroModel(h){
   // Botinhas de neve para completar a silhueta.
   for(const side of [-1,1])heroMesh(heroModel,new THREE.SphereGeometry(.16,14,10),snow,side*.22,.12,.12,1,.72,1.15);
   heroModel.userData.torso=middle;heroModel.userData.torsoBaseY=middle.position.y;heroModel.userData.head=headGroup;heroModel.userData.headBaseY=headGroup.position.y;
+  loadSnowmanGLB(heroModel);
   return;
  }
  const cloth=heroMat(h.suit,.72),trim=heroMat(h.accent,.38,.28),darkCloth=heroMat(h.dark),skinTone=heroMat(h.skin||0xd69b70),hairMat=heroMat(h.hair,.82),shoeMat=heroMat(h.shoe||0x17202c,.55,.12),white=heroMat(0xf4f7fa,.38);
