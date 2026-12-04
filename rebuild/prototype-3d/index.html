@@ -453,35 +453,50 @@ function buildHeroModel(h){
  if(heroModel)runner.remove(heroModel);
  heroModel=new THREE.Group();runner.add(heroModel);limbs=[];
  if(h.id==='snowman'){
-  const snow=heroMat(0xf7fbff,.48),coal=heroMat(0x172330,.9),scarf=heroMat(0xc94350,.58),carrotMat=heroMat(0xff8735,.5),twig=heroMat(0x76513a,.85),boot=heroMat(0x273746,.65);
-  const lower=heroMesh(heroModel,new THREE.SphereGeometry(.57,12,10),snow,0,.72,0,1,1.02,.92);
-  const middle=heroMesh(heroModel,new THREE.SphereGeometry(.43,12,10),snow,0,1.43,0,1,1,.92);
-  const headGroup=new THREE.Group();headGroup.position.set(0,2.02,0);heroModel.add(headGroup);
-  heroMesh(headGroup,new THREE.SphereGeometry(.35,12,10),snow,0,0,0,1,1,.94);
-  // Cartola preta com aba larga.
-  heroMesh(headGroup,new THREE.CylinderGeometry(.31,.31,.075,12),coal,0,.31,0);
-  heroMesh(headGroup,new THREE.CylinderGeometry(.205,.235,.39,12),coal,0,.53,0);
-  heroMesh(headGroup,new THREE.TorusGeometry(.205,.018,5,12),scarf,0,.38,0);
-  // Olhos de carvão e nariz de cenoura apontado para a frente.
-  heroMesh(headGroup,new THREE.SphereGeometry(.038,8,6),coal,-.12,.045,.315);
-  heroMesh(headGroup,new THREE.SphereGeometry(.038,8,6),coal,.12,.045,.315);
-  const nose=heroMesh(headGroup,new THREE.ConeGeometry(.075,.34,7),carrotMat,0,-.075,.39);
-  nose.rotation.x=Math.PI/2;
-  // Cachecol vermelho em volta do pescoço e ponta caída no peito.
-  heroMesh(heroModel,new THREE.TorusGeometry(.39,.105,7,16),scarf,0,1.78,0,1,1,.9);
-  heroMesh(heroModel,new THREE.BoxGeometry(.19,.48,.105),scarf,.22,1.52,.37);
-  heroMesh(heroModel,new THREE.BoxGeometry(.13,.09,.11),scarf,.22,1.29,.37);
-  // Três botões pretos bem visíveis no corpo.
-  for(const y of [1.47,1.16,.87])heroMesh(heroModel,new THREE.SphereGeometry(.055,8,6),coal,0,y,.405);
-  // Braços de galho e botas pequenas.
+  // FLOCO — personagem único compartilhado pelo lobby e pela corrida.
+  const snow=heroMat(0xf8fcff,.38),coal=heroMat(0x172330,.88),scarf=heroMat(0xc93650,.52),scarfLight=heroMat(0xf36b7c,.48),carrotMat=heroMat(0xff8735,.46),twig=heroMat(0x76513a,.82),boot=heroMat(0x26384b,.62),cheek=heroMat(0xffa6ad,.72);
+  // Três bolas bem separadas e arredondadas.
+  heroMesh(heroModel,new THREE.SphereGeometry(.59,24,18),snow,0,.66,0,1,1.02,.94);
+  const middle=heroMesh(heroModel,new THREE.SphereGeometry(.455,24,18),snow,0,1.43,0,1,1,.94);
+  const headGroup=new THREE.Group();headGroup.position.set(0,2.08,0);heroModel.add(headGroup);
+  heroMesh(headGroup,new THREE.SphereGeometry(.365,24,18),snow,0,0,0,1,1,.96);
+  // Cartola com aba larga, fita vermelha e pequeno brilho.
+  heroMesh(headGroup,new THREE.CylinderGeometry(.34,.34,.075,24),coal,0,.315,0);
+  heroMesh(headGroup,new THREE.CylinderGeometry(.225,.255,.39,20),coal,0,.535,0);
+  heroMesh(headGroup,new THREE.CylinderGeometry(.258,.258,.075,20),scarf,0,.40,0);
+  const hatPin=heroMesh(headGroup,new THREE.SphereGeometry(.045,12,10),scarfLight,.17,.47,.18);
+  // Rosto simpático, com olhos, bochechas, nariz e sorriso.
+  for(const x of [-.125,.125]){
+   heroMesh(headGroup,new THREE.SphereGeometry(.047,12,10),coal,x,.045,.335);
+   heroMesh(headGroup,new THREE.SphereGeometry(.058,12,10),cheek,x*1.72,-.075,.302);
+  }
+  const nose=heroMesh(headGroup,new THREE.ConeGeometry(.078,.34,10),carrotMat,0,-.075,.43);nose.rotation.x=Math.PI/2;
+  for(let i=0;i<5;i++)heroMesh(headGroup,new THREE.SphereGeometry(.018,8,6),coal,(i-2)*.055,-.19-Math.sin(i/4*Math.PI)*.025,.335);
+  // Cachecol macio em volta do pescoço, com pontas na frente E atrás,
+  // para continuar visível nas câmeras do lobby e da corrida.
+  heroMesh(heroModel,new THREE.TorusGeometry(.405,.115,12,28),scarf,0,1.79,0,1,1,.92);
+  heroMesh(heroModel,new THREE.BoxGeometry(.205,.52,.115),scarf,.245,1.52,.365);
+  heroMesh(heroModel,new THREE.BoxGeometry(.205,.52,.115),scarf,-.245,1.52,-.365);
+  heroMesh(heroModel,new THREE.BoxGeometry(.215,.09,.125),scarfLight,.245,1.245,.365);
+  heroMesh(heroModel,new THREE.BoxGeometry(.215,.09,.125),scarfLight,-.245,1.245,-.365);
+  // Pequenas costuras nas duas pontas do cachecol.
+  for(const z of [.431,-.431])for(let i=0;i<3;i++)heroMesh(heroModel,new THREE.SphereGeometry(.018,8,6),scarfLight,.245+(i-1)*.055,1.29,z);
+  // Três botões na frente e detalhes discretos atrás.
+  for(const y of [1.48,1.17,.88]){
+   heroMesh(heroModel,new THREE.SphereGeometry(.058,12,10),coal,0,y,.425);
+   heroMesh(heroModel,new THREE.SphereGeometry(.038,10,8),coal,0,y,-.425);
+  }
+  // Braços de galho com pequenas luvas vermelhas.
   for(const side of [-1,1]){
    const arm=new THREE.Group();arm.position.set(side*.43,1.55,0);heroModel.add(arm);
-   const branch=heroMesh(arm,new THREE.CylinderGeometry(.045,.065,.62,7),twig,side*.19,.02,0);
-   branch.rotation.z=side*.62;
-   heroMesh(arm,new THREE.CylinderGeometry(.025,.035,.24,6),twig,side*.34,.19,0).rotation.z=side*-.45;
+   const branch=heroMesh(arm,new THREE.CylinderGeometry(.045,.065,.62,9),twig,side*.19,.02,0);branch.rotation.z=side*.62;
+   const twigFinger=heroMesh(arm,new THREE.CylinderGeometry(.025,.035,.24,8),twig,side*.34,.19,0);twigFinger.rotation.z=side*-.45;
+   heroMesh(arm,new THREE.SphereGeometry(.105,12,10),scarf,side*.39,-.03,.015);
    limbs.push({mesh:arm,phase:side===-1?0:Math.PI,type:'arm'});
-   heroMesh(heroModel,new THREE.BoxGeometry(.28,.2,.4),boot,side*.25,.12,.04);
+   heroMesh(heroModel,new THREE.SphereGeometry(.15,14,10),boot,side*.25,.12,.02,1,.72,1);
   }
+  // Botinhas de neve para completar a silhueta.
+  for(const side of [-1,1])heroMesh(heroModel,new THREE.SphereGeometry(.16,14,10),snow,side*.22,.12,.12,1,.72,1.15);
   heroModel.userData.torso=middle;heroModel.userData.head=headGroup;
   return;
  }
