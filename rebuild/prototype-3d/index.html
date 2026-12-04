@@ -497,7 +497,7 @@ function buildHeroModel(h){
   }
   // Botinhas de neve para completar a silhueta.
   for(const side of [-1,1])heroMesh(heroModel,new THREE.SphereGeometry(.16,14,10),snow,side*.22,.12,.12,1,.72,1.15);
-  heroModel.userData.torso=middle;heroModel.userData.head=headGroup;
+  heroModel.userData.torso=middle;heroModel.userData.torsoBaseY=middle.position.y;heroModel.userData.head=headGroup;heroModel.userData.headBaseY=headGroup.position.y;
   return;
  }
  const cloth=heroMat(h.suit,.72),trim=heroMat(h.accent,.38,.28),darkCloth=heroMat(h.dark),skinTone=heroMat(h.skin||0xd69b70),hairMat=heroMat(h.hair,.82),shoeMat=heroMat(h.shoe||0x17202c,.55,.12),white=heroMat(0xf4f7fa,.38);
@@ -989,7 +989,7 @@ jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;slideT=Math.m
 // Sem segmentos de rastro: evita os quadrados que acompanhavam o corredor.
 shadow.position.x=runner.position.x;shadow.material.opacity=Math.max(.04,.38-(jumpY+jetpackLift)*.09);
 for(const p of limbs)p.mesh.rotation.x=Math.sin(elapsed*13+p.phase)*(p.type==='leg'?.78:.55);
-if(heroModel?.userData.torso)heroModel.userData.torso.position.y=Math.abs(Math.sin(elapsed*13))*.055;if(heroModel?.userData.head)heroModel.userData.head.position.y=1.94+Math.abs(Math.sin(elapsed*13))*.06;
+if(heroModel?.userData.torso)heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??1.43)+Math.abs(Math.sin(elapsed*13))*.055;if(heroModel?.userData.head)heroModel.userData.head.position.y=(heroModel.userData.headBaseY??1.94)+Math.abs(Math.sin(elapsed*13))*.06;
 for(const p of track){p.mesh.position.z+=runSpeed*dt;if(p.mesh.position.z>12)p.mesh.position.z-=136}for(const b of scenery){b.position.z+=runSpeed*dt;if(b.position.z>14)b.position.z-=144}for(const b of wideMapScenery){b.position.z+=runSpeed*dt;if(b.position.z>14)b.position.z-=144}for(const b of xmasScenery){b.position.z+=runSpeed*dt;if(b.position.z>14)b.position.z-=154}for(const t of tunnelSegments){t.position.z+=runSpeed*dt;if(t.position.z>14)t.position.z-=TUNNEL_LOOP}
 let ridingThisFrame=false;const playerBounds=new THREE.Box3().setFromObject(runner);for(const o of obstacles){const trainFactor=o.type==='train'?1.9:o.type==='smallTrain'?2:o.type==='largeTrain'?2.1:o.type==='freightTrain'?1.9:o.type==='expressTrain'?2.2:o.type==='mixedTrain'?1.95:o.type==='seasonalTrain'?2.05:o.type==='maintenanceTrain'?1.9:o.type==='rareTrain'?2.08:1;const obstacleSpeed=runSpeed*trainFactor;o.z+=obstacleSpeed*dt;o.group.position.z=o.z;if(o.type==='movingPlatform')o.group.position.x=Math.sin(elapsed*2.3+(o.phase||0))*.42;if(o.type==='train'||o.type==='smallTrain'||o.type==='largeTrain'||o.type==='freightTrain'||o.type==='expressTrain'||o.type==='mixedTrain'||o.type==='seasonalTrain'||o.type==='maintenanceTrain'||o.type==='rareTrain'){if(!o.audioWarned&&o.z>-30&&o.z<-21){o.audioWarned=true;audioSfx('train')}for(const wheel of o.wheels)wheel.rotation.x-=obstacleSpeed*dt/.23;o.group.position.y=Math.sin(elapsed*7+(o.phase||0))*.018;}let ridingThisTrain=false;if(jetpackT<=0&&jetpackLift<.8&&o.type==='climbTrain'&&Math.abs(runner.position.x-lanes[o.lane])<1.05&&o.z>-11.2&&o.z<11.2){const h=o.z< -5.2?THREE.MathUtils.clamp((o.z+11.2)/6,0,1)*3.2:o.z>5.2?THREE.MathUtils.clamp((11.2-o.z)/6,0,1)*3.2:3.2;jumpV=0;jumpY=h;runner.position.y=h;ridingThisTrain=true;ridingThisFrame=true;}
 // Hitboxes seguem as dimensões reais dos modelos (BoxGeometry).
