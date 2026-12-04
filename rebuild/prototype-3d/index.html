@@ -18,24 +18,125 @@
     if(!res.ok) throw new Error('HTTP '+res.status);
     let html = await res.text();
 
-    // --- Patch applySnowmanGLB (antes de mexer no GLTFLoader) ---
+    // ===== 1) AUDIO real no lugar dos stubs vazios =====
+    const oldAudio = "function audioSfx(){}\nfunction startGameMusic(){}";
+    const newAudio = `let __neonAudioCtx=null,__neonMusicTimer=null,__neonMusicMode=null,__neonMusicStep=0,__neonSfxGain=0.9,__neonMusicGain=0.45;
+function __neonEnsureAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!__neonAudioCtx)__neonAudioCtx=new AC();
+  if(__neonAudioCtx.state==='suspended')__neonAudioCtx.resume();
+  return __neonAudioCtx;
+}
+function __neonBeep(freq,dur,type,vol,slide){
+  const ctx=__neonEnsureAudio(); if(!ctx)return;
+  const t0=ctx.currentTime;
+  const osc=ctx.createOscillator(), gain=ctx.createGain(), filt=ctx.createBiquadFilter();
+  osc.type=type||'square';
+  osc.frequency.setValueAtTime(Math.max(20,freq),t0);
+  if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t0+dur);
+  filt.type='lowpass'; filt.frequency.value=4200;
+  gain.gain.setValueAtTime(Math.max(0.0001,(vol||0.08)*__neonSfxGain),t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.03);
+}
+function __neonNoise(dur,vol){
+  const ctx=__neonEnsureAudio(); if(!ctx)return;
+  const n=Math.max(1,Math.floor(ctx.sampleRate*dur));
+  const buf=ctx.createBuffer(1,n,ctx.sampleRate), data=buf.getChannelData(0);
+  for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);
+  const src=ctx.createBufferSource(), gain=ctx.createGain(), filt=ctx.createBiquadFilter();
+  src.buffer=buf; filt.type='bandpass'; filt.frequency.value=900; filt.Q.value=0.7;
+  gain.gain.value=(vol||0.05)*__neonSfxGain;
+  src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  src.start();
+}
+function audioSfx(name){
+  try{
+    if(!__neonEnsureAudio())return;
+    switch(String(name||'')){
+      case 'coin': __neonBeep(980,0.06,'square',0.06); setTimeout(()=>__neonBeep(1480,0.09,'square',0.05),55); break;
+      case 'token': __neonBeep(660,0.07,'triangle',0.07); setTimeout(()=>__neonBeep(990,0.1,'triangle',0.06),70); setTimeout(()=>__neonBeep(1320,0.12,'triangle',0.05),140); break;
+      case 'jump': __neonBeep(180,0.14,'triangle',0.09,520); break;
+      case 'slide': __neonNoise(0.12,0.045); __neonBeep(160,0.1,'sawtooth',0.03,80); break;
+      case 'lane': __neonBeep(420,0.05,'square',0.04); setTimeout(()=>__neonBeep(560,0.05,'square',0.035),40); break;
+      case 'power': __neonBeep(300,0.08,'sawtooth',0.05); setTimeout(()=>__neonBeep(450,0.08,'sawtooth',0.05),70); setTimeout(()=>__neonBeep(700,0.14,'square',0.05),150); break;
+      case 'hover': __neonBeep(240,0.2,'sine',0.05,480); setTimeout(()=>__neonBeep(480,0.18,'sine',0.04,240),120); break;
+      case 'train': __neonBeep(90,0.22,'sawtooth',0.05,60); __neonNoise(0.18,0.03); break;
+      case 'crash': __neonNoise(0.22,0.08); __neonBeep(120,0.25,'sawtooth',0.07,40); break;
+      case 'shield': __neonBeep(520,0.08,'triangle',0.06); setTimeout(()=>__neonBeep(780,0.12,'triangle',0.05),60); break;
+      case 'gameover': __neonBeep(400,0.18,'square',0.07,200); setTimeout(()=>__neonBeep(220,0.28,'triangle',0.06,90),160); break;
+      default: __neonBeep(440,0.06,'square',0.03); break;
+    }
+  }catch(e){console.warn('sfx',e)}
+}
+function __neonStopMusic(){
+  if(__neonMusicTimer){clearInterval(__neonMusicTimer);__neonMusicTimer=null}
+  __neonMusicMode=null; __neonMusicStep=0;
+}
+function __neonMusicTick(){
+  const ctx=__neonEnsureAudio(); if(!ctx||!__neonMusicMode)return;
+  const step=__neonMusicStep++;
+  const base=__neonMusicMode==='game'?[98,123,147,185,147,123]:[130,164,196,164];
+  const note=base[step%base.length];
+  const t0=ctx.currentTime;
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type=__neonMusicMode==='game'?'square':'sine';
+  osc.frequency.value=note*(step%8===4?2:1);
+  gain.gain.setValueAtTime(0.0001,t0);
+  gain.gain.linearRampToValueAtTime(0.03*__neonMusicGain,t0+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+(__neonMusicMode==='game'?0.18:0.28));
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+0.32);
+  if(__neonMusicMode==='game'&&step%4===0){
+    const kick=ctx.createOscillator(), kg=ctx.createGain();
+    kick.type='sine'; kick.frequency.setValueAtTime(140,t0); kick.frequency.exponentialRampToValueAtTime(50,t0+0.12);
+    kg.gain.setValueAtTime(0.05*__neonMusicGain,t0); kg.gain.exponentialRampToValueAtTime(0.0001,t0+0.14);
+    kick.connect(kg); kg.connect(ctx.destination); kick.start(t0); kick.stop(t0+0.15);
+  }
+}
+function startGameMusic(mode){
+  try{
+    __neonEnsureAudio();
+    const next=String(mode||'lobby');
+    if(__neonMusicMode===next&&__neonMusicTimer)return;
+    __neonStopMusic();
+    __neonMusicMode=next;
+    __neonMusicStep=0;
+    __neonMusicTimer=setInterval(__neonMusicTick, next==='game'?220:320);
+    __neonMusicTick();
+  }catch(e){console.warn('music',e)}
+}`;
+
+    if(html.indexOf(oldAudio)!==-1){
+      html=html.replace(oldAudio, newAudio);
+      console.info('[boot] audio system installed');
+    } else {
+      console.warn('[boot] audio stubs not found');
+    }
+
+    // ===== 2) applySnowmanGLB robusto =====
     const oldApply = "function applySnowmanGLB(target){\n if(!snowmanGLTF||heroModel!==target||activeHeroId!=='snowman')return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0)return;\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});\n target.clear();target.add(model);\n console.info('Skin Floco carregada de models/snowman.glb');\n}";
     const newApply = "function applySnowmanGLB(target){\n if(!snowmanGLTF||!target||activeHeroId!=='snowman')return;\n if(heroModel&&target!==heroModel)return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0){console.error('Skin Floco inválida: bounding box vazio');return}\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const mat of mats){if(mat){mat.side=THREE.FrontSide;mat.needsUpdate=true}}}}});\n limbs.length=0;target.clear();target.add(model);\n target.userData.torso=model;target.userData.torsoBaseY=model.position.y;target.userData.head=model;target.userData.headBaseY=model.position.y;target.userData.usesSnowmanGLB=true;target.visible=true;\n console.info('Skin Floco carregada de models/snowman.glb (Draco)');\n}";
     if(html.indexOf(oldApply)!==-1){html=html.replace(oldApply,newApply);console.info('[boot] applySnowmanGLB patched');}
-    else console.warn('[boot] applySnowmanGLB pattern not found');
 
-    // --- Import DRACOLoader ---
+    // ===== 3) DRACOLoader =====
     const importLine = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';";
     const importWithDraco = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';\nconst __neonDraco=new DRACOLoader();__neonDraco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');";
     if(html.indexOf(importLine)!==-1 && html.indexOf('DRACOLoader')===-1){
       html=html.replace(importLine, importWithDraco);
       console.info('[boot] DRACOLoader import added');
     }
-
-    // --- Wire Draco into every GLTFLoader ---
     const before = (html.match(/new GLTFLoader\(\)/g)||[]).length;
     html = html.replace(/new GLTFLoader\(\)/g, "(()=>{const __l=new GLTFLoader();if(typeof __neonDraco!=='undefined')__l.setDRACOLoader(__neonDraco);return __l})()");
     console.info('[boot] GLTFLoader+Draco replacements:', before);
+
+    // Unlock audio on first gesture (iOS)
+    const unlock=()=>{try{const c=window.AudioContext||window.webkitAudioContext; if(!c)return; const x=new c(); if(x.state==='suspended')x.resume(); x.close();}catch(e){};
+      document.removeEventListener('touchstart',unlock); document.removeEventListener('pointerdown',unlock);};
+    document.addEventListener('touchstart',unlock,{once:true,passive:true});
+    document.addEventListener('pointerdown',unlock,{once:true});
 
     document.open();
     document.write(html);
