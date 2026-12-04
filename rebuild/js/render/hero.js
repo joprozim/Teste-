@@ -1,3 +1,5 @@
+import { drawSnowmanModel } from "./snowman.js";
+
 const PALETTES = {
   rex:{suit:"#e8edf0",accent:"#4aa3ff",dark:"#23344d",hair:"#382a36",gear:"cap"},
   luna:{suit:"#f3e8f0",accent:"#ff5fa2",dark:"#522d58",hair:"#40243f",gear:"ponytail"},
@@ -28,6 +30,7 @@ function drawGear(c,gear,a,t){
   c.restore();
 }
 export function drawHeroSprite(ctx,x,y,scale,hero={},time=0,player={},shield=false,mode="run"){
+  if(drawSnowmanModel(ctx,x,y,scale,time,player,mode))return;
   const id=hero?.id||"rex",p=PALETTES[id]||PALETTES.rex;
   const c=ctx,phase=time*.012,run=mode==="run",bob=mode==="lobby"?Math.sin(time*.002+id.length)*1.8:Math.abs(Math.sin(phase))*1.8;
   const stride=run?Math.sin(phase)*9:Math.sin(time*.0015)*2;
