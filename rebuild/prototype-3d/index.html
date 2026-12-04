@@ -1,1 +1,39 @@
-PLACEHOLDER_WILL_FAIL_IF_NOT_REPLACED
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Neon Runner Mega</title>
+<style>html,body{margin:0;background:#07111f;color:#9fd;font-family:system-ui,sans-serif;height:100%;display:grid;place-items:center}#boot{opacity:.85;letter-spacing:.08em;font-size:12px;text-align:center;padding:20px}</style>
+<script src="audio-engine.js"></script>
+</head>
+<body>
+<div id="boot">Carregando Neon Runner…</div>
+<script>
+(async function(){
+  const BOOT=document.getElementById('boot');
+  try{
+    const src='https://raw.githubusercontent.com/joprozim/Teste-/94f4cf6f1c5875ee2dc95a0363301df993ef2596/rebuild/prototype-3d/index.html';
+    const res=await fetch(src,{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    let html=await res.text();
+
+    const old="function audioSfx(){}\nfunction startGameMusic(){}";
+    const neu="function audioSfx(n){if(window.__neonSfx)return window.__neonSfx(n);(window.__pendingSfx=window.__pendingSfx||[]).push(n)}\nfunction startGameMusic(m){if(window.__neonMusic)return window.__neonMusic(m);window.__pendingMusic=m}";
+    if(html.indexOf(old)!==-1){html=html.replace(old,neu);console.info('[boot] audio bridge ok')}
+    else console.warn('[boot] audio stubs not found');
+
+    if(html.indexOf('audio-engine.js')===-1){
+      html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
+    }
+
+    document.open(); document.write(html); document.close();
+  }catch(e){
+    BOOT.textContent='Falha ao carregar: '+(e&&e.message?e.message:e);
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
