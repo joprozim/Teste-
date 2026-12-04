@@ -51,73 +51,49 @@ const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '64kb' }));
 
-/* ZIM ADMIN — autenticação e operações administrativas protegidas. */
+/* ZIM ADMIN — modo temporário de testes.
+ * PIN simples: 1234. Sessões aleatórias válidas até reiniciar o servidor.
+ * REMOVER este modo antes de publicar o servidor para usuários.
+ */
 const crypto = require('crypto');
 const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
 const adminSessions = new Map();
-const adminLoginAttempts = new Map();
 
-function adminConfigReady() {
-  return typeof process.env.ADMIN_PASSWORD === 'string' &&
-    process.env.ADMIN_PASSWORD.length >= 16 &&
-    typeof process.env.SESSION_SECRET === 'string' &&
-    process.env.SESSION_SECRET.length >= 32;
-}
 function safeEqual(a, b) {
   const left = Buffer.from(String(a));
   const right = Buffer.from(String(b));
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 function createAdminSession() {
-  const id = crypto.randomBytes(32).toString('hex');
-  const expires = Date.now() + ADMIN_SESSION_MS;
-  const signature = crypto.createHmac('sha256', process.env.SESSION_SECRET).update(id).digest('hex');
-  adminSessions.set(id, expires);
-  return id + '.' + signature;
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, Date.now() + ADMIN_SESSION_MS);
+  return token;
 }
 function requireAdmin(req, res, next) {
-  if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Admin não configurado no servidor.' });
   const auth = String(req.headers.authorization || '');
-  const raw = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const split = raw.split('.');
-  if (split.length !== 2) return res.status(401).json({ ok: false, error: 'Faça login como administrador.' });
-  const [id, signature] = split;
-  const expected = crypto.createHmac('sha256', process.env.SESSION_SECRET).update(id).digest('hex');
-  const expires = adminSessions.get(id);
-  if (!safeEqual(signature, expected) || !expires || expires < Date.now()) {
-    adminSessions.delete(id);
-    return res.status(401).json({ ok: false, error: 'Sessão administrativa expirada.' });
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  const expires = adminSessions.get(token);
+  if (!expires || expires < Date.now()) {
+    adminSessions.delete(token);
+    return res.status(401).json({ ok: false, error: 'Faça login novamente como administrador.' });
   }
-  req.adminSessionId = id;
+  req.adminSessionToken = token;
   next();
-}
-function adminRateLimit(ip) {
-  const now = Date.now();
-  const recent = (adminLoginAttempts.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
-  if (recent.length >= 8) return false;
-  recent.push(now);
-  adminLoginAttempts.set(ip, recent);
-  return true;
 }
 
 app.post('/admin/login', (req, res) => {
-  if (!adminConfigReady()) return res.status(503).json({ ok: false, error: 'Configure ADMIN_PASSWORD (mínimo 16 caracteres) e SESSION_SECRET (mínimo 32) no servidor.' });
-  const ip = req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() || req.socket.remoteAddress || '?';
-  if (!adminRateLimit(ip)) return res.status(429).json({ ok: false, error: 'Muitas tentativas. Aguarde 15 minutos.' });
-  if (!safeEqual(req.body?.password || '', process.env.ADMIN_PASSWORD)) {
-    console.warn('[admin] tentativa de login recusada:', ip);
-    return res.status(401).json({ ok: false, error: 'Senha incorreta.' });
+  if (!safeEqual(req.body?.password || '', '1234')) {
+    return res.status(401).json({ ok: false, error: 'Senha incorreta. Use o PIN temporário de testes.' });
   }
   const token = createAdminSession();
-  console.log('[admin] login autorizado:', ip);
+  console.log('[admin] login de teste autorizado');
   res.json({ ok: true, token, expiresIn: ADMIN_SESSION_MS });
 });
 app.get('/admin/session', requireAdmin, (_req, res) => res.json({ ok: true, authenticated: true }));
 app.post('/admin/logout', (req, res) => {
   const auth = String(req.headers.authorization || '');
   const raw = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-  const id = raw.split('.')[0];
-  if (id) adminSessions.delete(id);
+  if (raw) adminSessions.delete(raw);
   res.json({ ok: true });
 });
 app.get('/admin/overview', requireAdmin, (_req, res) => {
