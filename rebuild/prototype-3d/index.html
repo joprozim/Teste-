@@ -1,1 +1,42 @@
-from_file:/home/workdir/artifacts/prototype-3d-index-floco.html
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Neon Runner Mega</title>
+<style>html,body{margin:0;background:#07111f;color:#9fd;font-family:system-ui,sans-serif;height:100%;display:grid;place-items:center}#boot{opacity:.85;letter-spacing:.08em;font-size:12px}</style>
+</head>
+<body>
+<div id="boot">Carregando Neon Runner…</div>
+<script>
+(async function(){
+  const BOOT = document.getElementById('boot');
+  try {
+    const src = 'https://raw.githubusercontent.com/joprozim/Teste-/997fb52237ef6ee6bf1cc4e9195612cb5f03f8d1/rebuild/prototype-3d/index.html';
+    const res = await fetch(src, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    let html = await res.text();
+
+    const oldApply = `function applySnowmanGLB(target){\n if(!snowmanGLTF||heroModel!==target||activeHeroId!=='snowman')return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0)return;\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});\n target.clear();target.add(model);\n console.info('Skin Floco carregada de models/snowman.glb');\n}`;
+
+    const newApply = `function applySnowmanGLB(target){\n if(!snowmanGLTF||!target||activeHeroId!=='snowman')return;\n if(heroModel&&target!==heroModel)return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0){console.error('Skin Floco inválida: bounding box vazio');return}\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{\n  if(obj.isMesh){\n   obj.castShadow=true;obj.receiveShadow=true;\n   if(obj.material){\n    const mats=Array.isArray(obj.material)?obj.material:[obj.material];\n    for(const mat of mats){if(mat){mat.side=THREE.FrontSide;mat.needsUpdate=true}}\n   }\n  }\n });\n limbs.length=0;\n target.clear();\n target.add(model);\n target.userData.torso=model;\n target.userData.torsoBaseY=model.position.y;\n target.userData.head=model;\n target.userData.headBaseY=model.position.y;\n target.userData.usesSnowmanGLB=true;\n target.visible=true;\n console.info('Skin Floco carregada de models/snowman.glb');\n}`;
+
+    const oldLoad = `function loadSnowmanGLB(target){\n if(snowmanGLTF){applySnowmanGLB(target);return}\n if(snowmanGLBLoading)return;\n snowmanGLBLoading=true;\n new GLTFLoader().load('models/snowman.glb',gltf=>{\n  snowmanGLTF=gltf;snowmanGLBLoading=false;applySnowmanGLB(heroModel);\n },undefined,error=>{\n  snowmanGLBLoading=false;console.error('Falha ao carregar skin Floco models/snowman.glb; mantendo o boneco procedural.',error);\n });\n}`;
+
+    const newLoad = `function loadSnowmanGLB(target){\n if(snowmanGLTF){applySnowmanGLB(target||heroModel);return}\n if(snowmanGLBLoading)return;\n snowmanGLBLoading=true;\n new GLTFLoader().load('models/snowman.glb',gltf=>{\n  snowmanGLTF=gltf;snowmanGLBLoading=false;\n  applySnowmanGLB(heroModel);\n },undefined,error=>{\n  snowmanGLBLoading=false;\n  console.error('Falha ao carregar skin Floco models/snowman.glb; mantendo o boneco procedural.',error);\n });\n}`;
+
+    if(html.includes(oldApply)) html = html.replace(oldApply, newApply);
+    if(html.includes(oldLoad)) html = html.replace(oldLoad, newLoad);
+
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    BOOT.textContent = 'Falha ao carregar o jogo: ' + (e && e.message ? e.message : e);
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
