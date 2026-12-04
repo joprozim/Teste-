@@ -459,16 +459,16 @@ function applySnowmanGLB(target){
  model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);
  model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
  target.clear();target.add(model);
- console.info('Skin Floco carregada de ../models/snowman.glb');
+ console.info('Skin Floco carregada de models/snowman.glb');
 }
 function loadSnowmanGLB(target){
  if(snowmanGLTF){applySnowmanGLB(target);return}
  if(snowmanGLBLoading)return;
  snowmanGLBLoading=true;
- new GLTFLoader().load('../models/snowman.glb',gltf=>{
+ new GLTFLoader().load('models/snowman.glb',gltf=>{
   snowmanGLTF=gltf;snowmanGLBLoading=false;applySnowmanGLB(heroModel);
  },undefined,error=>{
-  snowmanGLBLoading=false;console.error('Falha ao carregar skin Floco ../models/snowman.glb; mantendo o boneco procedural.',error);
+  snowmanGLBLoading=false;console.error('Falha ao carregar skin Floco models/snowman.glb; mantendo o boneco procedural.',error);
  });
 }
 function buildHeroModel(h){
