@@ -14,7 +14,7 @@
 (async function(){
   const BOOT=document.getElementById('boot');
   try{
-    const src='https://raw.githubusercontent.com/joprozim/Teste-/94f4cf6f1c5875ee2dc95a0363301df993ef2596/rebuild/prototype-3d/index.html';
+    const src='https://raw.githubusercontent.com/joprozim/Teste-/997fb52237ef6ee6bf1cc4e9195612cb5f03f8d1/rebuild/prototype-3d/index.html';
     const res=await fetch(src,{cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     let html=await res.text();
@@ -22,7 +22,29 @@
     const old="function audioSfx(){}\nfunction startGameMusic(){}";
     const neu="function audioSfx(n){if(window.__neonSfx)return window.__neonSfx(n);(window.__pendingSfx=window.__pendingSfx||[]).push(n)}\nfunction startGameMusic(m){if(window.__neonMusic)return window.__neonMusic(m);window.__pendingMusic=m}";
     if(html.indexOf(old)!==-1){html=html.replace(old,neu);console.info('[boot] audio bridge ok')}
-    else console.warn('[boot] audio stubs not found');
+
+    const oldHeroMat = "function heroMat(color,roughness=.72,metalness=.08){return new THREE.MeshStandardMaterial({color,roughness,metalness})}";
+    const newHeroMat = "function heroMat(color,roughness=.72,metalness=.08){const m=new THREE.MeshStandardMaterial({color,roughness,metalness,envMapIntensity:1.15});if(metalness>=.18){m.emissive=new THREE.Color(color);m.emissiveIntensity=.22}else if(roughness<=.4){m.emissive=new THREE.Color(color);m.emissiveIntensity=.08}return m}";
+    if(html.indexOf(oldHeroMat)!==-1){html=html.replace(oldHeroMat,newHeroMat);console.info('[boot] heroMat polish')}
+
+    const oldCoin = "audioSfx('coin');const earned=doubleT>0?2:1;";
+    const newCoin = "audioSfx('coin');if(heroModel){const s=heroModel.scale;s.set(1.14,1.14,1.14);setTimeout(()=>{if(heroModel)heroModel.scale.set(1,1,1)},100)}const earned=doubleT>0?2:1;";
+    if(html.indexOf(oldCoin)!==-1){html=html.replace(oldCoin,newCoin);console.info('[boot] coin juice')}
+
+    const oldToast = "function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1200)}";
+    const newToast = "function toast(t){const el=document.querySelector('#toast');if(!el)return;el.textContent=t;el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.style.opacity='0'},1600)}";
+    if(html.indexOf(oldToast)!==-1){html=html.replace(oldToast,newToast);console.info('[boot] toast polish')}
+
+    const oldTrim = "const cloth=heroMat(h.suit,.72),trim=heroMat(h.accent,.38,.28),darkCloth=heroMat(h.dark),skinTone=heroMat(h.skin||0xd69b70),hairMat=heroMat(h.hair,.82),shoeMat=heroMat(h.shoe||0x17202c,.55,.12),white=heroMat(0xf4f7fa,.38);";
+    const newTrim = "const cloth=heroMat(h.suit,.62,.12),trim=heroMat(h.accent,.32,.42),darkCloth=heroMat(h.dark,.7,.1),skinTone=heroMat(h.skin||0xd69b70,.55,.04),hairMat=heroMat(h.hair,.78,.06),shoeMat=heroMat(h.shoe||0x17202c,.5,.14),white=heroMat(0xf4f7fa,.36,.08);";
+    if(html.indexOf(oldTrim)!==-1){html=html.replace(oldTrim,newTrim);console.info('[boot] character materials polish')}
+
+    const importLine = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';";
+    const importWithDraco = "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';\nconst __neonDraco=new DRACOLoader();__neonDraco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');";
+    if(html.indexOf(importLine)!==-1 && html.indexOf('DRACOLoader')===-1){
+      html=html.replace(importLine, importWithDraco);
+    }
+    html = html.replace(/new GLTFLoader\(\)/g, "(()=>{const __l=new GLTFLoader();if(typeof __neonDraco!=='undefined')__l.setDRACOLoader(__neonDraco);return __l})()");
 
     if(html.indexOf('audio-engine.js')===-1){
       html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
