@@ -769,6 +769,47 @@
     console.info('[boot] pista diaria v1');
 
 
+    // --- Coletaveis por mapa v1 ---
+    // Um cristal raro por mapa (cidade, boreal, natal, cyber) surge na
+    // pista de tempos em tempos; colecionar soma na colecao daquele mapa
+    // e a cada 5 rende fichas. Guardado em neon-runner-collectibles-v1.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const GEM_BY_MAP={city:'💎',boreal:'❄️',christmas:'🎁',cyber:'🔮'};"+
+      "let gemState={city:0,boreal:0,christmas:0,cyber:0};"+
+      "try{const sg=JSON.parse(localStorage.getItem('neon-runner-collectibles-v1')||'{}');for(const k in gemState)gemState[k]=Number(sg[k])||0}catch(e){}"+
+      "function saveGems(){try{localStorage.setItem('neon-runner-collectibles-v1',JSON.stringify(gemState))}catch(e){}}"+
+      "const gems=[];let gemClock=14;"+
+      "const gemHud=document.createElement('div');gemHud.id='gem-hud';"+
+      "gemHud.style.cssText='position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:12px;z-index:20;display:none;pointer-events:none;background:rgba(7,24,39,.82);border:1px solid #7cecff88;border-radius:99px;padding:5px 12px;font-weight:900;letter-spacing:.06em;color:#bdf3ff;font-size:12px';"+
+      "document.body.appendChild(gemHud);"+
+      "function refreshGemHud(){gemHud.textContent=(GEM_BY_MAP[selectedMap]||'💎')+' '+(gemState[selectedMap]||0)}"+
+      "function spawnGem(){const emoji=GEM_BY_MAP[selectedMap]||'💎';"+
+      "const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d');"+
+      "cx.font='92px system-ui,Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(emoji,64,70);"+
+      "const tex=new THREE.CanvasTexture(cv);"+
+      "const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));"+
+      "const laneIdx=Math.floor(Math.random()*3);sp.scale.set(1.1,1.1,1);sp.position.set(lanes[laneIdx],1.45,-76);"+
+      "scene.add(sp);gems.push({mesh:sp,z:-76,lane:laneIdx})}\n"+
+      "function updateGems(dt){gemHud.style.display=run?'block':'none';refreshGemHud();"+
+      "gemClock-=dt;if(gemClock<=0&&gems.length===0){spawnGem();gemClock=18+Math.random()*8}"+
+      "for(let i=gems.length-1;i>=0;i--){const g=gems[i];g.z+=speed*dt;g.mesh.position.z=g.z;"+
+      "g.mesh.position.y=1.45+Math.sin(elapsed*4)*.14;"+
+      "if(g.z>-.9&&g.z<1.2&&Math.abs(runner.position.x-lanes[g.lane])<.85&&jumpY+jetpackLift<2.2){"+
+      "(disposeObj(g.mesh),scene.remove(g.mesh));gems.splice(i,1);gemClock=16+Math.random()*8;"+
+      "gemState[selectedMap]=(gemState[selectedMap]||0)+1;saveGems();audioSfx('token');addStyle(2);"+
+      "spawnFx(runner.position.x,1.2,0,0x7cecff,12,1);"+
+      "if(gemState[selectedMap]%5===0){eventProgress.tokens+=3;saveEventProgress();updateEventCounter();"+
+      "toast('✨ Coleção! '+gemState[selectedMap]+' no mapa! +3 fichas')}"+
+      "else toast('✨ Cristal coletado! '+gemState[selectedMap]+' neste mapa')}"+
+      "else if(g.z>13){(disposeObj(g.mesh),scene.remove(g.mesh));gems.splice(i,1);gemClock=Math.min(gemClock,5)}}}");
+    html=html.replace("updateLava(dt);updateStyle(dt);updateDifficulty();","updateLava(dt);updateStyle(dt);updateDifficulty();updateGems(dt);");
+    html=html.replace("speedMilestone=500;","speedMilestone=500;gemClock=10;for(const gm of gems)(disposeObj(gm.mesh),scene.remove(gm.mesh));gems.length=0;");
+    html=html.replace("lavaHud.style.display='none';lavaOverlay.style.opacity=0;","lavaHud.style.display='none';lavaOverlay.style.opacity=0;gemHud.style.display='none';for(const gm of gems)(disposeObj(gm.mesh),scene.remove(gm.mesh));gems.length=0;");
+    console.info('[boot] coletaveis por mapa v1');
+
+
+
 
 
 
