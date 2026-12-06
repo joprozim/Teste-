@@ -317,6 +317,69 @@
     html=html.replace("jetpackT=8","jetpackT=8+upgradeBonus('jetpack')");
     console.info('[boot] upgrades v1');
 
+    // --- Pranchas com habilidades v1 ---
+    // As pranchas que ja existiam (skins) agora tem habilidade propria e
+    // um painel para comprar/equipar. A habilidade vale com a prancha ativa.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const BOARDS=[{id:'default',icon:'🛹',name:'Neon',desc:'Equilibrada · 10s de proteção',price:0,dur:10},"+
+      "{id:'ice_blue',icon:'❄️',name:'Gelo',desc:'Postura baixa: passa por baixo sem deslizar · 12s',price:500,dur:12},"+
+      "{id:'pulse_pink',icon:'💗',name:'Pulse',desc:'Pulo mais alto + pulo duplo · 10s',price:800,dur:10},"+
+      "{id:'plasma_gold',icon:'⚡',name:'Plasma',desc:'Corre 18% mais rápido · 8s',price:1200,dur:8},"+
+      "{id:'void_violet',icon:'🌀',name:'Vazio',desc:'Troca de faixa quase instantânea · 10s',price:1600,dur:10}];"+
+      "let doubleJumpUsed=false;"+
+      "function boardEquipped(){return shopInventory.boardEquipped||'default'}"+
+      "function boardDuration(){const b=BOARDS.find(x=>x.id===boardEquipped());return b?b.dur:10}"+
+      "function boardLow(){return hoverboardT>0&&boardEquipped()==='ice_blue'}"+
+      "const boardBtn=document.createElement('button');boardBtn.type='button';boardBtn.textContent='🛹 PRANCHAS';"+
+      "boardBtn.style.cssText='position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #ff6ab788;border-radius:12px;padding:12px 16px;font:inherit;font-weight:900;letter-spacing:.06em;background:rgba(7,24,39,.92);color:#dff6ff;cursor:pointer';"+
+      "document.body.appendChild(boardBtn);"+
+      "const boardBox=document.createElement('div');boardBox.id='boards-box';"+
+      "boardBox.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,9,20,.72);padding:20px';"+
+      "boardBox.innerHTML='<div style=\"width:min(420px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#102c43,#071725);border:1px solid #ff6ab788;border-radius:20px;padding:22px;box-shadow:0 24px 90px #000b;color:#dff6ff\">'+"+
+      "'<h2 style=\"margin:0 0 4px\">🛹 Pranchas</h2><p id=\"board-coins\" style=\"margin:0 0 6px;color:#ffe66b;font-weight:800\"></p><p style=\"margin:0 0 14px;color:#bfe9ff;font-size:13px\">Toque duplo na corrida para ativar. A habilidade vale enquanto a prancha estiver ativa.</p><div id=\"board-list\"></div>'+"+
+      "'<button id=\"board-close\" type=\"button\" style=\"display:block;width:100%;margin-top:16px;border:1px solid #376176;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:transparent;color:#dff6ff;cursor:pointer\">Fechar</button></div>';"+
+      "document.body.appendChild(boardBox);"+
+      "function renderBoards(){document.querySelector('#board-coins').textContent='💎 '+heroProgress.totalCoins.toLocaleString('pt-BR')+' créditos · estoque de pranchas: '+shopInventory.hoverboardCount+'/10';"+
+      "const list=document.querySelector('#board-list');"+
+      "list.innerHTML=BOARDS.map(b=>{const owned=b.id==='default'||shopInventory.boardSkins.includes(b.id);const equipped=boardEquipped()===b.id;"+
+      "return '<div style=\"display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff1f\">'+ "+
+      "'<div style=\"flex:1;text-align:left\"><b>'+b.icon+' '+b.name+'</b><br><small style=\"color:#bfe9ff\">'+b.desc+'</small></div>'+ "+
+      "'<button data-board=\"'+b.id+'\" type=\"button\" style=\"border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:900;background:'+(equipped?'#33566b':'linear-gradient(100deg,#ff6ab7,#5878ff)')+';color:#fff;cursor:pointer\">'+(equipped?'EQUIPADA':owned?'EQUIPAR':'💎 '+b.price)+'</button></div>'}).join('');"+
+      "list.querySelectorAll('[data-board]').forEach(btn=>btn.onclick=()=>buyOrEquipBoard(btn.dataset.board))}"+
+      "function buyOrEquipBoard(id){const b=BOARDS.find(x=>x.id===id);if(!b)return;"+
+      "const owned=id==='default'||shopInventory.boardSkins.includes(id);"+
+      "if(!owned){if(heroProgress.totalCoins<b.price){toast('💎 Faltam créditos: precisa de '+b.price);return}"+
+      "heroProgress.totalCoins-=b.price;shopInventory.boardSkins.push(id);saveHeroProgress();toast('🛹 Prancha '+b.name+' comprada!')}"+
+      "shopInventory.boardEquipped=id;saveShopInventory();applyHoverboardSkin(id);updateLobbyUI();renderBoards();"+
+      "audioSfx('power');toast('🛹 Prancha '+b.name+' equipada!')}"+
+      "boardBtn.onclick=()=>{renderBoards();boardBox.style.display='grid'};"+
+      "boardBox.querySelector('#board-close').onclick=()=>{boardBox.style.display='none'};"+
+      "setInterval(()=>{boardBtn.style.display=run?'none':'block';if(run)boardBox.style.display='none'},400);");
+    // Duracao conforme a prancha equipada.
+    html=html.replace("hoverboardT=10;","hoverboardT=boardDuration();");
+    // Pulse: pulo alto + pulo duplo com a prancha ativa.
+    html=html.replace("if(a==='jump'&&jumpY<.03){slideT=0;jumpV=sneakersT>0?12.2:8.4;",
+      "if(a==='jump'&&jumpY>=.03&&hoverboardT>0&&boardEquipped()==='pulse_pink'&&!doubleJumpUsed){doubleJumpUsed=true;jumpV=9.5;missionAdd('jumps',1);audioSfx('jump')}"+
+      "else if(a==='jump'&&jumpY<.03){slideT=0;jumpV=sneakersT>0?12.2:(hoverboardT>0&&boardEquipped()==='pulse_pink'?10.6:8.4);");
+    html=html.replace("if(jumpY===0)jumpV=0;","if(jumpY===0){jumpV=0;doubleJumpUsed=false}");
+    // Gelo: postura baixa automatica nos obstaculos de deslizar.
+    html=html.replace("o.type==='laserBooth'?slideT>0:","o.type==='laserBooth'?(slideT>0||boardLow()):");
+    html=html.replace("o.type==='overhead'?slideT>0:slideT>0","o.type==='overhead'?(slideT>0||boardLow()):(slideT>0||boardLow())");
+    // Plasma: mais velocidade (mas continua colidindo; a prancha absorve 1 batida).
+    html=html.replace("const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed;",
+      "const runSpeed=headstartT>0?Math.min(52,speed*2.05):speed*(hoverboardT>0&&boardEquipped()==='plasma_gold'?1.18:1);");
+    html=html.replace("runSpeed<=speed&&","runSpeed<=speed*1.2&&");
+    // Vazio: troca de faixa quase instantanea.
+    html=html.replace("runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,16,dt)",
+      "runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,(hoverboardT>0&&boardEquipped()==='void_violet')?30:16,dt)");
+    // Visual da prancha: inclina na troca de faixa e flutua.
+    html=html.replace("chaser.visible=chaser.position.z<6.8;",
+      "chaser.visible=chaser.position.z<6.8;"+
+      "if(hoverboardVisual.visible){hoverboardVisual.rotation.z=(targetX-runner.position.x)*-.22;hoverboardVisual.position.y=.04+Math.sin(elapsed*10)*.03}");
+    console.info('[boot] pranchas v1');
+
+
 
 
 
