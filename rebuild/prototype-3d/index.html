@@ -191,6 +191,38 @@
       "else{stumbleT=4;chaserShowT=4;if(navigator.vibrate)navigator.vibrate(60);toast('🤖 Você tropeçou! O drone está colado — não bata de novo!')}}");
     console.info('[boot] perseguidor v1');
 
+    // --- Reviver com fichas v1 ---
+    // Ao bater com o drone colado, oferece reviver gastando fichas (1, depois 2, 3...).
+    // Tem 6 segundos para decidir. Reviver limpa os obstaculos proximos e da
+    // 2 segundos de protecao para voltar a correr.
+    html=html.replace("let stumbleT=0,chaserShowT=0;",
+      "let stumbleT=0,chaserShowT=0,reviveCount=0,reviveTimer=null;"+
+      "const reviveBox=document.createElement('div');reviveBox.id='revive-box';"+
+      "reviveBox.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,9,20,.72);padding:20px';"+
+      "reviveBox.innerHTML='<div style=\"width:min(340px,92vw);text-align:center;background:linear-gradient(145deg,#102c43,#071725);border:1px solid #65eaff88;border-radius:20px;padding:24px;box-shadow:0 24px 90px #000b\">'+"+
+      "'<div style=\"font-size:34px\">🎟️</div><h2 style=\"margin:6px 0;color:#dff6ff\">Você bateu!</h2>'+"+
+      "'<p id=\"revive-text\" style=\"color:#bfe9ff;margin:0 0 18px\"></p>'+"+
+      "'<button id=\"revive-yes\" type=\"button\" style=\"display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;background:linear-gradient(100deg,#21c8f6,#5878ff);color:#03131f;cursor:pointer;margin-bottom:10px\">REVIVER</button>'+"+
+      "'<button id=\"revive-no\" type=\"button\" style=\"display:block;width:100%;border:1px solid #376176;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:transparent;color:#dff6ff;cursor:pointer\">Encerrar corrida</button></div>';"+
+      "document.body.appendChild(reviveBox);"+
+      "function offerRevive(){const cost=reviveCount+1;"+
+      "if(eventProgress.tokens<cost){toast('🎟️ Sem fichas para reviver (precisa de '+cost+')');endRun();return}"+
+      "run=false;reviveBox.style.display='grid';"+
+      "document.querySelector('#revive-text').textContent='Reviver por '+cost+' ficha(s)? Você tem '+eventProgress.tokens+'. Decida em 6 segundos!';"+
+      "clearTimeout(reviveTimer);reviveTimer=setTimeout(()=>{reviveBox.style.display='none';endRun()},6000);"+
+      "reviveBox.querySelector('#revive-yes').onclick=()=>{clearTimeout(reviveTimer);"+
+      "eventProgress.tokens-=cost;reviveCount++;saveEventProgress();updateEventCounter();"+
+      "for(let i=obstacles.length-1;i>=0;i--){if(obstacles[i].z>-30){scene.remove(obstacles[i].group);obstacles.splice(i,1)}}"+
+      "stumbleT=0;chaserShowT=3;headstartT=2;dead=false;run=true;reviveBox.style.display='none';"+
+      "try{startGameMusic('game')}catch(e){}toast('🎟️ Você reviveu! Corre!')};"+
+      "reviveBox.querySelector('#revive-no').onclick=()=>{clearTimeout(reviveTimer);reviveBox.style.display='none';endRun()};}");
+    html=html.replace("else if(stumbleT>0){if(navigator.vibrate)navigator.vibrate(120);endRun()}",
+      "else if(stumbleT>0){if(navigator.vibrate)navigator.vibrate(120);offerRevive()}");
+    html=html.replace("function reset(){stumbleT=0;chaserShowT=3;",
+      "function reset(){stumbleT=0;chaserShowT=3;reviveCount=0;reviveBox.style.display='none';");
+    console.info('[boot] reviver v1');
+
+
 
     setBoot(100,'Pronto!');
     document.open();document.write(html);document.close();
