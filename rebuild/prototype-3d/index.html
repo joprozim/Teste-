@@ -668,6 +668,16 @@
       "headstartT=1.5;lavaBurns=0;lavaGraceT=2;lavaPhase='safe';lavaT=6;jumpY=0;");
     console.info('[boot] chao e lava v1');
 
+    // --- Lobby profissional v1 ---
+    // Menu vira grade compacta de tiles de vidro (2 colunas), sem vazar
+    // para baixo nem cobrir o botao de jogar; nome/progresso do heroi
+    // empilhados a direita e resultado da corrida sem sobrepor o topo.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const lobbyStyle=document.createElement('style');lobbyStyle.textContent='.world-menu{top:calc(126px + env(safe-area-inset-top,0px))!important;left:10px!important;display:grid!important;grid-template-columns:repeat(2,88px);gap:6px!important;max-height:calc(100dvh - 340px);overflow-y:auto;scrollbar-width:none;padding:2px;z-index:6}.world-menu::-webkit-scrollbar{display:none}.world-menu>button{width:88px!important;min-height:48px!important;height:48px;padding:5px 4px!important;display:flex;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border-radius:12px!important;background:linear-gradient(160deg,rgba(13,52,80,.9),rgba(6,24,40,.9))!important;border:1px solid rgba(120,234,255,.45)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.08)!important;color:#e7fbff!important;font-size:8px!important;font-weight:900;letter-spacing:.05em;text-align:center;line-height:1.15;transition:transform .12s,border-color .12s;cursor:pointer}.world-menu>button:active{transform:scale(.95);border-color:#7cecff!important}.world-menu-button span{width:20px!important;height:20px!important;font-size:14px!important;background:transparent!important;display:grid;place-items:center}.world-menu-button b{font-size:7.5px!important;letter-spacing:.07em}.hero-nameplate{right:12px!important;bottom:176px!important;min-width:150px;border-radius:0 12px 12px 0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.hero-progress{right:12px!important;bottom:118px!important;width:170px!important;border-radius:12px!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.lobby-result{top:calc(126px + env(safe-area-inset-top,0px))!important;width:min(340px,86vw);border-radius:14px!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);line-height:1.5}.lobby-bottom{z-index:7!important;background:linear-gradient(0deg,rgba(3,13,24,.96),rgba(4,18,32,.75) 55%,transparent)!important}.world-play{width:min(330px,86vw)!important;min-height:58px!important;border-radius:16px!important;animation:lobbyPulse 2.2s ease-in-out infinite}@keyframes lobbyPulse{0%,100%{box-shadow:0 5px 0 #075a80,0 0 18px rgba(40,215,255,.35)}50%{box-shadow:0 5px 0 #075a80,0 0 34px rgba(40,215,255,.65)}}.world-season{top:calc(84px + env(safe-area-inset-top,0px))!important;left:12px!important;border-radius:99px!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}@media (min-width:700px){.world-menu{grid-template-columns:repeat(2,104px);left:22px!important}.world-menu>button{width:104px!important;height:54px}}';document.head.appendChild(lobbyStyle);");
+    console.info('[boot] lobby profissional v1');
+
+
 
 
 
