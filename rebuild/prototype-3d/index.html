@@ -92,6 +92,15 @@
       );
     }
 
+    const oldTorsoUD = "heroModel.userData.torso=torso;heroModel.userData.head=headGroup;";
+    const newTorsoUD = "heroModel.userData.torso=torso;heroModel.userData.torsoBaseY=torso.position.y||0;heroModel.userData.head=headGroup;heroModel.userData.headBaseY=headGroup.position.y||1.94;";
+    if(html.indexOf(oldTorsoUD)!==-1){html=html.replace(oldTorsoUD,newTorsoUD);console.info('[boot] torsoBaseY fix')}
+
+    html=html.replace(
+      'heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??1.43)',
+      'heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??0)'
+    );
+
     if(html.indexOf('audio-engine.js')===-1) html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
 
     document.open();document.write(html);document.close();
