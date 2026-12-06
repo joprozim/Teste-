@@ -553,6 +553,28 @@
     html=html.replace("else{stumbleT=4;chaserShowT=4;","else{stumbleT=3.5;chaserShowT=3.5;");
     console.info('[boot] polimento v1');
 
+    // --- Correcao: botao Jogar nao iniciava + botoes sobre o Jogar ---
+    // O dispose inserido antes do scene.remove quebrava os for sem chaves
+    // do reset (a segunda instrucao ficava fora do loop e lancava erro),
+    // entao clicar em Jogar mudava o texto mas a corrida nao comecava.
+    html=html.split("disposeObj(o.group);scene.remove(o.group)").join("(disposeObj(o.group),scene.remove(o.group))");
+    html=html.split("disposeObj(c.mesh);scene.remove(c.mesh)").join("(disposeObj(c.mesh),scene.remove(c.mesh))");
+    html=html.split("disposeObj(p.group);scene.remove(p.group)").join("(disposeObj(p.group),scene.remove(p.group))");
+    html=html.split("disposeObj(e.group);scene.remove(e.group)").join("(disposeObj(e.group),scene.remove(e.group))");
+    html=html.split("disposeObj(dl.mesh);scene.remove(dl.mesh)").join("(disposeObj(dl.mesh),scene.remove(dl.mesh))");
+    // Pranchas/Upgrades entram na coluna do menu do lobby, no mesmo tamanho
+    // dos outros botoes, sem cobrir o botao Jogar.
+    html=html.replace("boardBtn.style.cssText='position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #ff6ab788;border-radius:12px;padding:12px 16px;font:inherit;font-weight:900;letter-spacing:.06em;background:rgba(7,24,39,.92);color:#dff6ff;cursor:pointer';document.body.appendChild(boardBtn);",
+      "boardBtn.style.cssText='width:100%;min-height:40px;display:flex;align-items:center;padding:7px 12px;border:1px solid #ff6ab788;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.08em;background:linear-gradient(100deg,#09243be8,#0c3b54c9);color:#dff6ff;cursor:pointer;box-shadow:0 4px 0 #03101c';(document.querySelector('.world-menu')||document.body).appendChild(boardBtn);");
+    html=html.replace("upBtn.style.cssText='position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #65eaff88;border-radius:12px;padding:12px 16px;font:inherit;font-weight:900;letter-spacing:.06em;background:rgba(7,24,39,.92);color:#dff6ff;cursor:pointer';document.body.appendChild(upBtn);",
+      "upBtn.style.cssText='width:100%;min-height:40px;display:flex;align-items:center;padding:7px 12px;border:1px solid #65eaff88;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.08em;background:linear-gradient(100deg,#09243be8,#0c3b54c9);color:#dff6ff;cursor:pointer;box-shadow:0 4px 0 #03101c';(document.querySelector('.world-menu')||document.body).appendChild(upBtn);");
+    html=html.replace("boardBtn.style.display=(run||document.querySelector('#revive-box')?.style.display==='grid')?'none':'block'",
+      "boardBtn.style.display=(run||document.querySelector('#lobby-home')?.hidden||document.querySelector('#revive-box')?.style.display==='grid')?'none':'flex'");
+    html=html.replace("upBtn.style.display=(run||document.querySelector('#revive-box')?.style.display==='grid')?'none':'block'",
+      "upBtn.style.display=(run||document.querySelector('#lobby-home')?.hidden||document.querySelector('#revive-box')?.style.display==='grid')?'none':'flex'");
+    console.info('[boot] correcao jogar v1');
+
+
 
 
 
