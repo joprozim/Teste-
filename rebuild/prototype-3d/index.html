@@ -49,27 +49,20 @@
     const newVis="cityGroup.visible=!boreal&&!christmas&&!cyber&&!run;tunnelGroup.visible=false;wideMapGroup.visible=boreal;christmasGroup.visible=christmas;if(typeof cyberGroup!=='undefined')cyberGroup.visible=cyber;";
     if(html.indexOf(oldVis)!==-1) html=html.replace(oldVis,newVis);
 
-    html=html.replace(
-      "cityGroup.visible=!run;tunnelGroup.visible=false;wideMapGroup.visible=false;christmasGroup.visible=false;",
-      "cityGroup.visible=!run;tunnelGroup.visible=false;wideMapGroup.visible=false;christmasGroup.visible=false;if(typeof cyberGroup!=='undefined')cyberGroup.visible=false;"
-    );
+    html=html.replace("cityGroup.visible=!run;tunnelGroup.visible=false;wideMapGroup.visible=false;christmasGroup.visible=false;","cityGroup.visible=!run;tunnelGroup.visible=false;wideMapGroup.visible=false;christmasGroup.visible=false;if(typeof cyberGroup!=='undefined')cyberGroup.visible=false;");
 
     const oldFog="if(christmas){cityFogColor.setHex(0xc5dfef);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=38;scene.fog.far=150;hemi.intensity=2.2;sun.intensity=2.1}\n  else if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}\n  else{cityFogColor.setHex(activeSeason?.theme?.fog??0x8bc7d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;applySeasonVisuals()}";
     const newFog="if(christmas){cityFogColor.setHex(0xc5dfef);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=38;scene.fog.far=150;hemi.intensity=2.2;sun.intensity=2.1}\n  else if(boreal){cityFogColor.setHex(0x9bb8d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=42;scene.fog.far=170;hemi.intensity=2.25;sun.intensity=2.05}\n  else if(typeof cyber!=='undefined'&&cyber){cityFogColor.setHex(0x1a0a28);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=28;scene.fog.far=120;hemi.intensity=1.4;sun.intensity=1.6}\n  else{cityFogColor.setHex(activeSeason?.theme?.fog??0x8bc7d8);scene.background=cityFogColor.clone();scene.fog.color.copy(cityFogColor);scene.fog.near=34;scene.fog.far=155;hemi.intensity=2;sun.intensity=2.4;applySeasonVisuals()}";
     if(html.indexOf(oldFog)!==-1) html=html.replace(oldFog,newFog);
 
-    html=html.replace(
-      "selectedMap==='christmas'?'🎄 VILA DE NATAL selecionada!':'🌆 CIDADE NEON selecionada!'",
-      "selectedMap==='christmas'?'🎄 VILA DE NATAL selecionada!':selectedMap==='cyber'?'🟣 CYBER NEON selecionado!':'🌆 CIDADE NEON selecionada!'"
-    );
+    html=html.replace("selectedMap==='christmas'?'🎄 VILA DE NATAL selecionada!':'🌆 CIDADE NEON selecionada!'","selectedMap==='christmas'?'🎄 VILA DE NATAL selecionada!':selectedMap==='cyber'?'🟣 CYBER NEON selecionado!':'🌆 CIDADE NEON selecionada!'");
 
     const oldCard='<article class="map-card" data-map="christmas">';
     const newCard='<article class="map-card" data-map="cyber"><div class="map-preview">🟣 🌃</div><strong>CYBER NEON</strong><small>Distrito cyberpunk: arcos neon, hover cars e skyline magenta.</small><button type="button" data-select-map="cyber">SELECIONAR</button></article><article class="map-card" data-map="christmas">';
     if(html.indexOf(oldCard)!==-1) html=html.replace(oldCard,newCard);
 
     if(html.indexOf('.map-card[data-map="cyber"]')===-1){
-      html=html.replace('.map-card[data-map="boreal"] .map-preview{background:linear-gradient(145deg,#d3e8f6,#7799bd 55%,#28445e)}',
-        '.map-card[data-map="boreal"] .map-preview{background:linear-gradient(145deg,#d3e8f6,#7799bd 55%,#28445e)}.map-card[data-map="cyber"] .map-preview{background:linear-gradient(145deg,#2a1050,#ff2bd655 45%,#0a0a18)}');
+      html=html.replace('.map-card[data-map="boreal"] .map-preview{background:linear-gradient(145deg,#d3e8f6,#7799bd 55%,#28445e)}','.map-card[data-map="boreal"] .map-preview{background:linear-gradient(145deg,#d3e8f6,#7799bd 55%,#28445e)}.map-card[data-map="cyber"] .map-preview{background:linear-gradient(145deg,#2a1050,#ff2bd655 45%,#0a0a18)}');
     }
 
     const importLine="import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';";
@@ -81,25 +74,29 @@
     const newHeroMat="function heroMat(color,roughness=.72,metalness=.08){const m=new THREE.MeshStandardMaterial({color,roughness,metalness,envMapIntensity:1.15});if(metalness>=.18){m.emissive=new THREE.Color(color);m.emissiveIntensity=.22}else if(roughness<=.4){m.emissive=new THREE.Color(color);m.emissiveIntensity=.08}return m}";
     if(html.indexOf(oldHeroMat)!==-1) html=html.replace(oldHeroMat,newHeroMat);
 
-    const oldCoin="audioSfx('coin');const earned=doubleT>0?2:1;";
-    const newCoin="audioSfx('coin');if(heroModel){heroModel.scale.set(1.14,1.14,1.14);setTimeout(()=>{if(heroModel)heroModel.scale.set(1,1,1)},100)}const earned=doubleT>0?2:1;";
-    if(html.indexOf(oldCoin)!==-1) html=html.replace(oldCoin,newCoin);
-
     if(html.indexOf('pulseMixer')===-1){
-      html=html.replace(
-        'externalHeroMixer.update(dt)',
-        'if(heroModel&&heroModel.userData&&heroModel.userData.pulseMixer)heroModel.userData.pulseMixer.update(dt);externalHeroMixer.update(dt)'
-      );
+      html=html.replace('externalHeroMixer.update(dt)','if(heroModel&&heroModel.userData&&heroModel.userData.pulseMixer)heroModel.userData.pulseMixer.update(dt);externalHeroMixer.update(dt)');
     }
 
-    const oldTorsoUD = "heroModel.userData.torso=torso;heroModel.userData.head=headGroup;";
-    const newTorsoUD = "heroModel.userData.torso=torso;heroModel.userData.torsoBaseY=torso.position.y||0;heroModel.userData.head=headGroup;heroModel.userData.headBaseY=headGroup.position.y||1.94;";
+    const oldTorsoUD="heroModel.userData.torso=torso;heroModel.userData.head=headGroup;";
+    const newTorsoUD="heroModel.userData.torso=torso;heroModel.userData.torsoBaseY=torso.position.y||0;heroModel.userData.head=headGroup;heroModel.userData.headBaseY=headGroup.position.y||1.94;";
     if(html.indexOf(oldTorsoUD)!==-1){html=html.replace(oldTorsoUD,newTorsoUD);console.info('[boot] torsoBaseY fix')}
 
+    html=html.replace('heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??1.43)','heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??0)');
+
+    html=html.replace("unlocked:Array.isArray(data.unlocked)?[...new Set(['rex',...data.unlocked.filter(id=>HERO_CATALOG.some(h=>h.id===id))])]:['rex']","unlocked:Array.isArray(data.unlocked)?[...new Set(['rex','pulse',...data.unlocked.filter(id=>HERO_CATALOG.some(h=>h.id===id))])]:['rex','pulse']");
+    html=html.replace("catch{return{totalCoins:0,unlocked:['rex'],active:'rex'}}","catch{return{totalCoins:0,unlocked:['rex','pulse'],active:'rex'}}");
+
+    html=html.replace("audioSfx('coin');const earned=doubleT>0?2:1;","audioSfx('coin');if(heroModel){try{if(heroModel.userData._coinScaleTimer)clearTimeout(heroModel.userData._coinScaleTimer);heroModel.scale.setScalar(1.08);heroModel.userData._coinScaleTimer=setTimeout(()=>{if(heroModel)heroModel.scale.setScalar(1)},80)}catch(e){}}const earned=doubleT>0?2:1;");
+
     html=html.replace(
-      'heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??1.43)',
-      'heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??0)'
+      "if(heroModel?.userData.torso)heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??0)+Math.abs(Math.sin(elapsed*13))*.055;if(heroModel?.userData.head)heroModel.userData.head.position.y=(heroModel.userData.headBaseY??1.94)+Math.abs(Math.sin(elapsed*13))*.06;",
+      "if(heroModel?.userData.torso&&!heroModel.userData.usesSnowmanGLB&&!heroModel.userData.usesPulseGLB)heroModel.userData.torso.position.y=(heroModel.userData.torsoBaseY??0)+Math.abs(Math.sin(elapsed*13))*.055;if(heroModel?.userData.head&&!heroModel.userData.usesSnowmanGLB&&!heroModel.userData.usesPulseGLB)heroModel.userData.head.position.y=(heroModel.userData.headBaseY??1.94)+Math.abs(Math.sin(elapsed*13))*.06;"
     );
+
+    const oldSnowApply="function applySnowmanGLB(target){\n if(!snowmanGLTF||heroModel!==target||activeHeroId!=='snowman')return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0)return;\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});\n target.clear();target.add(model);\n console.info('Skin Floco carregada de models/snowman.glb');\n}";
+    const newSnowApply="function applySnowmanGLB(target){\n if(!snowmanGLTF||!target||activeHeroId!=='snowman')return;\n if(heroModel&&target!==heroModel)return;\n const model=snowmanGLTF.scene.clone(true);model.updateMatrixWorld(true);\n const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());\n if(!Number.isFinite(size.y)||size.y<=0)return;\n const fit=2.55/size.y;model.scale.setScalar(fit);\n model.position.set(-center.x*fit,-bounds.min.y*fit,-center.z*fit);\n model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});\n if(typeof limbs!=='undefined')limbs.length=0;target.clear();target.add(model);\n target.userData.torso=model;target.userData.torsoBaseY=model.position.y||0;target.userData.head=model;target.userData.headBaseY=model.position.y||0;target.userData.usesSnowmanGLB=true;\n console.info('Skin Floco GLB ok');\n}";
+    if(html.indexOf(oldSnowApply)!==-1){html=html.replace(oldSnowApply,newSnowApply);console.info('[boot] snowman apply fix')}
 
     if(html.indexOf('audio-engine.js')===-1) html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
 
