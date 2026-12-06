@@ -688,6 +688,16 @@
       "camera.position.y=THREE.MathUtils.damp(camera.position.y,5.2+(jumpY+jetpackLift)*.55,8,dt);camera.lookAt(runner.position.x*.35,1+(jumpY+jetpackLift)*.7,-8)");
     console.info('[boot] camera jetpack v1');
 
+    // --- HUD compacta v1 ---
+    // Esconde a marca central durante a corrida (sobrepunha o cartao de
+    // moedas) e empilha diario, lava, missao, power-ups e avisos em
+    // linhas separadas, sem sobreposicao.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const hudStyle=document.createElement('style');hudStyle.textContent='#brand{display:none!important}#hud .stat{padding:6px 10px!important;border-radius:12px!important}#hud .stat small{font-size:7px!important;letter-spacing:.12em}#hud .stat strong{font-size:16px!important}#daily-letters{top:calc(104px + env(safe-area-inset-top,0px))!important;max-width:92vw;font-size:11px!important}#lava-hud{top:calc(138px + env(safe-area-inset-top,0px))!important;max-width:92vw}#objective{top:calc(172px + env(safe-area-inset-top,0px))!important;max-width:92vw;white-space:normal!important}#power-status{top:calc(206px + env(safe-area-inset-top,0px))!important;flex-wrap:wrap;justify-content:center;max-width:94vw;white-space:normal!important}#toast{top:calc(242px + env(safe-area-inset-top,0px))!important;max-width:92vw;text-align:center;z-index:30}';document.head.appendChild(hudStyle);");
+    console.info('[boot] hud compacta v1');
+
+
 
 
 
