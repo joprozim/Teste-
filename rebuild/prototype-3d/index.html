@@ -574,6 +574,55 @@
       "upBtn.style.display=(run||document.querySelector('#lobby-home')?.hidden||document.querySelector('#revive-box')?.style.display==='grid')?'none':'flex'");
     console.info('[boot] correcao jogar v1');
 
+    // --- Pista por chunks desenhados v1 ---
+    // Em vez de sortear um obstaculo por vez, a pista e montada com trechos
+    // desenhados (sempre com rota passavel e moedas indicando o caminho),
+    // com orcamento de dificuldade: trecho duro gasta orcamento e forca
+    // um respiro depois. A dificuldade sobe em tiers por distancia.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "let lastChunkName='',chunkBudget=8;"+
+      "function coinLine(l,z,count=5,y=1.35){for(let i=0;i<count;i++)makeCoin(l,z-i*2.5,y)}"+
+      "const CHUNKS=["+
+      "{name:'respiro',tier:1,cost:0,span:16,w:.5,build:(l,o)=>{coinLine(1,-84,6)}},"+
+      "{name:'pulo-simples',tier:1,cost:1,span:14,build:(l,o)=>{makeHurdle(l,-84);coinLine(l,-80,5,1.9)}},"+
+      "{name:'deslize-simples',tier:1,cost:1,span:14,build:(l,o)=>{makeOverhead(l,-84);coinLine(l,-82,4,.8)}},"+
+      "{name:'desvio-parede',tier:1,cost:1,span:14,build:(l,o)=>{makeWall(l,-84);coinLine(o,-82,5)}},"+
+      "{name:'trem-rampa',tier:1,cost:1,span:22,w:2,build:(l,o)=>{makeTrain(l,-96,'climb');coinLine(o,-84,5)}},"+
+      "{name:'trem-pequeno',tier:1,cost:1,span:18,w:2,build:(l,o)=>{makeTrain(l,-96,'small');coinLine(1,-84,5)}},"+
+      "{name:'zigzag-leve',tier:1,cost:2,span:30,build:(l,o)=>{makeBarrier(l,-84);makeBarrier(o,-100);coinLine(1,-88,5)}},"+
+      "{name:'dupla-pulo',tier:2,cost:2,span:30,build:(l,o)=>{makeHurdle(l,-84);makeHurdle(1,-100);coinLine(o,-88,5)}},"+
+      "{name:'tunel-baixo',tier:2,cost:2,span:30,build:(l,o)=>{makeOverhead(l,-84);makeLaserBooth(1,-100);coinLine(o,-88,5)}},"+
+      "{name:'parede-dupla',tier:2,cost:3,span:16,build:(l,o)=>{makeWall(l,-84);makeWall(1,-84);coinLine(o,-80,6)}},"+
+      "{name:'trem-carga',tier:2,cost:2,span:26,w:2,build:(l,o)=>{if(Math.random()<.5)makeFreightTrain(l,-96);else makeMixedTrain(l,-96);coinLine(o,-84,6)}},"+
+      "{name:'portoes',tier:2,cost:2,span:28,build:(l,o)=>{makeGate(l,-84);makeGate(1,-98);coinLine(o,-86,5)}},"+
+      "{name:'pilares',tier:2,cost:2,span:30,build:(l,o)=>{makeNeonPillar(l,-84);makeNeonPillar(o,-100);coinLine(1,-90,4)}},"+
+      "{name:'trem-misto',tier:2,cost:2,span:26,w:2,build:(l,o)=>{const r=Math.random();if(r<.4)makeTrain(l,-96,'normal');else if(r<.7)makeTrain(l,-96,'large');else makeMaintenanceTrain(l,-96);coinLine(o,-84,5)}},"+
+      "{name:'escada',tier:3,cost:3,span:44,build:(l,o)=>{makeHurdle(l,-84);makeOverhead(1,-99);makeWall(o,-114);coinLine(1,-104,4)}},"+
+      "{name:'slalom',tier:3,cost:3,span:42,build:(l,o)=>{makeBarrier(l,-84);makeBarrier(1,-98);makeBarrier(o,-112);coinLine(1,-90,4)}},"+
+      "{name:'parede-e-pulo',tier:3,cost:3,span:32,build:(l,o)=>{makeWall(l,-84);makeWall(1,-84);makeHurdle(o,-102);coinLine(o,-92,4,1.9)}},"+
+      "{name:'trem-expresso',tier:3,cost:2,span:28,w:2,build:(l,o)=>{if(Math.random()<.5)makeExpressTrain(l,-96);else makeRareTrain(l,-96);coinLine(o,-84,6)}},"+
+      "{name:'plataforma',tier:3,cost:3,span:30,build:(l,o)=>{makeMovingPlatform(1,-84);makeHurdle(l,-100);coinLine(o,-90,5)}},"+
+      "{name:'laser-duplo',tier:3,cost:3,span:30,build:(l,o)=>{makeLaserBooth(l,-84);makeLaserBooth(o,-99);coinLine(1,-88,5)}}"+
+      "];"+
+      "function spawnChunk(){const tier=distance<250?1:distance<700?2:3;"+
+      "let pool=CHUNKS.filter(c=>c.tier<=tier&&c.name!==lastChunkName&&(c.cost===0?chunkBudget<=2:c.cost<=chunkBudget));"+
+      "if(!pool.length)pool=CHUNKS.filter(c=>c.cost===0);"+
+      "let total=0;for(const c of pool)total+=c.w||1;let roll=Math.random()*total,chunk=pool[0];"+
+      "for(const c of pool){roll-=c.w||1;if(roll<=0){chunk=c;break}}"+
+      "lastChunkName=chunk.name;chunkBudget=chunk.cost===0?8:Math.max(0,chunkBudget-chunk.cost);"+
+      "const l=Math.random()<.5?0:2;chunk.build(l,2-l);"+
+      "const breather=chunk.cost===0?30:chunk.cost>=3?26:chunk.cost===2?20:16;"+
+      "spawnClock=(chunk.span+breather)/Math.max(20,speed)}");
+    html=html.replace("if(spawnClock<=0){const l=Math.floor(Math.random()*3),roll=Math.random();obstacleIndex++;if(obstacleIndex%3===1){const trainRoll=Math.random();if(trainRoll<.12)makeTrain(l,-96,'small');else if(trainRoll<.23)makeTrain(l,-96,'large');else if(trainRoll<.35)makeTrain(l,-96,'climb');else if(trainRoll<.51)makeFreightTrain(l,-96);else if(trainRoll<.66)makeExpressTrain(l,-96);else if(trainRoll<.78)makeMixedTrain(l,-96);else if(trainRoll<.84)makeSeasonalTrain(l,-96);else if(trainRoll<.92)makeMaintenanceTrain(l,-96);else if(trainRoll<.98)makeRareTrain(l,-96);else makeTrain(l,-96,'normal')}else if(roll<.17)makeBarrier(l,-76);else if(roll<.32)makeGate(l,-76);else if(roll<.47)makeHurdle(l,-76);else if(roll<.61)makeWall(l,-76);else if(roll<.72)makeOverhead(l,-76);else if(roll<.82)makeNeonPillar(l,-76);else if(roll<.91)makeLaserBooth(l,-76);else makeMovingPlatform(l,-76);spawnClock=Math.max(.95,1.55-(speed-23)*.045)+Math.random()*.2}",
+      "if(spawnClock<=0)spawnChunk();");
+    // Moedas soltas menos frequentes: as linhas dos chunks guiam a rota.
+    html=html.replace("coinClock=3.1+Math.random()*1.5","coinClock=4.5+Math.random()*2");
+    // Comeca a corrida mais cedo e zera o orcamento de dificuldade.
+    html=html.replace("speed=23;spawnClock=5;","speed=23;spawnClock=2.4;lastChunkName='';chunkBudget=8;");
+    console.info('[boot] chunks v1');
+
+
 
 
 
