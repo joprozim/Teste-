@@ -379,6 +379,54 @@
       "if(hoverboardVisual.visible){hoverboardVisual.rotation.z=(targetX-runner.position.x)*-.22;hoverboardVisual.position.y=.04+Math.sin(elapsed*10)*.03}");
     console.info('[boot] pranchas v1');
 
+    // --- Correr no teto dos trens v1 ---
+    // Pule na frente de qualquer trem para subir no teto e correr por cima,
+    // coletando a fileira de moedas do teto. Da para pular do teto, trocar
+    // de faixa e cair no chao. O trem de rampa (SUBA AQUI) continua igual.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const TRAIN_ROOFS={train:{h:2.78,front:4.3,back:-4.3},smallTrain:{h:2.28,front:2.9,back:-2.9},largeTrain:{h:3.11,front:5.1,back:-5.1},climbTrain:{h:3.2,front:5.2,back:-5.2},freightTrain:{h:2.64,front:9.9,back:-13.7},expressTrain:{h:2.7,front:10.1,back:-9.2},mixedTrain:{h:2.64,front:9.8,back:-14.6},rareTrain:{h:2.61,front:9.8,back:-14.6},seasonalTrain:{h:2.53,front:9.8,back:-14.7},maintenanceTrain:{h:2.47,front:9.8,back:-8.7}};"+
+      "let roofAirT=0,roofGraceT=0;");
+    // Com o jogador no teto, o trem acompanha o ritmo da corrida.
+    html=html.replace("const trainFactor=o.type==='train'?1.9:",
+      "const trainFactor=o.riding?.7:o.type==='train'?1.9:");
+    // Logica de subir/correr no teto para todos os trens.
+    html=html.replace("let ridingThisTrain=false;if(jetpackT<=0&&jetpackLift<.8&&o.type==='climbTrain'&&Math.abs(runner.position.x-lanes[o.lane])<1.05&&o.z>-11.2&&o.z<11.2){const h=o.z< -5.2?THREE.MathUtils.clamp((o.z+11.2)/6,0,1)*3.2:o.z>5.2?THREE.MathUtils.clamp((11.2-o.z)/6,0,1)*3.2:3.2;jumpV=0;jumpY=h;runner.position.y=h;ridingThisTrain=true;ridingThisFrame=true;}",
+      "let ridingThisTrain=false;const roof=TRAIN_ROOFS[o.type];"+
+      "if(roof&&o.type!=='climbTrain'&&!o.roofCoins){o.roofCoins=true;"+
+      "for(let dz=roof.back+1.6;dz<=roof.front-1.2;dz+=2.4){makeCoin(o.lane,o.z+dz,roof.h+.85,true);const rc=pickups[pickups.length-1];rc.train=o;rc.dz=dz}}"+
+      "if(roof&&jetpackT<=0&&jetpackLift<.8&&roofAirT<=0&&Math.abs(runner.position.x-lanes[o.lane])<1.05){"+
+      "let h=null;"+
+      "if(o.type==='climbTrain'){if(o.z>-11.2&&o.z<11.2){const rh=o.z<-5.2?THREE.MathUtils.clamp((o.z+11.2)/6,0,1)*3.2:o.z>5.2?THREE.MathUtils.clamp((11.2-o.z)/6,0,1)*3.2:3.2;if(jumpY<=rh+.4)h=rh}}"+
+      "else if(o.z+roof.front>-1.2&&o.z+roof.back<1.2&&(o.riding||jumpY>.72)&&jumpY<=roof.h+.45)h=roof.h;"+
+      "if(h!==null){jumpV=0;jumpY=h;runner.position.y=h;ridingThisTrain=true;ridingThisFrame=true;o.riding=true;"+
+      "if(!o.roofToast){o.roofToast=true;toast('🚆 Você está correndo no teto do trem!')}}"+
+      "else o.riding=false}else if(roof)o.riding=false;");
+    // Sair do teto: cai com gravidade (sem teleportar para o chao) e ganha
+    // uma breve protecao contra bater na lateral do trem ao descer.
+    html=html.replace("if(trainRideActive&&!ridingThisFrame){jumpY=0;runner.position.y=0;}trainRideActive=ridingThisFrame;",
+      "if(trainRideActive&&!ridingThisFrame)roofGraceT=Math.max(roofGraceT,.5);trainRideActive=ridingThisFrame;");
+    html=html.replace("const safe=ridingThisTrain||o.type==='climbTrain'?true:",
+      "const safe=ridingThisTrain||o.type==='climbTrain'||(roofGraceT>0&&/Train$/.test(o.type))?true:");
+    // Pular a partir do teto.
+    html=html.replace("if(a==='jump'&&jumpY>=.03&&hoverboardT>0&&boardEquipped()==='pulse_pink'",
+      "if(a==='jump'&&trainRideActive){roofAirT=.6;roofGraceT=.6;slideT=0;jumpV=sneakersT>0?12.2:8.6;missionAdd('jumps',1);audioSfx('jump')}"+
+      "else if(a==='jump'&&jumpY>=.03&&hoverboardT>0&&boardEquipped()==='pulse_pink'");
+    // Moedas do teto acompanham o trem.
+    html=html.replace("for(const c of pickups){if(c.taken)continue;c.z+=runSpeed*dt;",
+      "for(const c of pickups){if(c.taken)continue;if(c.train&&!c.train.gone)c.z=c.train.z+c.dz;else c.z+=runSpeed*dt;");
+    html=html.replace("scene.remove(obstacles[i].group);obstacles.splice(i,1)}",
+      "obstacles[i].gone=true;scene.remove(obstacles[i].group);obstacles.splice(i,1)}");
+    html=html.replace("?19:13)){scene.remove(obstacles[i].group);obstacles.splice(i,1)}",
+      "?19:13)){obstacles[i].gone=true;scene.remove(obstacles[i].group);obstacles.splice(i,1)}");
+    // Temporizadores do teto e reset da corrida.
+    html=html.replace("chaser.visible=chaser.position.z<6.8;",
+      "chaser.visible=chaser.position.z<6.8;roofAirT=Math.max(0,roofAirT-dt);roofGraceT=Math.max(0,roofGraceT-dt);");
+    html=html.replace("dailyClock=6;for(const dl of dailyLetters)",
+      "dailyClock=6;roofAirT=0;roofGraceT=0;for(const dl of dailyLetters)");
+    console.info('[boot] tetos dos trens v1');
+
+
 
 
 
