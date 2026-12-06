@@ -222,6 +222,61 @@
       "function reset(){stumbleT=0;chaserShowT=3;reviveCount=0;reviveBox.style.display='none';");
     console.info('[boot] reviver v1');
 
+    // --- Desafio diario das letras v1 ---
+    // Palavra do dia muda a cada dia. As letras surgem na pista em ordem;
+    // completar a palavra rende fichas, com bonus por dias seguidos.
+    html=html.replace("let stumbleT=0,chaserShowT=0,reviveCount=0,reviveTimer=null;",
+      "let stumbleT=0,chaserShowT=0,reviveCount=0,reviveTimer=null;"+
+      "const DAILY_WORDS=['NEON','PULSE','CYBER','TURBO','PISTA','MOEDA','DRONE','FLOCO'];"+
+      "const dailyNow=new Date();"+
+      "const dailyKey=dailyNow.getFullYear()+'-'+(dailyNow.getMonth()+1)+'-'+dailyNow.getDate();"+
+      "const dailyWord=DAILY_WORDS[Math.floor(Date.UTC(dailyNow.getFullYear(),dailyNow.getMonth(),dailyNow.getDate())/86400000)%DAILY_WORDS.length];"+
+      "let dailyState={date:dailyKey,got:0,done:false,streak:0,lastDone:''};"+
+      "try{const savedDaily=JSON.parse(localStorage.getItem('neon-runner-daily-letters-v1')||'null');"+
+      "if(savedDaily&&typeof savedDaily==='object'){dailyState.streak=Number(savedDaily.streak)||0;dailyState.lastDone=savedDaily.lastDone||'';"+
+      "if(savedDaily.date===dailyKey){dailyState.got=Math.min(dailyWord.length,Number(savedDaily.got)||0);dailyState.done=!!savedDaily.done}}}catch(e){}"+
+      "function saveDaily(){try{localStorage.setItem('neon-runner-daily-letters-v1',JSON.stringify(dailyState))}catch(e){}}"+
+      "const dailyHud=document.createElement('div');dailyHud.id='daily-letters';"+
+      "dailyHud.style.cssText='position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;display:none;pointer-events:none;background:rgba(7,24,39,.82);border:1px solid #ffe66b88;border-radius:99px;padding:6px 14px;font-weight:900;letter-spacing:.18em;color:#ffe66b;font-size:14px';"+
+      "document.body.appendChild(dailyHud);"+
+      "function refreshDailyHud(){dailyHud.textContent='📅 '+dailyWord.split('').map((c,i)=>i<dailyState.got?c:'·').join(' ')+(dailyState.done?' ✅':'')}"+
+      "refreshDailyHud();"+
+      "const dailyLetters=[];let dailyClock=6;"+
+      "function spawnDailyLetter(){const ch=dailyWord[dailyState.got];if(!ch)return;"+
+      "const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d');"+
+      "cx.font='900 84px system-ui,Arial';cx.textAlign='center';cx.textBaseline='middle';"+
+      "cx.lineWidth=12;cx.strokeStyle='#7a4d00';cx.strokeText(ch,64,68);cx.fillStyle='#ffe66b';cx.fillText(ch,64,68);"+
+      "const tex=new THREE.CanvasTexture(cv);"+
+      "const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));"+
+      "const laneIdx=Math.floor(Math.random()*3);sp.scale.set(1.25,1.25,1);sp.position.set(lanes[laneIdx],1.7,-76);"+
+      "scene.add(sp);dailyLetters.push({mesh:sp,z:-76,lane:laneIdx,ch:ch})}");
+    html=html.replace("chaser.visible=chaser.position.z<6.8;",
+      "chaser.visible=chaser.position.z<6.8;"+
+      "dailyHud.style.display='block';"+
+      "if(!dailyState.done&&dailyState.got<dailyWord.length){dailyClock-=dt;"+
+      "if(dailyClock<=0&&dailyLetters.length===0){spawnDailyLetter();dailyClock=11}}"+
+      "for(let i=dailyLetters.length-1;i>=0;i--){const dl=dailyLetters[i];dl.z+=speed*dt;dl.mesh.position.z=dl.z;"+
+      "dl.mesh.position.y=1.7+Math.sin(elapsed*4)*.14;"+
+      "if(dl.z>-.9&&dl.z<1.2&&Math.abs(runner.position.x-lanes[dl.lane])<.85){"+
+      "scene.remove(dl.mesh);dailyLetters.splice(i,1);dailyState.got++;audioSfx('token');"+
+      "if(dailyState.got>=dailyWord.length&&!dailyState.done){dailyState.done=true;"+
+      "const yest=new Date(dailyNow.getTime()-86400000);"+
+      "const yestKey=yest.getFullYear()+'-'+(yest.getMonth()+1)+'-'+yest.getDate();"+
+      "dailyState.streak=dailyState.lastDone===yestKey?dailyState.streak+1:1;dailyState.lastDone=dailyKey;"+
+      "const reward=5+Math.min(5,dailyState.streak-1);eventProgress.tokens+=reward;saveEventProgress();updateEventCounter();"+
+      "toast('📅 Desafio diário completo: '+dailyWord+'! +'+reward+' fichas')}"+
+      "else toast('📅 Letra '+dl.ch+'! '+dailyState.got+'/'+dailyWord.length);"+
+      "saveDaily();refreshDailyHud()}"+
+      "else if(dl.z>13){scene.remove(dl.mesh);dailyLetters.splice(i,1);dailyClock=Math.min(dailyClock,4)}}");
+    html=html.replace("function reset(){stumbleT=0;chaserShowT=3;reviveCount=0;reviveBox.style.display='none';",
+      "function reset(){stumbleT=0;chaserShowT=3;reviveCount=0;reviveBox.style.display='none';"+
+      "dailyClock=6;for(const dl of dailyLetters)scene.remove(dl.mesh);dailyLetters.length=0;refreshDailyHud();");
+    html=html.replace("function endRun(){if(dead)return;stumbleT=0;chaserShowT=0;chaser.visible=false;",
+      "function endRun(){if(dead)return;stumbleT=0;chaserShowT=0;chaser.visible=false;dailyHud.style.display='none';"+
+      "for(const dl of dailyLetters)scene.remove(dl.mesh);dailyLetters.length=0;");
+    console.info('[boot] desafio diario v1');
+
+
 
 
     setBoot(100,'Pronto!');
