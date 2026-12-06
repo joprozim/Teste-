@@ -276,6 +276,48 @@
       "for(const dl of dailyLetters)scene.remove(dl.mesh);dailyLetters.length=0;");
     console.info('[boot] desafio diario v1');
 
+    // --- Upgrades permanentes dos power-ups v1 ---
+    // Comprados com creditos (moedas), valem para sempre: +2s por nivel
+    // (jetpack +1,5s), ate o nivel 5. Botao UPGRADES aparece no lobby.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "const UPGRADES=[{id:'magnet',icon:'🧲',name:'Ímã',desc:'Duração do ímã de moedas'},{id:'jetpack',icon:'🚀',name:'Jetpack',desc:'Tempo de voo'},{id:'sneakers',icon:'👟',name:'Super Tênis',desc:'Pulos altos por mais tempo'},{id:'double',icon:'🪙',name:'Moedas 2x',desc:'Moedas em dobro por mais tempo'},{id:'score2x',icon:'⭐',name:'Pontos 2x',desc:'Pontuação em dobro por mais tempo'}];"+
+      "const UP_COSTS=[200,400,700,1100,1600];"+
+      "let upgrades={};try{upgrades=JSON.parse(localStorage.getItem('neon-runner-upgrades-v1')||'{}')||{}}catch(e){upgrades={}}"+
+      "function saveUpgrades(){try{localStorage.setItem('neon-runner-upgrades-v1',JSON.stringify(upgrades))}catch(e){}}"+
+      "function upgradeBonus(id){return (Number(upgrades[id])||0)*(id==='jetpack'?1.5:2)}"+
+      "const upBtn=document.createElement('button');upBtn.type='button';upBtn.textContent='⬆️ UPGRADES';"+
+      "upBtn.style.cssText='position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid #65eaff88;border-radius:12px;padding:12px 16px;font:inherit;font-weight:900;letter-spacing:.06em;background:rgba(7,24,39,.92);color:#dff6ff;cursor:pointer';"+
+      "document.body.appendChild(upBtn);"+
+      "const upBox=document.createElement('div');upBox.id='upgrades-box';"+
+      "upBox.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,9,20,.72);padding:20px';"+
+      "upBox.innerHTML='<div style=\"width:min(420px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#102c43,#071725);border:1px solid #65eaff88;border-radius:20px;padding:22px;box-shadow:0 24px 90px #000b;color:#dff6ff\">'+"+
+      "'<h2 style=\"margin:0 0 4px\">⬆️ Upgrades</h2><p id=\"up-coins\" style=\"margin:0 0 16px;color:#ffe66b;font-weight:800\"></p><div id=\"up-list\"></div>'+"+
+      "'<button id=\"up-close\" type=\"button\" style=\"display:block;width:100%;margin-top:16px;border:1px solid #376176;border-radius:12px;padding:12px;font:inherit;font-weight:700;background:transparent;color:#dff6ff;cursor:pointer\">Fechar</button></div>';"+
+      "document.body.appendChild(upBox);"+
+      "function renderUpgrades(){document.querySelector('#up-coins').textContent='💎 '+heroProgress.totalCoins.toLocaleString('pt-BR')+' créditos';"+
+      "const list=document.querySelector('#up-list');"+
+      "list.innerHTML=UPGRADES.map(u=>{const lv=Number(upgrades[u.id])||0;const cost=lv>=5?null:UP_COSTS[lv];"+
+      "const bonus=lv*(u.id==='jetpack'?1.5:2);"+
+      "return '<div style=\"display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff1f\">'+ "+
+      "'<div style=\"flex:1;text-align:left\"><b>'+u.icon+' '+u.name+'</b> <span style=\"color:#5ee7ff;font-weight:900\">Nv '+lv+'/5</span><br><small style=\"color:#bfe9ff\">'+u.desc+(bonus?' · +'+bonus+'s':'')+'</small></div>'+ "+
+      "'<button data-up=\"'+u.id+'\" type=\"button\" style=\"border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:900;background:'+(cost===null?'#33566b':'linear-gradient(100deg,#21c8f6,#5878ff)')+';color:#03131f;cursor:pointer\">'+(cost===null?'MAX':'⬆️ '+cost)+'</button></div>'}).join('');"+
+      "list.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.up))}"+
+      "function buyUpgrade(id){const lv=Number(upgrades[id])||0;if(lv>=5){toast('⬆️ Esse upgrade já está no máximo!');return}"+
+      "const cost=UP_COSTS[lv];if(heroProgress.totalCoins<cost){toast('💎 Faltam créditos: precisa de '+cost);return}"+
+      "heroProgress.totalCoins-=cost;upgrades[id]=lv+1;saveUpgrades();saveHeroProgress();updateLobbyUI();renderUpgrades();"+
+      "const u=UPGRADES.find(x=>x.id===id);audioSfx('power');toast('⬆️ '+u.name+' nível '+(lv+1)+'!')}"+
+      "upBtn.onclick=()=>{renderUpgrades();upBox.style.display='grid'};"+
+      "upBox.querySelector('#up-close').onclick=()=>{upBox.style.display='none'};"+
+      "setInterval(()=>{upBtn.style.display=run?'none':'block';if(run)upBox.style.display='none'},400);");
+    html=html.replace("magnetT=10","magnetT=10+upgradeBonus('magnet')");
+    html=html.replace("sneakersT=12","sneakersT=12+upgradeBonus('sneakers')");
+    html=html.replace("doubleT=10","doubleT=10+upgradeBonus('double')");
+    html=html.replace("score2xT=10","score2xT=10+upgradeBonus('score2x')");
+    html=html.replace("jetpackT=8","jetpackT=8+upgradeBonus('jetpack')");
+    console.info('[boot] upgrades v1');
+
+
 
 
 
