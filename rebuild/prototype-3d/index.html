@@ -5,19 +5,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <title>Neon Runner Mega</title>
-<style>html,body{margin:0;background:#07111f;color:#9fd;font-family:system-ui,sans-serif;height:100%;display:grid;place-items:center}#boot{opacity:.85;letter-spacing:.08em;font-size:12px;text-align:center;padding:20px}</style>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="preload" href="subway-tunnel-curve.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<style>html,body{margin:0;background:#07111f;color:#dff6ff;font-family:system-ui,sans-serif;height:100%;display:grid;place-items:center}#boot{text-align:center;padding:24px;width:min(320px,86vw)}#boot h1{font-size:22px;letter-spacing:.14em;margin:0 0 6px;color:#5ee7ff}#boot p{opacity:.85;font-size:13px;margin:0 0 16px}#boot-bar{height:8px;border-radius:99px;background:#12304a;overflow:hidden}#boot-fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#21c8f6,#ff2bd6);transition:width .35s ease}#boot-retry{display:none;margin-top:18px;border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;background:#21c8f6;color:#03131f;cursor:pointer}</style>
 <script src="audio-engine.js"></script>
 </head>
 <body>
-<div id="boot">Carregando Neon Runner…</div>
+<div id="boot"><h1>NEON RUNNER</h1><p id="boot-status">Carregando o jogo…</p><div id="boot-bar"><div id="boot-fill"></div></div><button id="boot-retry" type="button">Tentar de novo</button></div>
 <script>
 (async function(){
   const BOOT=document.getElementById('boot');
+  const STATUS=document.getElementById('boot-status');
+  const FILL=document.getElementById('boot-fill');
+  const RETRY=document.getElementById('boot-retry');
+  const setBoot=(pct,msg)=>{if(FILL)FILL.style.width=pct+'%';if(STATUS&&msg)STATUS.textContent=msg};
+  RETRY.addEventListener('click',()=>location.reload());
+  // Celular fraco ou economia de dados: comeca no modo leve (o jogador pode trocar nas configuracoes).
   try{
+    if(!localStorage.getItem('neon-runner-quality-v1')){
+      const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.connection&&navigator.connection.saveData);
+      if(weak)localStorage.setItem('neon-runner-quality-v1','lite');
+    }
+  }catch(e){}
+  async function loadBase(src){
+    // O endereco aponta para um commit fixo, entao o conteudo nunca muda:
+    // guardar no cache deixa as proximas aberturas quase instantaneas.
+    if('caches' in window){
+      try{
+        const cache=await caches.open('neon-runner-base-v1');
+        const hit=await cache.match(src);
+        if(hit){setBoot(70,'Abrindo do cache…');return await hit.text()}
+      }catch(e){}
+    }
+    setBoot(35,'Baixando o jogo…');
+    const ctrl=('AbortController' in window)?new AbortController():null;
+    const timer=ctrl?setTimeout(()=>ctrl.abort(),20000):null;
+    let res;
+    try{res=await fetch(src,ctrl?{signal:ctrl.signal}:{})}finally{if(timer)clearTimeout(timer)}
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    if('caches' in window){try{const cache=await caches.open('neon-runner-base-v1');cache.put(src,res.clone()).catch(()=>{})}catch(e){}}
+    return await res.text();
+  }
+  try{
+    setBoot(15,'Preparando a pista…');
     const src='https://raw.githubusercontent.com/joprozim/Teste-/997fb52237ef6ee6bf1cc4e9195612cb5f03f8d1/rebuild/prototype-3d/index.html';
-    const res=await fetch(src,{cache:'no-store'});
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    let html=await res.text();
+    let html=await loadBase(src);
+    setBoot(85,'Montando a cidade neon…');
 
     const oldAudio="function audioSfx(){}\nfunction startGameMusic(){}";
     const newAudio="function audioSfx(n){if(window.__neonSfx)return window.__neonSfx(n);(window.__pendingSfx=window.__pendingSfx||[]).push(n)}\nfunction startGameMusic(m){if(window.__neonMusic)return window.__neonMusic(m);window.__pendingMusic=m}";
@@ -100,9 +136,12 @@
 
     if(html.indexOf('audio-engine.js')===-1) html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
 
+    setBoot(100,'Pronto!');
     document.open();document.write(html);document.close();
   }catch(e){
-    BOOT.textContent='Falha: '+(e&&e.message?e.message:e);
+    setBoot(100,'');
+    STATUS.textContent='Não consegui carregar o jogo. Confira sua internet e tente de novo.';
+    RETRY.style.display='inline-block';
     console.error(e);
   }
 })();
