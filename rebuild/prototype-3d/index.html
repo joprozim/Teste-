@@ -823,47 +823,7 @@
     console.info('[boot] bugs escudo botoes v1');
 
 
-    // --- Conquistas e estatisticas v1 ---
-    // Estatisticas de carreira salvas localmente (corridas, recorde,
-    // moedas, raspadas, tetos, cristais, melhor combo) e conquistas
-    // com recompensa em fichas, vistas no painel do lobby.
-    html=html.replace("const dailyLetters=[];let dailyClock=6;",
-      "const dailyLetters=[];let dailyClock=6;"+
-      "let careerStats={runs:0,best:0,coins:0,near:0,roof:0,gems:0,style:0,unlocked:{}};"+
-      "try{const cs=JSON.parse(localStorage.getItem('neon-runner-stats-v1')||'null');if(cs)careerStats={...careerStats,...cs,unlocked:cs.unlocked||{}}}catch(e){}"+
-      "function saveCareer(){try{localStorage.setItem('neon-runner-stats-v1',JSON.stringify(careerStats))}catch(e){}}"+
-      "const ACHIEVEMENTS=["+
-      "{id:'run1',name:'Primeira corrida',desc:'Complete 1 corrida',test:s=>s.runs>=1},"+
-      "{id:'d500',name:'Aquecendo',desc:'Corra 500m numa corrida',test:s=>s.best>=500},"+
-      "{id:'d1500',name:'Maratonista neon',desc:'Corra 1500m numa corrida',test:s=>s.best>=1500},"+
-      "{id:'near25',name:'Por um fio',desc:'Passe raspando 25 vezes',test:s=>s.near>=25},"+
-      "{id:'roof10',name:'Dono do teto',desc:'Corra no teto do trem 10 vezes',test:s=>s.roof>=10},"+
-      "{id:'gem5',name:'Caçador de cristais',desc:'Colete 5 cristais de mapa',test:s=>s.gems>=5},"+
-      "{id:'style15',name:'Estiloso',desc:'Combo de estilo 15 numa corrida',test:s=>s.style>=15},"+
-      "{id:'coins1k',name:'Milionário neon',desc:'Junte 1000 moedas no total',test:s=>s.coins>=1000}];"+
-      "function checkAchievements(){for(const a of ACHIEVEMENTS){if(!careerStats.unlocked[a.id]&&a.test(careerStats)){"+
-      "careerStats.unlocked[a.id]=true;saveCareer();eventProgress.tokens+=2;eventTokenRun+=2;saveEventProgress();updateEventCounter();"+
-      "toast('🏆 Conquista: '+a.name+'! +2 fichas')}}}"+
-      "const statsBtn=document.createElement('button');statsBtn.type='button';statsBtn.textContent='🏆 CONQUISTAS';"+
-      "statsBtn.style.cssText='width:100%;min-height:40px;display:flex;align-items:center;padding:7px 12px;border:1px solid #ffd66e66;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.08em;background:linear-gradient(100deg,#09243be8,#0c3b54c9);color:#ffe9a8;cursor:pointer;box-shadow:0 4px 0 #03101c';"+
-      "(document.querySelector('.world-menu')||document.body).appendChild(statsBtn);"+
-      "const statsBox=document.createElement('div');statsBox.id='stats-box';"+
-      "statsBox.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,9,20,.72);padding:20px';"+
-      "statsBox.innerHTML='<div style=\"width:min(420px,94vw);max-height:88dvh;overflow:auto;background:linear-gradient(145deg,#102c43,#071725);border:1px solid #ffd66e88;border-radius:20px;padding:22px;box-shadow:0 24px 90px #000b;color:#dff6ff\"><h2 style=\"margin:0 0 4px\">🏆 Conquistas e estatísticas</h2><p id=\"stats-summary\" style=\"margin:0 0 14px;color:#ffe66b;font-weight:800;line-height:1.7\"></p><div id=\"ach-list\"></div><button id=\"stats-close\" style=\"margin-top:16px;width:100%;min-height:42px;border:0;border-radius:10px;background:#28b6dd;color:#04222f;font-weight:900;cursor:pointer\">Fechar</button></div>';"+
-      "document.body.appendChild(statsBox);"+
-      "function refreshStatsBox(){document.querySelector('#stats-summary').innerHTML='Corridas: '+careerStats.runs+'<br>Recorde: '+Math.floor(careerStats.best)+'m<br>Moedas no total: '+careerStats.coins+'<br>Raspadas: '+careerStats.near+' · Tetos: '+careerStats.roof+'<br>Cristais: '+careerStats.gems+' · Melhor combo: '+careerStats.style;"+
-      "document.querySelector('#ach-list').innerHTML=ACHIEVEMENTS.map(a=>'<div style=\"display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff22\"><span>'+(careerStats.unlocked[a.id]?'✅':'🔒')+' <b>'+a.name+'</b><br><small style=\"color:#9fc6d8\">'+a.desc+'</small></span><b style=\"color:#ffe66b\">+2🎟️</b></div>').join('')}"+
-      "statsBtn.onclick=()=>{refreshStatsBox();statsBox.style.display='grid';audioSfx('power')};"+
-      "statsBox.querySelector('#stats-close').onclick=()=>statsBox.style.display='none';"+
-      "setInterval(()=>{statsBtn.style.display=(run||document.querySelector('#lobby-home')?.hidden||document.querySelector('#revive-box')?.style.display==='grid')?'none':'flex'},400);"+
-      "setInterval(checkAchievements,1200);");
-    html=html.replace("toast('💨 Quase! +1 moeda');addStyle(1)","toast('💨 Quase! +1 moeda');addStyle(1);careerStats.near++;saveCareer();");
-    html=html.replace("toast('🚆 Você está correndo no teto do trem!');addStyle(2)","toast('🚆 Você está correndo no teto do trem!');addStyle(2);careerStats.roof++;saveCareer();");
-    html=html.replace("gemState[selectedMap]=(gemState[selectedMap]||0)+1;saveGems();","gemState[selectedMap]=(gemState[selectedMap]||0)+1;saveGems();careerStats.gems++;saveCareer();");
-    html=html.replace("styleBest=Math.max(styleBest,styleCombo);","styleBest=Math.max(styleBest,styleCombo);careerStats.style=Math.max(careerStats.style,styleBest);saveCareer();");
-    html=html.replace("function endRun(){if(dead)return;clearTimeout(reviveTimer);lavaHud.style.display='none';lavaOverlay.style.opacity=0;gemHud.style.display='none';",
-      "function endRun(){if(dead)return;careerStats.runs++;careerStats.best=Math.max(careerStats.best,distance);careerStats.coins+=coinCount;saveCareer();clearTimeout(reviveTimer);lavaHud.style.display='none';lavaOverlay.style.opacity=0;gemHud.style.display='none';");
-    console.info('[boot] conquistas e estatisticas v1');
+
 
 
 
