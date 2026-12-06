@@ -426,6 +426,134 @@
       "dailyClock=6;roofAirT=0;roofGraceT=0;for(const dl of dailyLetters)");
     console.info('[boot] tetos dos trens v1');
 
+    // --- Polimento v1: efeitos visuais, nerfs e correcoes de bugs ---
+    // Efeitos: particulas, tremida de camera, FOV de velocidade, vinheta,
+    // inclinacao do corredor e sombra que encolhe com a altura.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "let shakeT=0,squashT=0,jumpBufferT=0,nearMissClock=0;"+
+      "const FX_N=160,fxPos=new Float32Array(FX_N*3),fxCol=new Float32Array(FX_N*3),fxVel=new Float32Array(FX_N*3),fxLife=new Float32Array(FX_N);let fxNext=0;"+
+      "for(let i=0;i<FX_N;i++)fxPos[i*3+1]=-50;"+
+      "const fxGeo=new THREE.BufferGeometry();fxGeo.setAttribute('position',new THREE.BufferAttribute(fxPos,3));fxGeo.setAttribute('color',new THREE.BufferAttribute(fxCol,3));"+
+      "const fxPoints=new THREE.Points(fxGeo,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));fxPoints.frustumCulled=false;scene.add(fxPoints);"+
+      "function spawnFx(x,y,z,color,count=8,power=1){const c=new THREE.Color(color);for(let n=0;n<count;n++){const i=fxNext++%FX_N;"+
+      "fxPos[i*3]=x;fxPos[i*3+1]=y;fxPos[i*3+2]=z;fxCol[i*3]=c.r;fxCol[i*3+1]=c.g;fxCol[i*3+2]=c.b;"+
+      "fxVel[i*3]=(Math.random()-.5)*3.4*power;fxVel[i*3+1]=(1.2+Math.random()*2.4)*power;fxVel[i*3+2]=(Math.random()-.5)*3.4*power;fxLife[i]=.35+Math.random()*.35}}"+
+      "function updateFx(dt){for(let i=0;i<FX_N;i++){if(fxLife[i]<=0)continue;fxLife[i]-=dt;fxVel[i*3+1]-=6*dt;"+
+      "fxPos[i*3]+=fxVel[i*3]*dt;fxPos[i*3+1]+=fxVel[i*3+1]*dt;fxPos[i*3+2]+=fxVel[i*3+2]*dt;if(fxLife[i]<=0)fxPos[i*3+1]=-50}"+
+      "fxGeo.attributes.position.needsUpdate=true;fxGeo.attributes.color.needsUpdate=true}"+
+      "const flashFxEl=document.createElement('div');flashFxEl.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .35s';document.body.appendChild(flashFxEl);"+
+      "function flashFx(color){flashFxEl.style.background='radial-gradient(circle,transparent 42%,'+color+'66 100%)';flashFxEl.style.opacity='1';setTimeout(()=>flashFxEl.style.opacity='0',40)}"+
+      "const speedFxEl=document.createElement('div');speedFxEl.style.cssText='position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle,transparent 52%,rgba(55,220,255,.4) 100%)';document.body.appendChild(speedFxEl);"+
+      "function disposeObj(root){if(!root||!root.traverse)return;root.traverse(o=>{"+
+      "if(o.isSprite){if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}}"+
+      "else{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.material.map.isCanvasTexture){o.material.map.dispose();o.material.dispose()}}})}");
+    // Camera viva, FOV de velocidade e inclinacao durante a corrida.
+    html=html.replace("chaser.visible=chaser.position.z<6.8;",
+      "chaser.visible=chaser.position.z<6.8;"+
+      "updateFx(dt);shakeT=Math.max(0,shakeT-dt);squashT=Math.max(0,squashT-dt);nearMissClock=Math.max(0,nearMissClock-dt);"+
+      "const shakeAmp=shakeT*.55;camera.position.set(runner.position.x*.35+(Math.random()-.5)*shakeAmp,5.2+jumpY*.16+(Math.random()-.5)*shakeAmp,9.5);"+
+      "camera.lookAt(runner.position.x*.55,1+jumpY*.28,-8);"+
+      "const targetFov=62+Math.min(7,Math.max(0,speed-23)*.45)+(headstartT>0?6:0)+((hoverboardT>0&&boardEquipped()==='plasma_gold')?3:0);"+
+      "if(Math.abs(camera.fov-targetFov)>.02){camera.fov=THREE.MathUtils.damp(camera.fov,targetFov,5,dt);camera.updateProjectionMatrix()}"+
+      "speedFxEl.style.opacity=headstartT>0?.55:(speed>32?.3:0);"+
+      "runner.rotation.z=THREE.MathUtils.clamp((targetX-runner.position.x)*-.1,-.24,.24);"+
+      "shadow.scale.setScalar(Math.max(.55,1-(jumpY+jetpackLift)*.09));");
+    // Particulas nos eventos principais.
+    html=html.replace("c.taken=true;audioSfx('coin');",
+      "c.taken=true;audioSfx('coin');spawnFx(runner.position.x,1.3+jumpY,0,0xffd84a,7,.8);");
+    html=html.replace("p.taken=true;audioSfx('power');",
+      "p.taken=true;audioSfx('power');spawnFx(runner.position.x,1.5+jumpY,0,0x55eaff,12,1);flashFx('#55eaff');");
+    html=html.replace("if(!safe){o.hit=true;",
+      "if(!safe){o.hit=true;shakeT=.38;flashFx('#ff3355');spawnFx(runner.position.x,1+jumpY,0,0xff5577,14,1.2);");
+    html=html.replace("if(!o.roofToast){o.roofToast=true;toast(",
+      "if(!o.roofToast){o.roofToast=true;shakeT=Math.max(shakeT,.12);spawnFx(runner.position.x,h+.4,0,0xffd84a,10,.9);toast(");
+    // Aterrissagem com poeira, squash e buffer de pulo (apertar um pouco
+    // antes de pousar agora funciona).
+    html=html.replace("jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0){jumpV=0;doubleJumpUsed=false}",
+      "const prevJumpY=jumpY;jumpV-=22*dt;jumpY=Math.max(0,jumpY+jumpV*dt);"+
+      "if(jumpY===0){if(prevJumpY>.3&&jetpackT<=0){squashT=.14;spawnFx(runner.position.x,.12,0,0x9fdfff,6,.6)}jumpV=0;doubleJumpUsed=false;"+
+      "if(jumpBufferT>0&&!trainRideActive){jumpBufferT=0;slideT=0;jumpV=sneakersT>0?12.2:(hoverboardT>0&&boardEquipped()==='pulse_pink'?10.6:8.4);missionAdd('jumps',1);audioSfx('jump')}}"+
+      "jumpBufferT=Math.max(0,jumpBufferT-dt);");
+    html=html.replace("missionAdd('jumps',1);audioSfx('jump')}if(a==='slide')",
+      "missionAdd('jumps',1);audioSfx('jump')}else if(a==='jump')jumpBufferT=.18;if(a==='slide')");
+    html=html.replace("runner.scale.y=slideT>0&&jetpackT<=0?.58:1;",
+      "runner.scale.y=slideT>0&&jetpackT<=0?.58:(squashT>0?.82:1);");
+    // --- Correcoes de bugs ---
+    // Hitbox do jogador recalculada ao subir no teto; hitbox dos obstaculos
+    // so e calculada quando estao perto (performance).
+    html=html.replace("const playerBounds=new THREE.Box3().setFromObject(runner);",
+      "let playerBounds=new THREE.Box3().setFromObject(runner);");
+    html=html.replace("jumpV=0;jumpY=h;runner.position.y=h;ridingThisTrain=true;",
+      "jumpV=0;jumpY=h;runner.position.y=h;playerBounds=new THREE.Box3().setFromObject(runner);ridingThisTrain=true;");
+    html=html.replace("const obstacleBounds=new THREE.Box3().setFromObject(o.group);",
+      "const obstacleBounds=(o.z>-17&&o.z<17)?new THREE.Box3().setFromObject(o.group):null;");
+    html=html.replace("!o.hit&&playerBounds.intersectsBox(obstacleBounds))",
+      "!o.hit&&obstacleBounds&&playerBounds.intersectsBox(obstacleBounds))");
+    // Letra do desafio e power-up nao sao coletados do teto/voando.
+    html=html.replace("dl.z>-.9&&dl.z<1.2&&Math.abs(runner.position.x-lanes[dl.lane])<.85",
+      "dl.z>-.9&&dl.z<1.2&&Math.abs(runner.position.x-lanes[dl.lane])<.85&&jumpY<2.2&&jetpackLift<2.2");
+    html=html.replace("if(!p.taken&&p.z>-.9&&p.z<1.1&&Math.abs(runner.position.x-lanes[p.lane])<.78)",
+      "if(!p.taken&&p.z>-.9&&p.z<1.1&&Math.abs(runner.position.x-lanes[p.lane])<.78&&jumpY<2.2&&jetpackLift<2.2)");
+    // Ima nao puxa moeda do teto para quem esta no chao.
+    html=html.replace("const magnetPull=magnetT>0&&c.z>-18&&c.z<5;",
+      "const magnetPull=magnetT>0&&c.z>-13&&c.z<5&&(!c.roof||jumpY>2.2);");
+    // Reviver: limpa timer/caixa, volta ao chao e botoes somem no modal.
+    html=html.replace("reviveCount=0;reviveBox.style.display='none';dailyClock=6;",
+      "reviveCount=0;clearTimeout(reviveTimer);reviveBox.style.display='none';dailyClock=6;refreshDailyDay();");
+    html=html.replace("function endRun(){if(dead)return;",
+      "function endRun(){if(dead)return;clearTimeout(reviveTimer);reviveBox.style.display='none';speedFxEl.style.opacity=0;camera.fov=62;camera.updateProjectionMatrix();runner.rotation.z=0;");
+    html=html.replace("stumbleT=0;chaserShowT=3;headstartT=2;dead=false;run=true;",
+      "stumbleT=0;chaserShowT=3;headstartT=1.5;jumpY=0;jumpV=0;slideT=0;runner.position.y=0;trainRideActive=false;dead=false;run=true;");
+    html=html.replace("upBtn.style.display=run?'none':'block'",
+      "upBtn.style.display=(run||document.querySelector('#revive-box')?.style.display==='grid')?'none':'block'");
+    html=html.replace("boardBtn.style.display=run?'none':'block'",
+      "boardBtn.style.display=(run||document.querySelector('#revive-box')?.style.display==='grid')?'none':'block'");
+    html=html.replace("toast.timer=setTimeout(()=>el.style.opacity='0',1200)",
+      "toast.timer=setTimeout(()=>el.style.opacity='0',1800)");
+    // Desafio diario vira o dia mesmo com o jogo aberto apos a meia-noite.
+    html=html.replace("const dailyNow=new Date();const dailyKey=","let dailyNow=new Date();let dailyKey=");
+    html=html.replace("const dailyWord=DAILY_WORDS","let dailyWord=DAILY_WORDS");
+    html=html.replace("refreshDailyHud();const dailyLetters",
+      "refreshDailyHud();"+
+      "function refreshDailyDay(){const now=new Date();const key=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();if(key===dailyKey)return;"+
+      "dailyNow=now;dailyKey=key;dailyWord=DAILY_WORDS[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)%DAILY_WORDS.length];"+
+      "dailyState={date:key,got:0,done:false,streak:dailyState.streak,lastDone:dailyState.lastDone};"+
+      "try{const sv=JSON.parse(localStorage.getItem('neon-runner-daily-letters-v1')||'null');"+
+      "if(sv&&sv.date===key){dailyState.got=Math.min(dailyWord.length,Number(sv.got)||0);dailyState.done=!!sv.done}}catch(e){}"+
+      "saveDaily();refreshDailyHud()}const dailyLetters");
+    // Libera geometrias/texturas removidas (evita vazamento em sessao longa).
+    html=html.split("scene.remove(o.group)").join("disposeObj(o.group);scene.remove(o.group)");
+    html=html.split("scene.remove(c.mesh)").join("disposeObj(c.mesh);scene.remove(c.mesh)");
+    html=html.split("scene.remove(p.group)").join("disposeObj(p.group);scene.remove(p.group)");
+    html=html.split("scene.remove(e.group)").join("disposeObj(e.group);scene.remove(e.group)");
+    html=html.split("scene.remove(dl.mesh)").join("disposeObj(dl.mesh);scene.remove(dl.mesh)");
+    // --- Nerfs de balanceamento ---
+    html=html.replace("desc:'Corre 18% mais rápido · 8s'","desc:'Corre 12% mais rápido · 8s'");
+    html=html.replace("boardEquipped()==='plasma_gold'?1.18:1","boardEquipped()==='plasma_gold'?1.12:1");
+    html=html.replace("desc:'Postura baixa: passa por baixo sem deslizar · 12s',price:500,dur:12",
+      "desc:'Postura baixa: passa por baixo sem deslizar · 10s',price:500,dur:10");
+    html=html.replace("(o.riding||jumpY>.72)","(o.riding||jumpY>.95)");
+    html=html.replace("const trainFactor=o.riding?.7:","const trainFactor=o.riding?.85:");
+    html=html.replace("dz<=roof.front-1.2;dz+=2.4","dz<=roof.front-1.2;dz+=3.2");
+    html=html.replace("if(trainRideActive&&!ridingThisFrame)roofGraceT=Math.max(roofGraceT,.5);",
+      "if(trainRideActive&&!ridingThisFrame)roofGraceT=Math.max(roofGraceT,.35);");
+    html=html.replace("roofAirT=.6;roofGraceT=.6;","roofAirT=.6;roofGraceT=.45;");
+    html=html.replace("const cost=reviveCount+1;","const cost=(reviveCount+1)*2;");
+    html=html.replace("headstartT=3.5;","headstartT=3;");
+    html=html.replace("Math.min(52,speed*2.05)","Math.min(52,speed*1.9)");
+    html=html.replace("const reward=5+Math.min(5,dailyState.streak-1)",
+      "const reward=4+Math.min(4,dailyState.streak-1)");
+    html=html.replace("return (Number(upgrades[id])||0)*(id==='jetpack'?1.5:2)",
+      "return (Number(upgrades[id])||0)*(id==='jetpack'?1.2:1.6)");
+    html=html.replace("const bonus=lv*(u.id==='jetpack'?1.5:2);",
+      "const bonus=lv*(u.id==='jetpack'?1.2:1.6);");
+    html=html.replace("if(dx>1.1&&dx<3.4){coinCount+=1;",
+      "if(dx>1.1&&dx<3.4&&nearMissClock<=0){nearMissClock=2;coinCount+=1;");
+    html=html.replace("else{stumbleT=4;chaserShowT=4;","else{stumbleT=3.5;chaserShowT=3.5;");
+    console.info('[boot] polimento v1');
+
+
 
 
 
