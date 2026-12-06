@@ -822,6 +822,14 @@
     html=html.replace("updateDifficulty();updateGems(dt);","updateDifficulty();updateGems(dt);updateShield(dt);");
     console.info('[boot] bugs escudo botoes v1');
 
+    // --- Colisao velocidade v1 ---
+    // A formula antiga de velocidade do jogo base sobrescrevia a
+    // dificuldade progressiva e desligava a colisao depois de ~1350m
+    // (vida infinita). Agora as duas usam a mesma formula.
+    html=html.replace("speed=Math.min(37,23+distance*.008);","speed=23+Math.min(25,distance*.013);");
+    console.info('[boot] colisao velocidade v1');
+
+
 
 
 
