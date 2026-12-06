@@ -622,6 +622,53 @@
     html=html.replace("speed=23;spawnClock=5;","speed=23;spawnClock=2.4;lastChunkName='';chunkBudget=8;");
     console.info('[boot] chunks v1');
 
+    // --- Modo Chao e Lava v1 ---
+    // Botao no menu liga/desliga o modo. Em ondas: chao seguro, aviso e
+    // lava por alguns segundos. Na lava, so vale ficar no ar, no teto do
+    // trem, de prancha ou de jetpack; tocar o chao queima (3 queimadas
+    // encerram/oferecem revive). Sobreviver rende fichas por distancia.
+    html=html.replace("const dailyLetters=[];let dailyClock=6;",
+      "const dailyLetters=[];let dailyClock=6;"+
+      "let lavaMode=false,lavaPhase='safe',lavaT=9,lavaBurns=0,lavaGraceT=0,lavaMilestone=250;"+
+      "const lavaHud=document.createElement('div');lavaHud.id='lava-hud';"+
+      "lavaHud.style.cssText='position:fixed;top:calc(104px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:20;display:none;pointer-events:none;background:rgba(57,16,4,.85);border:1px solid #ff7a2f99;border-radius:99px;padding:6px 14px;font-weight:900;letter-spacing:.08em;color:#ffb37a;font-size:13px';"+
+      "document.body.appendChild(lavaHud);"+
+      "const lavaOverlay=document.createElement('div');"+
+      "lavaOverlay.style.cssText='position:fixed;inset:0;z-index:14;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(0deg,rgba(255,60,0,.55),transparent 45%)';"+
+      "document.body.appendChild(lavaOverlay);"+
+      "const lavaBtn=document.createElement('button');lavaBtn.type='button';"+
+      "function refreshLavaBtn(){lavaBtn.textContent=lavaMode?'🔥 LAVA: LIGADO':'🔥 CHÃO É LAVA';"+
+      "lavaBtn.style.borderColor=lavaMode?'#ff7a2f':'#ff7a2f66';lavaBtn.style.color=lavaMode?'#ffb37a':'#dff6ff'}"+
+      "lavaBtn.style.cssText='width:100%;min-height:40px;display:flex;align-items:center;padding:7px 12px;border:1px solid #ff7a2f66;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.08em;background:linear-gradient(100deg,#09243be8,#0c3b54c9);color:#dff6ff;cursor:pointer;box-shadow:0 4px 0 #03101c';"+
+      "(document.querySelector('.world-menu')||document.body).appendChild(lavaBtn);refreshLavaBtn();"+
+      "lavaBtn.onclick=()=>{lavaMode=!lavaMode;refreshLavaBtn();audioSfx('power');"+
+      "toast(lavaMode?'🔥 Modo Chão é Lava ligado! Aperte JOGAR':'🔥 Modo Chão é Lava desligado')};"+
+      "setInterval(()=>{lavaBtn.style.display=(run||document.querySelector('#lobby-home')?.hidden||document.querySelector('#revive-box')?.style.display==='grid')?'none':'flex'},400);"+
+      "function updateLava(dt){if(!lavaMode){lavaHud.style.display='none';lavaOverlay.style.opacity=0;return}"+
+      "lavaHud.style.display='block';lavaT-=dt;lavaGraceT=Math.max(0,lavaGraceT-dt);"+
+      "if(lavaT<=0){if(lavaPhase==='safe'){lavaPhase='warn';lavaT=2;toast('⚠️ A lava está subindo!')}"+
+      "else if(lavaPhase==='warn'){lavaPhase='lava';lavaT=5;flashFx('#ff5500');toast('🔥 CHÃO É LAVA!')}"+
+      "else{lavaPhase='safe';lavaT=9;toast('✅ O chão esfriou')}}"+
+      "lavaOverlay.style.opacity=lavaPhase==='lava'?.85:lavaPhase==='warn'?.45:0;"+
+      "lavaHud.textContent=(lavaPhase==='lava'?'🔥 LAVA! ':lavaPhase==='warn'?'⚠️ LAVA VINDO ':'🔥 CHÃO É LAVA ')+'❤️'.repeat(Math.max(0,3-lavaBurns));"+
+      "if(distance>=lavaMilestone){lavaMilestone+=250;eventProgress.tokens++;eventTokenRun++;saveEventProgress();updateEventCounter();toast('🔥 Sobreviveu à lava! +1 ficha')}"+
+      "if(lavaPhase==='lava'&&Math.random()<dt*8)spawnFx(runner.position.x+(Math.random()-.5)*2,.1,1,0xff6a00,2,.7);"+
+      "if(lavaPhase==='lava'&&lavaGraceT<=0&&jumpY<=.02&&!trainRideActive&&jetpackT<=0&&hoverboardT<=0){"+
+      "lavaBurns++;shakeT=.4;flashFx('#ff3300');spawnFx(runner.position.x,.3,0,0xff6a00,16,1.2);"+
+      "if(navigator.vibrate)navigator.vibrate(90);"+
+      "if(lavaBurns>=3){offerRevive()}else{jumpV=9.2;jumpY=.05;slideT=0;lavaGraceT=.9;audioSfx('crash');"+
+      "toast('🔥 Queimou! '+lavaBurns+'/3 — fique no ar!')}}}");
+    html=html.replace("chaser.visible=chaser.position.z<6.8;",
+      "chaser.visible=chaser.position.z<6.8;updateLava(dt);");
+    html=html.replace("speed=23;spawnClock=2.4;lastChunkName='';chunkBudget=8;",
+      "speed=23;spawnClock=2.4;lastChunkName='';chunkBudget=8;lavaBurns=0;lavaPhase='safe';lavaT=9;lavaGraceT=0;lavaMilestone=250;");
+    html=html.replace("function endRun(){if(dead)return;clearTimeout(reviveTimer);",
+      "function endRun(){if(dead)return;clearTimeout(reviveTimer);lavaHud.style.display='none';lavaOverlay.style.opacity=0;");
+    html=html.replace("headstartT=1.5;jumpY=0;",
+      "headstartT=1.5;lavaBurns=0;lavaGraceT=2;lavaPhase='safe';lavaT=6;jumpY=0;");
+    console.info('[boot] chao e lava v1');
+
+
 
 
 
