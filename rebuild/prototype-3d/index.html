@@ -136,6 +136,28 @@
 
     if(html.indexOf('audio-engine.js')===-1) html=html.replace('</body>','<script src="audio-engine.js"><\/script>\n</body>');
 
+
+    // --- Melhorias de jogabilidade v1 ---
+    // 1) Pular cancela o deslize (antes o comando era ignorado durante o slide).
+    html=html.replace("if(a==='jump'&&jumpY<.03&&slideT<=0){jumpV=","if(a==='jump'&&jumpY<.03){slideT=0;jumpV=");
+    // 2) Deslizar no ar faz cair rapido e ja deslizar ao pousar (antes nao fazia nada).
+    html=html.replace("if(a==='slide'&&jumpY<.1){slideT=.72;","if(a==='slide'){if(jumpY>=.1)jumpV=Math.min(jumpV,-15);slideT=.72;");
+    // 3) Troca de faixa um pouco mais rapida e precisa.
+    html=html.replace("runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,13,dt)","runner.position.x=THREE.MathUtils.damp(runner.position.x,targetX,16,dt)");
+    // 4) Trens surgem mais longe: eles vem mais rapido que os outros obstaculos,
+    //    entao o jogador ganha tempo de reacao parecido.
+    for(const fn of ['makeTrain','makeFreightTrain','makeExpressTrain','makeMixedTrain','makeSeasonalTrain','makeMaintenanceTrain','makeRareTrain']){
+      html=html.split(fn+'(l,-76').join(fn+'(l,-96');
+    }
+    // 5) Ritmo de obstaculos mais justo no fim da corrida (intervalo minimo maior).
+    html=html.replace("spawnClock=Math.max(.82,1.5-(speed-23)*.06)+Math.random()*.2","spawnClock=Math.max(.95,1.55-(speed-23)*.045)+Math.random()*.2");
+    // 6) Bonus "quase!": passar raspando de trem/parede/pilar na faixa vizinha rende 1 moeda.
+    html=html.replace("for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>",
+      "for(const o of obstacles){if(!o.nearDone&&o.z>2&&!o.hit&&/train|wall|neonPillar/i.test(o.type)){o.nearDone=true;const dx=Math.abs(runner.position.x-lanes[o.lane]);if(dx>1.1&&dx<3.4){coinCount+=1;audioSfx('token');toast('💨 Quase! +1 moeda')}}}for(let i=obstacles.length-1;i>=0;i--)if(obstacles[i].z>");
+    // 7) Vibracao curta ao bater (celular), sem atrapalhar quem nao tem suporte.
+    html=html.replace("else endRun()}","else{if(navigator.vibrate)navigator.vibrate(90);endRun()}}");
+    console.info('[boot] jogabilidade v1');
+
     setBoot(100,'Pronto!');
     document.open();document.write(html);document.close();
   }catch(e){
